@@ -1,0 +1,56 @@
+@page "/ORD/KitchenBoard"
+@attribute [Authorize]
+@attribute [Authorize(Policy = "CashierOrAbove")]
+@inherits LivePageBase
+
+<_DataFormTitle Title="Kitchen Display (KOT)" />
+
+<div class="alert alert-info">Live kitchen tickets — refreshes every 10 seconds. New orders are also broadcast on SignalR <code>KitchenHub</code>.</div>
+
+@if (!string.IsNullOrWhiteSpace(Message))
+{
+    <div class="alert alert-warning">@Message</div>
+}
+
+@if (Tickets.Count > 0)
+{
+    <div class="row">
+        @foreach (var ticket in Tickets)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between">
+                        <strong>@ticket.OrderNumber</strong>
+                        <span class="badge bg-secondary">@ticket.Status</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-2">
+                            @ticket.RecordedOn.ToString("HH:mm") · @(ticket.TableNo ?? "Takeaway / Delivery")
+                        </p>
+                        <table class="table table-sm mb-2">
+                            <thead><tr><th>Item</th><th>Qty</th><th>Note</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in ticket.Items)
+                                {
+                                    <tr>
+                                        <td>@(item.ProductId?.ToString() ?? item.SetMenuId?.ToString() ?? "-")</td>
+                                        <td>@item.Quantity</td>
+                                        <td>@item.KitchenNote</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        @if (NextStatus(ticket.Status) is { } next)
+                        {
+                            <button class="btn btn-sm btn-blueTwo" @onclick="@(() => AdvanceAsync(ticket))">Move to @next</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

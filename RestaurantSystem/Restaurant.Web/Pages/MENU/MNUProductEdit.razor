@@ -1,0 +1,43 @@
+@page "/MENU/ProductEdit"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="@(IsEdit ? "Edit Product" : "New Product")" />
+
+<EditForm Model="@Model" OnValidSubmit="SaveAsync">
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Name</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.Name" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Category</label>
+        <div class="col-sm-6">
+            <InputSelect class="form-select" @bind-Value="Model.CategoryId">
+                <option value="0">-- select --</option>
+                @foreach (var category in Categories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Price</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.Price" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Description</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.Description" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Has Size</label>
+        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.HasSize" /></div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <_SaveCancel CancelUrl="@Navigator.ProductList" IsSaving="@IsSaving" />
+</EditForm>

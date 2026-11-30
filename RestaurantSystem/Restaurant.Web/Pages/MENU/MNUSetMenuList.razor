@@ -1,0 +1,27 @@
+@page "/MENU/SetMenuList"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Set Menu / Combo List" />
+
+@if (SetMenuList.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Name</th><th>Price</th><th>Items</th><th>Active</th></tr></thead>
+        <tbody>
+            @foreach (var setMenu in SetMenuList)
+            {
+                <tr>
+                    <td>@setMenu.Name</td>
+                    <td>@setMenu.Price.ToString("C")</td>
+                    <td>@setMenu.ItemCount</td>
+                    <td>@setMenu.IsActive</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

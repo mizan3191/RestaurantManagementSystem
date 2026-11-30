@@ -1,0 +1,12 @@
+<div class="form-actions">
+    <button type="submit" class="btn btn-blueTwo" disabled="@IsSaving">Save</button>
+    <a class="btn btn-sliverOne" href="@CancelUrl">Cancel</a>
+</div>
+
+@code {
+    [Parameter]
+    public string CancelUrl { get; set; } = Navigator.Dashboard;
+
+    [Parameter]
+    public bool IsSaving { get; set; }
+}

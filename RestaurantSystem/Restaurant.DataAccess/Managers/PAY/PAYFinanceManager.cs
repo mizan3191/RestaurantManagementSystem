@@ -1,0 +1,116 @@
+using System.Diagnostics;
+using Restaurant.Common;
+using Restaurant.DataAccess.DbModel;
+using Restaurant.DataAccess.Ifaces.PAY;
+using Restaurant.DataAccess.Managers.Common;
+using Restaurant.Domain;
+using Restaurant.Domain.PAY;
+
+namespace Restaurant.DataAccess.Managers.PAY;
+
+public class PAYFinanceManager : BaseDataManager, IPAYFinance
+{
+    public PAYFinanceManager(RestaurantDbConModel context) : base(context) { }
+
+    #region Payment
+
+    public IList<PAY_PaymentListDTO> GetAllPayments()
+    {
+        try { return GetListData<PAY_PaymentListDTO>("EXEC GetAllPayments"); }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    public bool RecordPayment(int orderId, decimal amount, PaymentMethod method, string? transactionId, string userName)
+    {
+        try
+        {
+            if (amount <= 0) throw new InvalidOperationException("Payment amount must be greater than zero.");
+
+            var order = FindEntity<Domain.ORD.ORD_Order>(orderId)
+                        ?? throw new InvalidOperationException("Order not found.");
+
+            dbModel.PAY_Payments.Add(new PAY_Payment
+            {
+                OrderId = orderId,
+                Amount = amount,
+                PaymentMethod = method,
+                TransactionId = transactionId,
+                Status = "Completed",
+                PaidAt = DateTime.Now,
+                PaidBy = userName,
+                RecordedBy = userName,
+                RecordedOn = DateTime.Now
+            });
+
+            var paid = dbModel.PAY_Payments.Where(p => p.OrderId == orderId).Sum(p => p.Amount) + amount;
+            order.PaymentStatus = paid >= order.TotalAmount ? PaymentStatus.Paid : PaymentStatus.Partial;
+            dbModel.SaveChanges();
+
+            WriteAuditLog(nameof(PAY_Payment), orderId.ToString(), "PaymentRecorded",
+                order.PaymentStatus.ToString(), $"{amount:C} by {userName}", userName);
+            return true;
+        }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    #endregion Payment
+
+    #region Discount
+
+    public IList<PAY_DiscountListDTO> GetAllDiscounts()
+    {
+        try { return GetListData<PAY_DiscountListDTO>("EXEC GetAllDiscounts"); }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    public PAY_Discount? GetDiscount(int discountId)
+    {
+        try { return FindEntity<PAY_Discount>(discountId); }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    public int CreateDiscount(PAY_Discount entity)
+    {
+        try { return AddUpdateEntity(entity); }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    public bool UpdateDiscount(PAY_Discount entity)
+    {
+        try { return UpdateAndArchiveEntity(entity, FindEntity<PAY_Discount>(entity.Id)); }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    /// <summary>
+    /// Role restriction: Cashier discounts are capped unless the discount is marked
+    /// for a specific higher role. Returns 0 when the discount is not applicable.
+    /// </summary>
+    public decimal CalculateDiscount(int discountId, decimal subTotal, string roleName, string userName)
+    {
+        try
+        {
+            var discount = FindEntity<PAY_Discount>(discountId);
+            if (discount is null || !discount.IsActive) return 0m;
+            if (DateTime.Now < discount.ValidFrom || DateTime.Now > discount.ValidTo) return 0m;
+            if (subTotal < discount.MinPurchaseAmount) return 0m;
+            if (!string.IsNullOrWhiteSpace(discount.ApplicableRole) &&
+                !string.Equals(discount.ApplicableRole, roleName, StringComparison.OrdinalIgnoreCase))
+                return 0m;
+
+            var value = discount.DiscountType == DiscountType.Percentage
+                ? subTotal * discount.Value / 100m
+                : discount.Value;
+
+            if (discount.MaxDiscountAmount > 0) value = Math.Min(value, discount.MaxDiscountAmount);
+            value = Math.Min(value, subTotal);
+
+            if (string.Equals(roleName, "Cashier", StringComparison.OrdinalIgnoreCase))
+                value = Math.Min(value, subTotal * AppConstants.DefaultCashierDiscountPercent / 100m);
+
+            return Math.Round(value, 2);
+        }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    #endregion Discount
+}

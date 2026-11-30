@@ -1,0 +1,31 @@
+@page "/MENU/TableList"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Dine-In Tables" />
+
+<div class="pos-line">
+    <input class="form-control" style="max-width:160px" placeholder="Table no" @bind="NewTableNo" />
+    <input class="form-control" style="max-width:120px" type="number" placeholder="Capacity" @bind="NewCapacity" />
+    <button class="btn btn-blueTwo" @onclick="AddTableAsync">Add Table</button>
+</div>
+
+@if (TableList.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Table</th><th>Capacity</th><th>Occupied</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var table in TableList)
+            {
+                <tr>
+                    <td>@table.TableNo</td><td>@table.Capacity</td><td>@table.IsOccupied</td>
+                    <td><button class="btn btn-sm btn-grayOne" @onclick="() => ToggleOccupiedAsync(table)">Toggle</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

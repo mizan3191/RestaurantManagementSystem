@@ -1,0 +1,55 @@
+@page "/DLV/MyLocation"
+@attribute [Authorize]
+@attribute [Authorize(Policy = "DeliveryManOnly")]
+@inherits SecurityPage
+
+<_DataFormTitle Title="My Delivery Location" />
+
+@if (!string.IsNullOrWhiteSpace(Message))
+{
+    <div class="alert alert-info">@Message</div>
+}
+
+@if (DeliveryManId == 0)
+{
+    <div class="alert alert-warning">No delivery-man profile is linked to your account. Ask a manager to add one.</div>
+}
+else
+{
+    <div class="pos-line">
+        <label>Latitude</label>
+        <input class="form-control" style="max-width:180px" type="number" step="0.000001" @bind="Latitude" />
+        <label>Longitude</label>
+        <input class="form-control" style="max-width:180px" type="number" step="0.000001" @bind="Longitude" />
+        <button class="btn btn-blueTwo" @onclick="SaveAsync">Update Location</button>
+    </div>
+
+    <h4 class="mt-4">Assigned Orders</h4>
+    @if (AssignedOrders.Count > 0)
+    {
+        <table class="table table-sm table-striped">
+            <thead><tr><th>Order No</th><th>Status</th><th>Customer</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var order in AssignedOrders)
+                {
+                    <tr>
+                        <td>@order.OrderNumber</td>
+                        <td>@order.OrderStatus</td>
+                        <td>@(order.CustomerName ?? "-")</td>
+                        <td>@order.TotalAmount.ToString("C")</td>
+                        <td>
+                            @if (order.OrderStatus is "OutForDelivery")
+                            {
+                                <button class="btn btn-sm btn-brownTwo" @onclick="@(() => MarkDeliveredAsync(order.Id))">Mark Delivered</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div><_EmptyGrid /></div>
+    }
+}

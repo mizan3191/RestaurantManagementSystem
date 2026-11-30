@@ -1,0 +1,118 @@
+@page "/ORD/Invoice"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<div class="invoice-toolbar no-print">
+    <button class="btn btn-blueTwo" @onclick="PrintAsync" disabled="@IsPrinting">🖨️ Print Invoice</button>
+    <a class="btn btn-sliverOne" href="@BackUrl">Back</a>
+    @if (!string.IsNullOrWhiteSpace(Message))
+    {
+        <span class="text-danger ms-2">@Message</span>
+    }
+</div>
+
+@if (Model.Order is null)
+{
+    <div><_EmptyGrid /></div>
+}
+else
+{
+    var order = Model.Order;
+    <div class="invoice-sheet">
+        <header class="invoice-header">
+            <h1>@AppConstants.CompanyName</h1>
+            <div class="invoice-tagline">@AppConstants.CompanyTagline</div>
+            <div>@AppConstants.CompanyAddress</div>
+            @if (!string.IsNullOrWhiteSpace(AppConstants.CompanyPhone))
+            {
+                <div>Phone: @AppConstants.CompanyPhone</div>
+            }
+        </header>
+
+        <div class="invoice-title">INVOICE / KOT</div>
+
+        <section class="invoice-meta">
+            <div class="invoice-meta-row">
+                <span><strong>Invoice No:</strong> @order.OrderNumber</span>
+                <span><strong>Date:</strong> @order.RecordedOn.ToString("MMM-dd-yyyy HH:mm")</span>
+            </div>
+            <div class="invoice-meta-row">
+                <span><strong>Order Type:</strong> @order.OrderType</span>
+                <span><strong>Order Status:</strong> @order.OrderStatus</span>
+            </div>
+            <div class="invoice-meta-row">
+                <span><strong>Table:</strong> @(order.TableId?.ToString() ?? "-")</span>
+                <span><strong>Customer:</strong> @(order.CustomerId ?? "-")</span>
+            </div>
+            <div class="invoice-meta-row">
+                <span><strong>Served By:</strong> @(order.RecordedBy ?? "-")</span>
+                <span><strong>Payment:</strong> @Model.PaymentStatusLabel</span>
+            </div>
+        </section>
+
+        <table class="invoice-items">
+            <thead>
+                <tr><th>#</th><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+                @{
+                    var rowNo = 1;
+                }
+                @foreach (var item in order.Items)
+                {
+                    <tr>
+                        <td>@(rowNo++)</td>
+                        <td>
+                            @(item.ProductId.HasValue ? $"Product #{item.ProductId}" : $"Set Menu #{item.SetMenuId}")
+                            @if (!string.IsNullOrWhiteSpace(item.KitchenNote))
+                            {
+                                <div class="invoice-note">@item.KitchenNote</div>
+                            }
+                        </td>
+                        <td>@item.Quantity</td>
+                        <td>@item.UnitPrice.ToString("C")</td>
+                        <td>@item.LineTotal.ToString("C")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <section class="invoice-totals">
+            <div><span>Sub Total</span><span>@order.SubTotal.ToString("C")</span></div>
+            <div><span>Discount</span><span>@order.DiscountAmount.ToString("C")</span></div>
+            <div><span>Tax (5%)</span><span>@order.TaxAmount.ToString("C")</span></div>
+            <div class="invoice-grand-total"><span>Grand Total</span><span>@order.TotalAmount.ToString("C")</span></div>
+            <div><span>Paid</span><span>@Model.PaidAmount.ToString("C")</span></div>
+            <div><span>Due</span><span>@Model.DueAmount.ToString("C")</span></div>
+            @if (Model.ChangeAmount > 0m)
+            {
+                <div><span>Change</span><span>@Model.ChangeAmount.ToString("C")</span></div>
+            }
+        </section>
+
+        @if (Model.Payments.Count > 0)
+        {
+            <section class="invoice-payments">
+                <h3>Payment Details</h3>
+                <table class="invoice-items">
+                    <thead>
+                        <tr><th>Method</th><th>Transaction</th><th>Paid At</th><th>Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <tr>
+                                <td>@payment.PaymentMethod</td>
+                                <td>@(payment.TransactionId ?? "-")</td>
+                                <td>@payment.PaidAt?.ToString("MMM-dd-yyyy HH:mm")</td>
+                                <td>@payment.Amount.ToString("C")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        }
+
+        <footer class="invoice-footer">@AppConstants.InvoiceFooterMessage</footer>
+    </div>
+}

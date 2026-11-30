@@ -1,0 +1,47 @@
+@page "/ORD/OrderList"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="All Orders" />
+
+<div class="pos-line">
+    <label>Status:</label>
+    <select class="form-select" style="max-width:200px" @onchange="OnStatusChangedAsync">
+        <option value="">All</option>
+        @foreach (var status in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@status">@status</option>
+        }
+    </select>
+    <a class="btn btn-grayOne btn-sm" href="@Navigator.KitchenBoard">Kitchen Board</a>
+</div>
+
+@if (OrderList.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead>
+            <tr><th>Order No</th><th>Type</th><th>Status</th><th>Payment</th><th>Table</th><th>Total</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var order in OrderList)
+            {
+                <tr>
+                    <td>@order.OrderNumber</td>
+                    <td>@order.OrderType</td>
+                    <td><span class="badge bg-secondary">@order.OrderStatus</span></td>
+                    <td>@order.PaymentStatus</td>
+                    <td>@(order.TableNo ?? "-")</td>
+                    <td>@order.TotalAmount.ToString("C")</td>
+                    <td>
+                        <a href="@($"{Navigator.OrderDetail}?id={order.Id}")">Detail</a>
+                        <a class="ms-2" href="@($"{Navigator.Invoice}?id={order.Id}")">Invoice</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

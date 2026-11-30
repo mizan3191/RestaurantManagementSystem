@@ -1,0 +1,52 @@
+@page "/Security/Register"
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-card-head">
+            <div class="auth-mark">A</div>
+            <h1>Join Arvex</h1>
+            <p>Create your customer account</p>
+        </div>
+        <div class="auth-card-body">
+            <EditForm Model="@this" OnValidSubmit="RegisterAsync">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <InputText class="form-control" @bind-Value="FullName" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <InputText class="form-control" type="email" @bind-Value="Email" />
+                </div>
+                <div class="row">
+                    <div class="col mb-3">
+                        <label class="form-label">Password</label>
+                        <InputText class="form-control" type="password" @bind-Value="Password" />
+                    </div>
+                    <div class="col mb-3">
+                        <label class="form-label">Confirm Password</label>
+                        <InputText class="form-control" type="password" @bind-Value="ConfirmPassword" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone</label>
+                    <InputText class="form-control" @bind-Value="Phone" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Delivery Address</label>
+                    <InputText class="form-control" @bind-Value="Address" />
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="alert alert-danger">@ErrorMessage</div>
+                }
+
+                <button class="btn btn-blueTwo" type="submit" disabled="@IsBusy">Create Account</button>
+            </EditForm>
+
+            <div class="auth-foot">
+                Already registered? <a href="@Navigator.Login">Back to sign in</a>
+            </div>
+        </div>
+    </div>
+</div>

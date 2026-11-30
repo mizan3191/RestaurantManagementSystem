@@ -1,0 +1,47 @@
+@page "/PAY/DiscountList"
+@attribute [Authorize]
+@attribute [Authorize(Policy = "ManagerOnly")]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Discounts" />
+
+<div class="pos-line">
+    <input class="form-control" style="max-width:180px" placeholder="Name" @bind="NewName" />
+    <select class="form-select" style="max-width:160px" @bind="NewType">
+        @foreach (var type in Enum.GetValues<DiscountType>())
+        {
+            <option value="@type">@type</option>
+        }
+    </select>
+    <input class="form-control" style="max-width:100px" type="number" @bind="NewValue" />
+    <select class="form-select" style="max-width:160px" @bind="NewScope">
+        @foreach (var scope in Enum.GetValues<DiscountScope>())
+        {
+            <option value="@scope">@scope</option>
+        }
+    </select>
+    <input class="form-control" style="max-width:160px" placeholder="Applicable role" @bind="NewRole" />
+    <button class="btn btn-blueTwo" @onclick="CreateAsync">Add Discount</button>
+</div>
+
+@if (DiscountList.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Name</th><th>Code</th><th>Type</th><th>Value</th><th>Scope</th><th>Role</th><th>Active</th></tr></thead>
+        <tbody>
+            @foreach (var discount in DiscountList)
+            {
+                <tr>
+                    <td>@discount.Name</td><td>@(discount.Code ?? "-")</td>
+                    <td>@discount.DiscountType</td><td>@discount.Value</td>
+                    <td>@discount.Scope</td><td>@(discount.ApplicableRole ?? "-")</td>
+                    <td>@discount.IsActive</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

@@ -1,0 +1,26 @@
+@page "/ADM/AuditLogList"
+@attribute [Authorize]
+@attribute [Authorize(Policy = "ManagerOnly")]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Audit Log" />
+
+@if (AuditLogs.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Entity</th><th>Id</th><th>Action</th><th>User</th><th>Timestamp</th></tr></thead>
+        <tbody>
+            @foreach (var log in AuditLogs)
+            {
+                <tr>
+                    <td>@log.EntityName</td><td>@log.EntityId</td><td>@log.Action</td>
+                    <td>@log.UserId</td><td>@log.Timestamp.ToString("MMM-dd-yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

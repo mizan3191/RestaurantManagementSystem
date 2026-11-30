@@ -1,0 +1,49 @@
+namespace Restaurant.Web.Pages;
+
+/// <summary>Never hardcode page URLs in markup — use these constants.</summary>
+public static class Navigator
+{
+    public const string Dashboard = "/";
+    public const string Login = "/Security/Login";
+    public const string Logout = "/auth/logout";
+    public const string AccessDenied = "/Security/AccessDenied";
+    public const string Register = "/Security/Register";
+
+    #region MENU
+    public const string CategoryList = "/MENU/CategoryList";
+    public const string ProductList = "/MENU/ProductList";
+    public const string ProductEdit = "/MENU/ProductEdit";
+    public const string SetMenuList = "/MENU/SetMenuList";
+    public const string TableList = "/MENU/TableList";
+    #endregion MENU
+
+    #region ORD
+    public const string OrderList = "/ORD/OrderList";
+    public const string OrderNew = "/ORD/OrderNew";
+    public const string OrderDetail = "/ORD/OrderDetail";
+    public const string KitchenBoard = "/ORD/KitchenBoard";
+    public const string Invoice = "/ORD/Invoice";
+    #endregion ORD
+
+    #region CUS
+    public const string CustomerMenu = "/CUS/Menu";
+    public const string CustomerCheckout = "/CUS/Checkout";
+    public const string CustomerOrders = "/CUS/MyOrders";
+    public const string CustomerTrack = "/CUS/TrackOrder";
+    #endregion CUS
+
+    #region PAY
+    public const string PaymentList = "/PAY/PaymentList";
+    public const string DiscountList = "/PAY/DiscountList";
+    #endregion PAY
+
+    #region DLV
+    public const string DeliveryManList = "/DLV/DeliveryManList";
+    public const string DeliveryBoard = "/DLV/DeliveryBoard";
+    public const string DeliveryLocation = "/DLV/MyLocation";
+    #endregion DLV
+
+    #region ADM
+    public const string AuditLogList = "/ADM/AuditLogList";
+    #endregion ADM
+}

@@ -1,0 +1,45 @@
+@page "/Security/Login"
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-card-head">
+            <div class="auth-mark">A</div>
+            <h1>Welcome to Arvex</h1>
+            <p>Restaurant Management System</p>
+        </div>
+        <div class="auth-card-body">
+            @* A plain HTML form: the browser makes a real HTTP POST so the auth cookie can be set. *@
+            <form method="post" action="@AuthEndpoints.LoginPath">
+                <input type="hidden" name="__RequestVerificationToken" value="@RequestToken" />
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input name="email" class="form-control" value="@Email" autocomplete="username" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input name="password" type="password" class="form-control" autocomplete="current-password" />
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="rememberMe" value="true" checked="@RememberMe" />
+                    <label class="form-check-label">Remember me</label>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Notice))
+                {
+                    <div class="alert alert-success">@Notice</div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="alert alert-danger">@ErrorMessage</div>
+                }
+
+                <button class="btn btn-blueTwo" type="submit">Sign in</button>
+            </form>
+
+            <div class="auth-foot">
+                <div>New customer? <a href="@Navigator.Register">Create an account</a></div>
+            </div>
+        </div>
+    </div>
+</div>

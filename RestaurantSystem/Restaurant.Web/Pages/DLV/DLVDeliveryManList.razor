@@ -1,0 +1,32 @@
+@page "/DLV/DeliveryManList"
+@attribute [Authorize]
+@attribute [Authorize(Policy = "ManagerOnly")]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Delivery Men" />
+
+<div class="pos-line">
+    <input class="form-control" style="max-width:260px" placeholder="Identity user id" @bind="NewUserId" />
+    <input class="form-control" style="max-width:160px" placeholder="Vehicle" @bind="NewVehicle" />
+    <button class="btn btn-blueTwo" @onclick="CreateAsync">Add</button>
+</div>
+
+@if (DeliveryMen.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Name</th><th>Vehicle</th><th>Available</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var man in DeliveryMen)
+            {
+                <tr>
+                    <td>@man.DisplayName</td><td>@man.VehicleType</td><td>@man.IsAvailable</td>
+                    <td><button class="btn btn-sm btn-grayOne" @onclick="() => ToggleAsync(man.Id)">Toggle</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Restaurant.Common/Restaurant.Common.csproj" />
+  <Project Path="Restaurant.DataAccess/Restaurant.DataAccess.csproj" />
+  <Project Path="Restaurant.Domain/Restaurant.Domain.csproj" />
+  <Project Path="Restaurant.Web/Restaurant.Web.csproj" />
+</Solution>

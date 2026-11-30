@@ -1,0 +1,27 @@
+﻿@inherits LayoutComponentBase
+
+<div class="rms-shell">
+    <header class="rms-topbar">
+        <a class="rms-brand" href="@Navigator.Dashboard">
+            Arvex <span class="rms-brand-sub">Restaurant Management</span>
+        </a>
+        <AuthorizeView>
+            <Authorized Context="auth">
+                <span class="rms-user">@auth.User.Identity?.Name</span>
+                <a class="btn btn-sliverOne btn-sm" href="@Navigator.Logout">Logout</a>
+            </Authorized>
+            <NotAuthorized>
+                <a class="btn btn-blueTwo btn-sm" href="@Navigator.Login">Login</a>
+            </NotAuthorized>
+        </AuthorizeView>
+    </header>
+
+    <div class="rms-body">
+        <aside class="rms-sidebar">
+            <NavMenu />
+        </aside>
+        <main class="rms-content">
+            @Body
+        </main>
+    </div>
+</div>

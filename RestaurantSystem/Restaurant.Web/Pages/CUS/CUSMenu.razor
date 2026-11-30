@@ -1,0 +1,72 @@
+@page "/CUS/Menu"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Order Online" />
+
+<div class="alert alert-info">Pick your items, then open the cart to confirm delivery details.</div>
+
+<h4>Products</h4>
+@if (Products.Count > 0)
+{
+    <div class="row">
+        @foreach (var product in Products)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@product.Name</h5>
+                        <p class="card-text text-muted">@product.Price.ToString("C")</p>
+                        @if (product.HasSize && SizeOptions.TryGetValue(product.Id, out var sizes) && sizes.Count > 0)
+                        {
+                            <select class="form-select form-select-sm mb-2"
+                                    value="@SelectedSizes.GetValueOrDefault(product.Id)"
+                                    @onchange="@(e => OnSizeChanged(product.Id, e))">
+                                @foreach (var size in sizes)
+                                {
+                                    <option value="@size.Id">@size.SizeName (+@size.AdditionalPrice.ToString("C"))</option>
+                                }
+                            </select>
+                        }
+                        <button class="btn btn-blueTwo btn-sm" @onclick="@(() => AddProduct(product))">Add to cart</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}
+
+<h4 class="mt-4">Set Menus / Combos</h4>
+@if (SetMenus.Count > 0)
+{
+    <div class="row">
+        @foreach (var setMenu in SetMenus)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@setMenu.Name</h5>
+                        <p class="card-text text-muted">@setMenu.Price.ToString("C") · @setMenu.ItemCount items</p>
+                        <button class="btn btn-brownTwo btn-sm" @onclick="@(() => AddSetMenu(setMenu))">Add combo</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}
+
+<div class="pos-summary">
+    <div><strong>Cart: @Cart.ItemCount item(s) — @Cart.Total.ToString("C")</strong></div>
+    <div class="mt-2">
+        <a class="btn btn-blueTwo" href="@Navigator.CustomerCheckout">Checkout</a>
+        <a class="btn btn-sliverOne" href="@Navigator.CustomerOrders">My Orders</a>
+    </div>
+</div>

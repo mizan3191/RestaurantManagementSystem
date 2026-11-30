@@ -1,0 +1,99 @@
+@page "/ORD/OrderDetail"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="@($"Order {Order?.OrderNumber ?? ""}")" />
+
+<div class="pos-line no-print">
+    <a class="btn btn-blueTwo btn-sm" href="@($"{Navigator.Invoice}?id={Id}")">🖨️ Print Invoice</a>
+    <a class="btn btn-sliverOne btn-sm" href="@Navigator.OrderList">All Orders</a>
+</div>
+
+@if (Order is null)
+{
+    <div><_EmptyGrid /></div>
+}
+else
+{
+    <div class="row mb-3">
+        <div class="col-md-4"><strong>Type:</strong> @Order.OrderType</div>
+        <div class="col-md-4"><strong>Status:</strong> @Order.OrderStatus</div>
+        <div class="col-md-4"><strong>Payment:</strong> @Order.PaymentStatus</div>
+    </div>
+
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Line Total</th><th>Kitchen Note</th></tr></thead>
+        <tbody>
+            @foreach (var item in Order.Items)
+            {
+                <tr>
+                    <td>@(item.ProductId?.ToString() ?? item.SetMenuId?.ToString() ?? "-")</td>
+                    <td>@item.Quantity</td><td>@item.UnitPrice.ToString("C")</td>
+                    <td>@item.LineTotal.ToString("C")</td><td>@item.KitchenNote</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="pos-summary">
+        <div>Sub Total: @Order.SubTotal.ToString("C")</div>
+        <div>Discount: @Order.DiscountAmount.ToString("C")</div>
+        <div>Tax: @Order.TaxAmount.ToString("C")</div>
+        <div><strong>Total: @Order.TotalAmount.ToString("C")</strong></div>
+    </div>
+
+    <div class="pos-line mt-3">
+        <label>Update status</label>
+        <select class="form-select" style="max-width:200px" @bind="NewStatus">
+            @foreach (var status in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+        <button class="btn btn-blueTwo" @onclick="UpdateStatusAsync">Update</button>
+    </div>
+
+    @if (Order.OrderType == OrderType.Delivery)
+    {
+        <div class="pos-line mt-2">
+            <label>Assign delivery man</label>
+            <select class="form-select" style="max-width:220px" @bind="DeliveryManId">
+                <option value="0">-- select --</option>
+                @foreach (var man in DeliveryMen)
+                {
+                    <option value="@man.Id">@man.DisplayName</option>
+                }
+            </select>
+            <button class="btn btn-grayOne" @onclick="AssignAsync">Assign</button>
+        </div>
+    }
+
+    <div class="pos-line mt-2">
+        <label>Payment</label>
+        <input class="form-control" style="max-width:140px" type="number" @bind="PaymentAmount" />
+        <select class="form-select" style="max-width:160px" @bind="PaymentMethod">
+            @foreach (var method in Enum.GetValues<PaymentMethod>())
+            {
+                <option value="@method">@method</option>
+            }
+        </select>
+        <button class="btn btn-brownTwo" @onclick="RecordPaymentAsync">Record Payment</button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Message))
+    {
+        <div class="alert alert-info mt-2">@Message</div>
+    }
+
+    <h4 class="mt-4">Status History</h4>
+    <table class="table table-sm">
+        <thead><tr><th>From</th><th>To</th><th>Changed By</th><th>At</th><th>Reason</th></tr></thead>
+        <tbody>
+            @foreach (var history in Order.StatusHistories.OrderByDescending(h => h.ChangedAt))
+            {
+                <tr><td>@history.FromStatus</td><td>@history.ToStatus</td><td>@history.ChangedBy</td>
+                    <td>@history.ChangedAt.ToString("MMM-dd-yyyy HH:mm")</td><td>@history.Reason</td></tr>
+            }
+        </tbody>
+    </table>
+}

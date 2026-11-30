@@ -1,0 +1,141 @@
+using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Restaurant.DataAccess.DbModel;
+using Restaurant.DataAccess.Ifaces.CUS;
+using Restaurant.DataAccess.Managers.Common;
+using Restaurant.Domain;
+using Restaurant.Domain.CUS;
+using Restaurant.Domain.DLV;
+using Restaurant.Domain.ORD;
+
+namespace Restaurant.DataAccess.Managers.CUS;
+
+public class CUSCustomerManager : BaseDataManager, ICUSCustomer
+{
+    public CUSCustomerManager(RestaurantDbConModel context) : base(context) { }
+
+    #region Profile
+
+    public CUS_CustomerProfile? GetProfile(string userId)
+    {
+        try { return dbModel.CUS_CustomerProfiles.AsNoTracking().FirstOrDefault(p => p.UserId == userId); }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    public int SaveProfile(CUS_CustomerProfile entity)
+    {
+        try
+        {
+            var existing = dbModel.CUS_CustomerProfiles.FirstOrDefault(p => p.UserId == entity.UserId);
+            if (existing is null)
+            {
+                entity.RecordedOn = DateTime.Now;
+                dbModel.CUS_CustomerProfiles.Add(entity);
+                dbModel.SaveChanges();
+                return entity.Id;
+            }
+
+            existing.Phone = entity.Phone;
+            existing.Address = entity.Address;
+            existing.Landmark = entity.Landmark;
+            dbModel.SaveChanges();
+            return existing.Id;
+        }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    #endregion Profile
+
+    #region Online ordering
+
+    public IList<ORD_OrderListDTO> GetMyOrders(string userId)
+    {
+        try
+        {
+            return (from o in dbModel.ORD_Orders.AsNoTracking()
+                    where o.CustomerId == userId
+                    join t in dbModel.ORD_Tables.AsNoTracking() on o.TableId equals t.Id into tables
+                    from t in tables.DefaultIfEmpty()
+                    select new ORD_OrderListDTO
+                    {
+                        Id = o.Id,
+                        OrderNumber = o.OrderNumber,
+                        OrderType = o.OrderType.ToString(),
+                        OrderStatus = o.OrderStatus.ToString(),
+                        PaymentStatus = o.PaymentStatus.ToString(),
+                        TableNo = t != null ? t.TableNo : null,
+                        CustomerName = null,
+                        TotalAmount = o.TotalAmount,
+                        RecordedOn = o.RecordedOn
+                    }).OrderByDescending(o => o.RecordedOn).ToList();
+        }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    public ORD_Order? GetMyOrder(int orderId, string userId)
+    {
+        try
+        {
+            return dbModel.ORD_Orders
+                .Include(o => o.Items)
+                .Include(o => o.StatusHistories)
+                .FirstOrDefault(o => o.Id == orderId && o.CustomerId == userId);
+        }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    public bool CancelMyOrder(int orderId, string userId)
+    {
+        try
+        {
+            var order = dbModel.ORD_Orders.FirstOrDefault(o => o.Id == orderId && o.CustomerId == userId)
+                        ?? throw new InvalidOperationException("Order not found.");
+            if (order.OrderStatus is OrderStatus.OutForDelivery or OrderStatus.Delivered
+                or OrderStatus.Completed or OrderStatus.Cancelled)
+                throw new InvalidOperationException("This order can no longer be cancelled.");
+
+            var oldStatus = order.OrderStatus;
+            order.OrderStatus = OrderStatus.Cancelled;
+            dbModel.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
+            {
+                OrderId = orderId,
+                FromStatus = oldStatus,
+                ToStatus = OrderStatus.Cancelled,
+                ChangedBy = userId,
+                ChangedAt = DateTime.Now,
+                Reason = "Cancelled by customer",
+                RecordedBy = userId,
+                RecordedOn = DateTime.Now
+            });
+
+            dbModel.SaveChanges();
+            return true;
+        }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    public DLV_DeliveryManListDTO? GetAssignedDeliveryMan(int orderId)
+    {
+        try
+        {
+            return (from o in dbModel.ORD_Orders.AsNoTracking()
+                    where o.Id == orderId && o.DeliveryManId != null
+                    join d in dbModel.DLV_DeliveryMen.AsNoTracking() on o.DeliveryManId equals d.Id
+                    join u in dbModel.Users.AsNoTracking() on d.UserId equals u.Id into users
+                    from u in users.DefaultIfEmpty()
+                    select new DLV_DeliveryManListDTO
+                    {
+                        Id = d.Id,
+                        UserId = d.UserId,
+                        DisplayName = u != null ? (u.FullName ?? u.UserName ?? d.UserId) : d.UserId,
+                        VehicleType = d.VehicleType,
+                        IsAvailable = d.IsAvailable,
+                        CurrentLat = d.CurrentLat,
+                        CurrentLng = d.CurrentLng
+                    }).FirstOrDefault();
+        }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
+    #endregion Online ordering
+}

@@ -1,0 +1,101 @@
+@page "/ORD/OrderNew"
+@attribute [Authorize]
+@attribute [Authorize(Policy = "CashierOrAbove")]
+@inherits SecurityPage
+
+<_DataFormTitle Title="New Order (POS)" />
+
+@if (!string.IsNullOrWhiteSpace(LiveMessage))
+{
+    <div class="live-alert">🔔 @LiveMessage</div>
+}
+
+<div class="pos-line">
+    <label>Order type</label>
+    <select class="form-select" style="max-width:180px" @bind="SelectedOrderType">
+        @foreach (var type in Enum.GetValues<OrderType>())
+        {
+            <option value="@type">@type</option>
+        }
+    </select>
+
+    @if (SelectedOrderType == OrderType.DineIn)
+    {
+        <label>Table</label>
+        <select class="form-select" style="max-width:180px" @bind="TableId">
+            <option value="0">-- select --</option>
+            @foreach (var table in Tables)
+            {
+                <option value="@table.Id">@table.TableNo</option>
+            }
+        </select>
+    }
+
+    @if (SelectedOrderType == OrderType.Delivery)
+    {
+        <label>Customer email</label>
+        <input class="form-control" style="max-width:240px" @bind="CustomerId" />
+    }
+</div>
+
+<h4>Items</h4>
+@foreach (var line in Lines)
+{
+    <div class="pos-line">
+        <select class="form-select" style="max-width:220px" @bind="line.ProductId">
+            <option value="0">-- product --</option>
+            @foreach (var product in Products)
+            {
+                <option value="@product.Id">@product.Name</option>
+            }
+        </select>
+        <select class="form-select" style="max-width:200px" @bind="line.SetMenuId">
+            <option value="0">-- set menu --</option>
+            @foreach (var setMenu in SetMenus)
+            {
+                <option value="@setMenu.Id">@setMenu.Name</option>
+            }
+        </select>
+        <select class="form-select" style="max-width:180px" @bind="line.SelectedSizeId">
+            <option value="0">-- size --</option>
+            @foreach (var size in AllSizes)
+            {
+                <option value="@size.Id">@size.SizeName (+@size.AdditionalPrice)</option>
+            }
+        </select>
+        <input class="form-control" style="max-width:80px" type="number" min="1" @bind="line.Quantity" />
+        <input class="form-control" style="max-width:180px" placeholder="Kitchen note" @bind="line.KitchenNote" />
+        <button class="btn btn-sm btn-redOne" @onclick="() => RemoveLine(line)">✕</button>
+    </div>
+}
+<button class="btn btn-grayOne btn-sm" @onclick="AddLine">+ Add item</button>
+
+<div class="pos-line mt-3">
+    <label>Discount</label>
+    <select class="form-select" style="max-width:220px" @onchange="OnDiscountChangedAsync">
+        <option value="0">-- none --</option>
+        @foreach (var discount in Discounts)
+        {
+            <option value="@discount.Id">@discount.Name</option>
+        }
+    </select>
+    <label>Notes</label>
+    <input class="form-control" style="max-width:300px" @bind="Notes" />
+</div>
+
+<div class="pos-summary">
+    <div>Sub Total: <strong>@SubTotal.ToString("C")</strong></div>
+    <div>Discount: <strong>@DiscountAmount.ToString("C")</strong></div>
+    <div>Tax (5%): <strong>@TaxAmount.ToString("C")</strong></div>
+    <div>Total: <strong>@TotalAmount.ToString("C")</strong></div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger mt-2">@ErrorMessage</div>
+}
+
+<div class="form-actions">
+    <button class="btn btn-blueTwo" @onclick="PlaceOrderAsync" disabled="@IsSaving">Place Order</button>
+    <a class="btn btn-sliverOne" href="@Navigator.OrderList">Cancel</a>
+</div>

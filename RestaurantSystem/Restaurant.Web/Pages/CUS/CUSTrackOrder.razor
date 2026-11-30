@@ -1,0 +1,72 @@
+@page "/CUS/TrackOrder"
+@attribute [Authorize]
+@inherits LivePageBase
+
+<_DataFormTitle Title="@($"Track Order {Order?.OrderNumber ?? ""}")" />
+
+<div class="alert alert-info">Status updates automatically every 10 seconds.</div>
+
+@if (Order is null)
+{
+    <div><_EmptyGrid /></div>
+}
+else
+{
+    <div class="row mb-3">
+        <div class="col-md-3"><strong>Status:</strong> <span class="badge bg-secondary">@Order.OrderStatus</span></div>
+        <div class="col-md-3"><strong>Payment:</strong> @Order.PaymentStatus</div>
+        <div class="col-md-3"><strong>Total:</strong> @Order.TotalAmount.ToString("C")</div>
+        <div class="col-md-3"><strong>Placed:</strong> @Order.RecordedOn.ToString("MMM-dd-yyyy HH:mm")</div>
+    </div>
+
+    @if (DeliveryMan is not null)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">🚴 @DeliveryMan.DisplayName</h5>
+                <p class="card-text mb-1">@DeliveryMan.VehicleType · Available: @DeliveryMan.IsAvailable</p>
+                @if (DeliveryMan.CurrentLat.HasValue && DeliveryMan.CurrentLng.HasValue)
+                {
+                    <a href="https://www.openstreetmap.org/?mlat=@DeliveryMan.CurrentLat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)&amp;mlon=@DeliveryMan.CurrentLng.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)#map=16/@DeliveryMan.CurrentLat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)/@DeliveryMan.CurrentLng.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                       target="_blank" rel="noopener">View live location</a>
+                }
+            </div>
+        </div>
+    }
+
+    <h4>Items</h4>
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Product</th><th>Set Menu</th><th>Qty</th><th>Line Total</th><th>Kitchen Note</th></tr></thead>
+        <tbody>
+            @foreach (var item in Order.Items)
+            {
+                <tr>
+                    <td>@(item.ProductId?.ToString() ?? "-")</td>
+                    <td>@(item.SetMenuId?.ToString() ?? "-")</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.LineTotal.ToString("C")</td>
+                    <td>@item.KitchenNote</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="mt-4">Status History</h4>
+    <table class="table table-sm">
+        <thead><tr><th>From</th><th>To</th><th>Changed At</th><th>Reason</th></tr></thead>
+        <tbody>
+            @foreach (var history in Order.StatusHistories.OrderByDescending(h => h.ChangedAt))
+            {
+                <tr>
+                    <td>@history.FromStatus</td><td>@history.ToStatus</td>
+                    <td>@history.ChangedAt.ToString("MMM-dd-yyyy HH:mm")</td><td>@history.Reason</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="mt-3">
+        <a class="btn btn-blueTwo" href="@($"{Navigator.Invoice}?id={Id}")">🖨️ Print Invoice</a>
+        <a class="btn btn-sliverOne" href="@Navigator.CustomerOrders">Back to my orders</a>
+    </div>
+}

@@ -1,0 +1,44 @@
+@page "/CUS/MyOrders"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="My Orders" />
+
+<div class="pos-line mb-3">
+    <a class="btn btn-blueTwo" href="@Navigator.CustomerMenu">+ New Order</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Message))
+{
+    <div class="alert alert-info">@Message</div>
+}
+
+@if (Orders.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Order No</th><th>Placed</th><th>Status</th><th>Payment</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var order in Orders)
+            {
+                <tr>
+                    <td>@order.OrderNumber</td>
+                    <td>@order.RecordedOn.ToString("MMM-dd-yyyy HH:mm")</td>
+                    <td><span class="badge bg-secondary">@order.OrderStatus</span></td>
+                    <td>@order.PaymentStatus</td>
+                    <td>@order.TotalAmount.ToString("C")</td>
+                    <td>
+                        <a href="@($"{Navigator.CustomerTrack}?id={order.Id}")">Track</a>
+                        @if (order.OrderStatus is not ("Delivered" or "Completed" or "Cancelled" or "OutForDelivery"))
+                        {
+                            <button class="btn btn-sm btn-redOne ms-2" @onclick="@(() => CancelAsync(order.Id))">Cancel</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

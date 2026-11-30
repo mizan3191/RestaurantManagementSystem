@@ -1,0 +1,28 @@
+@page "/PAY/PaymentList"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Payments" />
+
+@if (PaymentList.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Order No</th><th>Amount</th><th>Method</th><th>Transaction</th><th>Paid At</th></tr></thead>
+        <tbody>
+            @foreach (var payment in PaymentList)
+            {
+                <tr>
+                    <td>@payment.OrderNumber</td>
+                    <td>@payment.Amount.ToString("C")</td>
+                    <td>@payment.PaymentMethod</td>
+                    <td>@(payment.TransactionId ?? "-")</td>
+                    <td>@payment.PaidAt?.ToString("MMM-dd-yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}
