@@ -59,7 +59,19 @@ public class PAYFinanceManager : BaseDataManager, IPAYFinance
 
     public IList<PAY_DiscountListDTO> GetAllDiscounts()
     {
-        try { return GetListData<PAY_DiscountListDTO>("EXEC GetAllDiscounts"); }
+        try
+        {
+            var result = GetListData<PAY_DiscountListDTO>("EXEC GetAllDiscounts");
+            foreach (var item in result)
+            {
+                // The stored procedure returns enum ints; show readable names in grids.
+                if (int.TryParse(item.DiscountType, out var type) && Enum.IsDefined(typeof(DiscountType), type))
+                    item.DiscountType = ((DiscountType)type).ToString();
+                if (int.TryParse(item.Scope, out var scope) && Enum.IsDefined(typeof(DiscountScope), scope))
+                    item.Scope = ((DiscountScope)scope).ToString();
+            }
+            return result;
+        }
         catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
     }
 

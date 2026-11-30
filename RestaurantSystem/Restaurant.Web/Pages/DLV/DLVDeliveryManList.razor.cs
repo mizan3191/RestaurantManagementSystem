@@ -10,8 +10,7 @@ public partial class DLVDeliveryManList(IDLVDelivery delivery, IDbLogger logger)
     private readonly IDbLogger m_Log = logger;
 
     public IList<DLV_DeliveryManListDTO> DeliveryMen { get; set; } = new List<DLV_DeliveryManListDTO>();
-    public string NewUserId { get; set; } = string.Empty;
-    public string NewVehicle { get; set; } = string.Empty;
+    public string ErrorMessage { get; set; } = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -19,37 +18,12 @@ public partial class DLVDeliveryManList(IDLVDelivery delivery, IDbLogger logger)
         catch (Exception ex)
         {
             m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
-            throw;
+            ErrorMessage = "Could not load delivery men. Please try again.";
         }
     }
 
-    private async Task LoadAsync() => DeliveryMen = await Task.Run(() => m_Delivery.GetAllDeliveryMen());
-
-    private async Task CreateAsync()
-    {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(NewUserId)) return;
-            var user = await CurrentUserNameAsync();
-            await Task.Run(() => m_Delivery.CreateDeliveryMan(new DLV_DeliveryMan
-            {
-                UserId = NewUserId,
-                VehicleType = NewVehicle,
-                IsAvailable = true,
-                IsActive = true,
-                RecordedBy = user,
-                RecordedOn = DateTime.Now
-            }));
-            NewUserId = string.Empty;
-            NewVehicle = string.Empty;
-            await LoadAsync();
-        }
-        catch (Exception ex)
-        {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
-            throw;
-        }
-    }
+    private async Task LoadAsync() =>
+        DeliveryMen = await Task.Run(() => m_Delivery.GetAllDeliveryMen());
 
     private async Task ToggleAsync(int id)
     {
@@ -57,13 +31,14 @@ public partial class DLVDeliveryManList(IDLVDelivery delivery, IDbLogger logger)
         {
             var entity = await Task.Run(() => m_Delivery.GetDeliveryMan(id));
             if (entity is null) return;
+
             await Task.Run(() => m_Delivery.UpdateAvailability(id, !entity.IsAvailable));
             await LoadAsync();
         }
         catch (Exception ex)
         {
             m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
-            throw;
+            ErrorMessage = "Could not update the delivery man. Please try again.";
         }
     }
 }

@@ -4,6 +4,8 @@
 
 <_DataFormTitle Title="Dine-In Tables" />
 
+<a class="btn btn-blueTwo btn-sm mb-3" href="@Navigator.TableEdit">New Table (full form)</a>
+
 <div class="pos-line">
     <input class="form-control" style="max-width:160px" placeholder="Table no" @bind="NewTableNo" />
     <input class="form-control" style="max-width:120px" type="number" placeholder="Capacity" @bind="NewCapacity" />
@@ -19,7 +21,10 @@
             {
                 <tr>
                     <td>@table.TableNo</td><td>@table.Capacity</td><td>@table.IsOccupied</td>
-                    <td><button class="btn btn-sm btn-grayOne" @onclick="() => ToggleOccupiedAsync(table)">Toggle</button></td>
+                    <td>
+                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.TableEdit}?id={table.Id}")">Edit</a>
+                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleOccupiedAsync(table)">Toggle</button>
+                    </td>
                 </tr>
             }
         </tbody>

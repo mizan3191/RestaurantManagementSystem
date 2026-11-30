@@ -33,6 +33,10 @@
         <label class="col-sm-2 col-form-label">Has Size</label>
         <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.HasSize" /></div>
     </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Active</label>
+        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.IsActive" /></div>
+    </div>
 
     @if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {

@@ -1,11 +1,12 @@
 @page "/Security/Register"
+@inherits SecurityPage
 
 <div class="auth-wrap">
     <div class="auth-card">
         <div class="auth-card-head">
             <div class="auth-mark">A</div>
-            <h1>Join Arvex</h1>
-            <p>Create your customer account</p>
+            <h1>@(CanChooseRole ? "Create User" : "Join Arvex")</h1>
+            <p>@(CanChooseRole ? "Create an account for your restaurant team" : "Create your customer account")</p>
         </div>
         <div class="auth-card-body">
             <EditForm Model="@this" OnValidSubmit="RegisterAsync">
@@ -27,6 +28,20 @@
                         <InputText class="form-control" type="password" @bind-Value="ConfirmPassword" />
                     </div>
                 </div>
+                @if (CanChooseRole)
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <InputSelect class="form-select" @bind-Value="SelectedRole">
+                            @foreach (var role in AvailableRoles)
+                            {
+                                <option value="@role">@role</option>
+                            }
+                        </InputSelect>
+                        <div class="form-text">Choose the access level for this user.</div>
+                    </div>
+                }
+
                 <div class="mb-3">
                     <label class="form-label">Phone</label>
                     <InputText class="form-control" @bind-Value="Phone" />
@@ -35,7 +50,15 @@
                     <label class="form-label">Delivery Address</label>
                     <InputText class="form-control" @bind-Value="Address" />
                 </div>
+                <div class="mb-3">
+                    <label class="form-label">Landmark <span class="text-muted">(optional)</span></label>
+                    <InputText class="form-control" @bind-Value="Landmark" />
+                </div>
 
+                @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+                {
+                    <div class="alert alert-success">@SuccessMessage</div>
+                }
                 @if (!string.IsNullOrWhiteSpace(ErrorMessage))
                 {
                     <div class="alert alert-danger">@ErrorMessage</div>

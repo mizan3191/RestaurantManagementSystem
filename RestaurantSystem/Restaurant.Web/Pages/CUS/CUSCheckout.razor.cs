@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.SignalR;
 using Restaurant.Common;
 using Restaurant.DataAccess.Ifaces.CUS;
 using Restaurant.DataAccess.Ifaces.ORD;
+using Restaurant.DataAccess.Ifaces.PAY;
 using Restaurant.Domain;
 using Restaurant.Domain.CUS;
 using Restaurant.Domain.ORD;
@@ -13,6 +14,7 @@ namespace Restaurant.Web.Pages.CUS;
 public partial class CUSCheckout(
     ICUSCustomer customers,
     IORDOrder orders,
+    IPAYFinance finance,
     CustomerCart cart,
     Microsoft.AspNetCore.Components.NavigationManager navigation,
     IHubContext<KitchenHub> kitchenHub,
@@ -20,6 +22,7 @@ public partial class CUSCheckout(
 {
     private readonly ICUSCustomer m_Customers = customers;
     private readonly IORDOrder m_Orders = orders;
+    private readonly IPAYFinance m_Finance = finance;
     private readonly CustomerCart m_Cart = cart;
     private readonly Microsoft.AspNetCore.Components.NavigationManager m_Navigation = navigation;
     private readonly IHubContext<KitchenHub> m_KitchenHub = kitchenHub;
@@ -33,13 +36,44 @@ public partial class CUSCheckout(
     public bool IsSaving { get; set; }
 
     public CustomerCart Cart => m_Cart;
-    public decimal TaxAmount => m_Cart.Total * 0.05m;
-    public decimal TotalAmount => m_Cart.Total + TaxAmount;
+
+    public bool CanManageCash { get; private set; }
+    public bool CanUnlimitedDiscount { get; private set; }
+
+    public decimal SubTotal => m_Cart.Total;
+    public decimal TaxPercent { get; set; } = 5m;
+    public decimal DiscountAmount { get; set; }
+    public decimal CashReceived { get; set; }
+
+    public decimal MaxDiscountAmount => !CanManageCash
+        ? 0m
+        : CanUnlimitedDiscount
+            ? SubTotal
+            : Math.Round(SubTotal * AppConstants.DefaultCashierDiscountPercent / 100m, 2);
+
+    public decimal EffectiveDiscount => Math.Min(Math.Max(0m, DiscountAmount), MaxDiscountAmount);
+    public decimal TaxAmount => (SubTotal - EffectiveDiscount) * TaxPercent / 100m;
+    public decimal TotalAmount => SubTotal - EffectiveDiscount + TaxAmount;
+    public decimal ChangeAmount => Math.Max(0m, CashReceived - TotalAmount);
+    public decimal DueAmount => Math.Max(0m, TotalAmount - CashReceived);
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            CanManageCash = await IsInRoleAsync(AppConstants.Admin)
+                         || await IsInRoleAsync(AppConstants.Manager)
+                         || await IsInRoleAsync(AppConstants.Cashier);
+            CanUnlimitedDiscount = await IsInRoleAsync(AppConstants.Admin)
+                                || await IsInRoleAsync(AppConstants.Manager);
+
+            if (!CanManageCash)
+            {
+                TaxPercent = 5m;
+                DiscountAmount = 0m;
+                CashReceived = 0m;
+            }
+
             var userId = await CurrentUserIdAsync();
             var profile = await Task.Run(() => m_Customers.GetProfile(userId));
             if (profile is not null)
@@ -87,6 +121,17 @@ public partial class CUSCheckout(
             if (string.IsNullOrWhiteSpace(Phone)) { ErrorMessage = "Phone is required."; return; }
             if (string.IsNullOrWhiteSpace(Address)) { ErrorMessage = "Delivery address is required."; return; }
 
+            if (TaxPercent < 0m || TaxPercent > 100m)
+            { ErrorMessage = "Tax must be between 0% and 100%."; return; }
+            if (DiscountAmount < 0m || DiscountAmount > MaxDiscountAmount)
+            { ErrorMessage = $"Discount cannot exceed {MaxDiscountAmount:C}."; return; }
+            if (CashReceived < 0m)
+            { ErrorMessage = "Cash received cannot be negative."; return; }
+
+            var discount = CanManageCash ? EffectiveDiscount : 0m;
+            var taxRate = (CanManageCash ? TaxPercent : 5m) / 100m;
+            var cash = CanManageCash ? CashReceived : 0m;
+
             var userId = await CurrentUserIdAsync();
             var userName = await CurrentUserNameAsync();
 
@@ -120,7 +165,17 @@ public partial class CUSCheckout(
                 IsActive = true
             }).ToList();
 
-            var orderId = await Task.Run(() => m_Orders.CreateOrder(order, items, userName));
+            var orderId = await Task.Run(() =>
+                m_Orders.CreateOrder(order, items, userName, discountAmount: discount, taxRate: taxRate));
+
+            if (cash > 0m)
+            {
+                var payAmount = Math.Min(cash, TotalAmount);
+                if (payAmount > 0m)
+                    await Task.Run(() =>
+                        m_Finance.RecordPayment(orderId, payAmount, PaymentMethod.Cash, null, userName));
+            }
+
             var created = await Task.Run(() => m_Orders.GetOrder(orderId));
 
             await m_KitchenHub.Clients.All.SendAsync("NewOrderAlert",

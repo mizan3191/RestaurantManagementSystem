@@ -34,9 +34,22 @@ else
 
     <div class="pos-summary">
         <div>Items: <strong>@Cart.ItemCount</strong></div>
-        <div>Sub Total: <strong>@Cart.Total.ToString("C")</strong></div>
-        <div>Tax (5%): <strong>@TaxAmount.ToString("C")</strong></div>
-        <div>Total: <strong>@TotalAmount.ToString("C")</strong></div>
+        <div>Sub Total: <strong>@SubTotal.ToString("C")</strong></div>
+        @if (EffectiveDiscount > 0m)
+        {
+            <div>Discount: <strong>-@EffectiveDiscount.ToString("C")</strong></div>
+        }
+        <div>Tax (@TaxPercent.ToString("0.##")%): <strong>@TaxAmount.ToString("C")</strong></div>
+        <div>Payable: <strong>@TotalAmount.ToString("C")</strong></div>
+        @if (CanManageCash)
+        {
+            <div>Cash received: <strong>@CashReceived.ToString("C")</strong></div>
+            <div>Change to return: <strong class="text-success">@ChangeAmount.ToString("C")</strong></div>
+            @if (CashReceived > 0m && DueAmount > 0m)
+            {
+                <div>Due: <strong class="text-danger">@DueAmount.ToString("C")</strong></div>
+            }
+        }
     </div>
 
     <div>
@@ -57,6 +70,41 @@ else
                 <label class="col-sm-2 col-form-label">Notes</label>
                 <div class="col-sm-5"><InputText class="form-control" @bind-Value="Notes" /></div>
             </div>
+
+            @if (CanManageCash)
+            {
+                <h5 class="mt-3">Counter / cash</h5>
+                <div class="row mb-2">
+                    <label class="col-sm-2 col-form-label">Tax (%)</label>
+                    <div class="col-sm-5">
+                        <InputNumber class="form-control" style="max-width:140px" @bind-Value="TaxPercent" />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-sm-2 col-form-label">Discount (Tk)</label>
+                    <div class="col-sm-5">
+                        <InputNumber class="form-control" style="max-width:140px" @bind-Value="DiscountAmount" />
+                        <div class="form-text">
+                            @(CanUnlimitedDiscount
+                                ? $"Up to {MaxDiscountAmount:C}."
+                                : $"Cashier limit {MaxDiscountAmount:C} ({AppConstants.DefaultCashierDiscountPercent:0.##}%).")
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-sm-2 col-form-label">Cash received</label>
+                    <div class="col-sm-5">
+                        <InputNumber class="form-control" style="max-width:160px" @bind-Value="CashReceived" />
+                        <div class="form-text">
+                            Change: <strong>@ChangeAmount.ToString("C")</strong>
+                            @if (DueAmount > 0m)
+                            {
+                                <text> · Due: <strong class="text-danger">@DueAmount.ToString("C")</strong></text>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
 
             @if (!string.IsNullOrWhiteSpace(ErrorMessage))
             {

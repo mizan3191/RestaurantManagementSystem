@@ -1,0 +1,82 @@
+@page "/PAY/DiscountEdit"
+@attribute [Authorize]
+@attribute [Authorize(Policy = "ManagerOnly")]
+@inherits SecurityPage
+
+<_DataFormTitle Title="@(IsEdit ? "Edit Discount" : "New Discount")" />
+
+<EditForm Model="@Model" OnValidSubmit="SaveAsync">
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Name</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.Name" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Code</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.Code" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Type</label>
+        <div class="col-sm-6">
+            <InputSelect class="form-select" @bind-Value="Model.DiscountType">
+                @foreach (var type in Enum.GetValues<DiscountType>())
+                {
+                    <option value="@type">@type</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Value</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.Value" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Scope</label>
+        <div class="col-sm-6">
+            <InputSelect class="form-select" @bind-Value="Model.Scope">
+                @foreach (var scope in Enum.GetValues<DiscountScope>())
+                {
+                    <option value="@scope">@scope</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Min Purchase</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.MinPurchaseAmount" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Max Discount</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.MaxDiscountAmount" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Valid From</label>
+        <div class="col-sm-6"><InputDate class="form-control" @bind-Value="Model.ValidFrom" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Valid To</label>
+        <div class="col-sm-6"><InputDate class="form-control" @bind-Value="Model.ValidTo" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Applicable role</label>
+        <div class="col-sm-6">
+            <InputSelect class="form-select" @bind-Value="Model.ApplicableRole">
+                <option value="">-- any role --</option>
+                @foreach (var role in Roles)
+                {
+                    <option value="@role">@role</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Active</label>
+        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.IsActive" /></div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <_SaveCancel CancelUrl="@Navigator.DiscountList" IsSaving="@IsSaving" />
+</EditForm>

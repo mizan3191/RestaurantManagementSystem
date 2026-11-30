@@ -5,22 +5,29 @@
 
 <_DataFormTitle Title="Delivery Men" />
 
-<div class="pos-line">
-    <input class="form-control" style="max-width:260px" placeholder="Identity user id" @bind="NewUserId" />
-    <input class="form-control" style="max-width:160px" placeholder="Vehicle" @bind="NewVehicle" />
-    <button class="btn btn-blueTwo" @onclick="CreateAsync">Add</button>
-</div>
+<a class="btn btn-blueTwo btn-sm mb-3" href="@Navigator.DeliveryManEdit">New Delivery Man</a>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
 
 @if (DeliveryMen.Count > 0)
 {
     <table class="table table-sm table-striped">
-        <thead><tr><th>Name</th><th>Vehicle</th><th>Available</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>User Id</th><th>Vehicle</th><th>Available</th><th></th></tr></thead>
         <tbody>
-            @foreach (var man in DeliveryMen)
+            @foreach (var rider in DeliveryMen)
             {
                 <tr>
-                    <td>@man.DisplayName</td><td>@man.VehicleType</td><td>@man.IsAvailable</td>
-                    <td><button class="btn btn-sm btn-grayOne" @onclick="() => ToggleAsync(man.Id)">Toggle</button></td>
+                    <td>@(string.IsNullOrWhiteSpace(rider.DisplayName) ? "-" : rider.DisplayName)</td>
+                    <td class="small text-muted">@rider.UserId</td>
+                    <td>@rider.VehicleType</td>
+                    <td>@rider.IsAvailable</td>
+                    <td>
+                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.DeliveryManEdit}?id={rider.Id}")">Edit</a>
+                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleAsync(rider.Id)">@(rider.IsAvailable ? "Unavailable" : "Available")</button>
+                    </td>
                 </tr>
             }
         </tbody>

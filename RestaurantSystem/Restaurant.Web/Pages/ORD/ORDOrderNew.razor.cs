@@ -66,9 +66,8 @@ public partial class ORDOrderNew(
             Tables = await Task.Run(() => m_Catalog.GetAllTables());
             Discounts = await Task.Run(() => m_Finance.GetAllDiscounts());
 
-            var sizeGroups = await Task.WhenAll(Products.Select(p =>
-                Task.Run(() => m_Catalog.GetProductSizes(p.Id))));
-            AllSizes = sizeGroups.SelectMany(s => s).ToList();
+            // One sequential query: parallel Task.Run calls would share the scoped DbContext.
+            AllSizes = await Task.Run(() => m_Catalog.GetAllProductSizes());
         }
         catch (Exception ex)
         {
@@ -144,7 +143,8 @@ public partial class ORDOrderNew(
                     IsActive = true
                 }).ToList();
 
-            var orderId = await Task.Run(() => m_Orders.CreateOrder(order, items, userName));
+            var orderId = await Task.Run(() =>
+                m_Orders.CreateOrder(order, items, userName, discountAmount: DiscountAmount));
             var created = await Task.Run(() => m_Orders.GetOrder(orderId));
 
             LiveMessage = $"New order {created?.OrderNumber} sent to kitchen.";

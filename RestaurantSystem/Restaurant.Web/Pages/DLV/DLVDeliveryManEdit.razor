@@ -1,0 +1,52 @@
+@page "/DLV/DeliveryManEdit"
+@attribute [Authorize]
+@attribute [Authorize(Policy = "ManagerOnly")]
+@inherits SecurityPage
+
+<_DataFormTitle Title="@(IsEdit ? "Edit Delivery Man" : "New Delivery Man")" />
+
+<EditForm Model="@Model" OnValidSubmit="SaveAsync">
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">User</label>
+        <div class="col-sm-6">
+            <InputSelect class="form-select" @bind-Value="Model.UserId">
+                <option value="">-- select a registered user --</option>
+                @foreach (var user in Users)
+                {
+                    <option value="@user.Id">@(string.IsNullOrWhiteSpace(user.Email) ? user.UserName : user.Email)</option>
+                }
+            </InputSelect>
+            @if (Users.Count == 0)
+            {
+                <div class="form-text text-danger">No users yet. Create a customer account first (SECURITY → Create Customer Account).</div>
+            }
+        </div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Vehicle</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.VehicleType" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Available</label>
+        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.IsAvailable" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Latitude</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.CurrentLat" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Longitude</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.CurrentLng" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Active</label>
+        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.IsActive" /></div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <_SaveCancel CancelUrl="@Navigator.DeliveryManList" IsSaving="@IsSaving" />
+</EditForm>

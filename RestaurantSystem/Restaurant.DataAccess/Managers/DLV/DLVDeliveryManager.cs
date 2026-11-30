@@ -30,6 +30,12 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
         catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
     }
 
+    public bool UpdateDeliveryMan(DLV_DeliveryMan entity)
+    {
+        try { return UpdateAndArchiveEntity(entity, FindEntity<DLV_DeliveryMan>(entity.Id)); }
+        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+    }
+
     public bool UpdateAvailability(int deliveryManId, bool isAvailable)
     {
         try

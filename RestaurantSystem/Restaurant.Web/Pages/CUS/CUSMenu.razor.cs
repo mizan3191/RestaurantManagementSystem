@@ -27,10 +27,10 @@ public partial class CUSMenu(IMNUCatalog catalog, CustomerCart cart, IDbLogger l
             SetMenus = (await Task.Run(() => m_Catalog.GetAllSetMenus()))
                 .Where(s => s.IsActive).ToList();
 
-            var sizeGroups = await Task.WhenAll(Products.Where(p => p.HasSize)
-                .Select(p => Task.Run(() => new { p.Id, Sizes = m_Catalog.GetProductSizes(p.Id) })));
-            foreach (var group in sizeGroups)
-                SizeOptions[group.Id] = group.Sizes.Where(s => s.IsActive).ToList();
+            // One sequential query: parallel Task.Run calls would share the scoped DbContext.
+            var allSizes = await Task.Run(() => m_Catalog.GetAllProductSizes());
+            foreach (var group in allSizes.Where(s => s.IsActive).GroupBy(s => s.ProductId))
+                SizeOptions[group.Key] = group.ToList();
         }
         catch (Exception ex)
         {

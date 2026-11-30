@@ -11,10 +11,17 @@ public static class Navigator
 
     #region MENU
     public const string CategoryList = "/MENU/CategoryList";
+    public const string CategoryEdit = "/MENU/CategoryEdit";
     public const string ProductList = "/MENU/ProductList";
     public const string ProductEdit = "/MENU/ProductEdit";
+    public const string ProductSizeList = "/MENU/ProductSizeList";
+    public const string ProductSizeEdit = "/MENU/ProductSizeEdit";
+    public const string AddonList = "/MENU/AddonList";
+    public const string AddonEdit = "/MENU/AddonEdit";
     public const string SetMenuList = "/MENU/SetMenuList";
+    public const string SetMenuEdit = "/MENU/SetMenuEdit";
     public const string TableList = "/MENU/TableList";
+    public const string TableEdit = "/MENU/TableEdit";
     #endregion MENU
 
     #region ORD
@@ -35,10 +42,12 @@ public static class Navigator
     #region PAY
     public const string PaymentList = "/PAY/PaymentList";
     public const string DiscountList = "/PAY/DiscountList";
+    public const string DiscountEdit = "/PAY/DiscountEdit";
     #endregion PAY
 
     #region DLV
     public const string DeliveryManList = "/DLV/DeliveryManList";
+    public const string DeliveryManEdit = "/DLV/DeliveryManEdit";
     public const string DeliveryBoard = "/DLV/DeliveryBoard";
     public const string DeliveryLocation = "/DLV/MyLocation";
     #endregion DLV

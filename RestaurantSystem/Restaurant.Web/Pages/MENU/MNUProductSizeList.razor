@@ -1,0 +1,38 @@
+@page "/MENU/ProductSizeList"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Product Sizes" />
+
+<a class="btn btn-blueTwo btn-sm mb-3" href="@Navigator.ProductSizeEdit">New Size</a>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@if (SizeList.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Product</th><th>Size</th><th>Additional Price</th><th>Active</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var size in SizeList)
+            {
+                <tr>
+                    <td>@ProductName(size.ProductId)</td>
+                    <td>@size.SizeName</td>
+                    <td>@size.AdditionalPrice.ToString("C")</td>
+                    <td>@size.IsActive</td>
+                    <td>
+                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.ProductSizeEdit}?id={size.Id}")">Edit</a>
+                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(size)">@(size.IsActive ? "Deactivate" : "Activate")</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

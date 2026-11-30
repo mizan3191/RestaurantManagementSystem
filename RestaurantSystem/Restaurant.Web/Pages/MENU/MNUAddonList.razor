@@ -1,0 +1,37 @@
+@page "/MENU/AddonList"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Addons" />
+
+<a class="btn btn-blueTwo btn-sm mb-3" href="@Navigator.AddonEdit">New Addon</a>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@if (AddonList.Count > 0)
+{
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Name</th><th>Price</th><th>Active</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var addon in AddonList)
+            {
+                <tr>
+                    <td>@addon.Name</td>
+                    <td>@addon.Price.ToString("C")</td>
+                    <td>@addon.IsActive</td>
+                    <td>
+                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.AddonEdit}?id={addon.Id}")">Edit</a>
+                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(addon)">@(addon.IsActive ? "Deactivate" : "Activate")</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}

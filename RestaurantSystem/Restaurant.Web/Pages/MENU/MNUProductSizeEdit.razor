@@ -1,0 +1,39 @@
+@page "/MENU/ProductSizeEdit"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="@(IsEdit ? "Edit Product Size" : "New Product Size")" />
+
+<EditForm Model="@Model" OnValidSubmit="SaveAsync">
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Product</label>
+        <div class="col-sm-6">
+            <InputSelect class="form-select" @bind-Value="Model.ProductId">
+                <option value="0">-- select --</option>
+                @foreach (var product in Products)
+                {
+                    <option value="@product.Id">@product.Name</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Size Name</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.SizeName" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Additional Price</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.AdditionalPrice" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Active</label>
+        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.IsActive" /></div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <_SaveCancel CancelUrl="@Navigator.ProductSizeList" IsSaving="@IsSaving" />
+</EditForm>

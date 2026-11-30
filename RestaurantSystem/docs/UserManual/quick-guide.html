@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<title>Arvex — Quick Workflow</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="quick">
+  <div class="kicker">Arvex · Restaurant Management System</div>
+  <h1>কীভাবে কী ক্রমে করবেন</h1>
+  <p class="lead">প্রথমে লগইন → মাস্টার ডেটা → অর্ডার → কিচেন/ডেলিভারি → পেমেন্ট → রিপোর্ট। নিচের ক্রমটি অনুসরণ করুন।</p>
+
+  <div class="row">
+    <div class="big-step">
+      <div class="num">১</div>
+      <h3>লগইন</h3>
+      <p><b>/Security/Login</b><br>Email: <code>admin@rms.local</code><br>Password: <code>Admin@123</code> (প্রথমবার)<br><b>Sign in</b> চাপুন → Dashboard।</p>
+    </div>
+    <div class="big-step">
+      <div class="num">২</div>
+      <h3>মাস্টার ডেটা</h3>
+      <p>প্রতি পেজে <b>New</b>/<b>Edit</b> আছে: Category → Product Size → Product → Addon → Set Menu → Table → Discount → Delivery Man (Admin/Manager)। SQL লিখতে হবে না।</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="big-step">
+      <div class="num">৩</div>
+      <h3>অর্ডার নিন</h3>
+      <p><b>New Order (POS)</b> → Order type (DineIn/Parcel/Delivery) → <b>+ Add item</b> → product/set menu, size, qty → Discount/Notes → <b>Place Order</b> → Order Detail।</p>
+    </div>
+    <div class="big-step">
+      <div class="num">৪</div>
+      <h3>অর্ডার ডিটেইল</h3>
+      <p><b>Update status</b> → Update; Payment amount + method → <b>Record Payment</b>; Delivery হলে <b>Assign delivery man</b>; <b>Print Invoice</b> (বা Ctrl+P)।</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="big-step">
+      <div class="num">৫</div>
+      <h3>কিচেন ও ডেলিভারি</h3>
+      <p><b>Kitchen Board</b> → Move to Confirmed → Preparing → Ready।<br><b>Delivery Board</b> দেখুন; রাইডার <b>My Location</b> থেকে Location update + <b>Mark Delivered</b>।</p>
+    </div>
+    <div class="big-step">
+      <div class="num">৬</div>
+      <h3>অনলাইন ও শেষের কাজ</h3>
+      <p>Register → Order Online → Add to cart → Checkout → Place Delivery Order → Track Order। শেষে <b>All Orders</b>, <b>Audit Log</b> দেখে <b>Logout</b>।</p>
+    </div>
+  </div>
+
+  <div class="band">
+    মনে রাখার ক্রম: <b>Login → Category → Product Size → Product → Addon → Set Menu → Table → Discount → Delivery Man → POS Order → Status/Payment → Kitchen → Delivery → Invoice → Audit Log → Logout</b>
+  </div>
+  <p class="small">বিস্তারিত ধাপ, বাটনের নাম ও সমস্যা সমাধান PDF ম্যানুয়ালে আছে। প্রথমবার চালু করার আগে <code>StoredProcedures.sql</code> run করতে ভুলবেন না।</p>
+</div>
+</body>
+</html>

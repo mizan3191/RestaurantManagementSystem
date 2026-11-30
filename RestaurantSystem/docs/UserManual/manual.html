@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<title>Arvex — User Manual (Bangla)</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="page cover">
+  <div>
+    <div class="brand"><span class="mark">A</span><span>ARVEX · RESTAURANT MANAGEMENT</span></div>
+    <h1>ইউজার ম্যানুয়াল</h1>
+    <div class="sub">কী ক্রমে কী করতে হবে — ধাপে ধাপে গাইড</div>
+    <div class="rule" style="background:#ffd166"></div>
+    <p style="max-width:570px;font-size:16px;opacity:.92">লগইন থেকে শুরু করে অর্ডার, রান্না, ডেলিভারি, পেমেন্ট ও রিপোর্ট—পুরো দিনের কাজের সঠিক ক্রম এখানে লেখা আছে। প্রতিটি ধাপে কোন মেনুতে যেতে হবে এবং কী বাটন চাপতে হবে তা দেখানো হয়েছে।</p>
+  </div>
+  <div>
+    <span class="chip">Version 1.3</span><span class="chip">30 Nov 2026</span><span class="chip">Blazor Server + Identity</span>
+    <div class="meta" style="margin-top:24px">Arvex Restaurant Management System · docs/UserManual/Arvex_User_Manual_BN.pdf</div>
+  </div>
+</section>
+
+<!-- ================= GETTING STARTED ================= -->
+<section class="page">
+  <div class="kicker">অংশ ১ · শুরু করার আগে</div>
+  <h1>প্রথমবার সেটআপ</h1>
+  <div class="rule"></div>
+
+  <div class="callout info">অ্যাপ প্রথমবার চালু হলেই নিজেই ডাটাবেস প্রস্তুত করে—মাইগ্রেশন ইতিহাস মেলায়, <code>Admin / Manager / Cashier / Customer / DeliveryMan</code> রোল তৈরি করে, অ্যাডমিন ইউজার ও সিড ডেটা ঢোকায়। আলাদা করে টেবিল বানাতে হবে না।</div>
+
+  <div class="steps">
+    <div class="step">
+      <h4>SQL Server চালু আছে কি যাচাই করুন</h4>
+      <p>কানেকশন: <code>DESKTOP-QJN4D7V\SQLEXPRESS</code> · Database <code>RestaurantManagement</code> · Windows Authentication। SQL Server Express চালু না থাকলে অ্যাপ খুলবে না।</p>
+    </div>
+    <div class="step">
+      <h4>Visual Studio-তে Rebuild করে Restart করুন</h4>
+      <p>পুরনো DLL memory-তে থাকলে নতুন লগইন-ফিক্স ধরা পড়বে না। Solution rebuild করুন, IIS Express / Visual Studio বন্ধ করে আবার Run করুন। (DLL lock-এর কারণে build ব্যর্থ হলে restart-এ ঠিক হয়ে যায়।)</p>
+    </div>
+    <div class="step">
+      <h4>অ্যাপ খুলুন</h4>
+      <p>IIS Express প্রফাইল বা <code>http://localhost:57392</code>। Dashboard-এ ক্লিক করলে স্বয়ংক্রিয়ভাবে <span class="where">/Security/Login</span> পেজে যাবেন।</p>
+    </div>
+    <div class="step">
+      <h4>Stored procedures run করুন (জরুরি)</h4>
+      <p>Dashboard-এ <code>Could not find stored procedure 'GetAllProducts'</code> দেখা গেলে SQL Server-এ <code>Restaurant.DataAccess\Misc\StoredProcedures.sql</code> ফাইলটি run করুন। ৯টি প্রসিডিওর তৈরি হয়—এগুলো ছাড়া প্রোডাক্ট/পেমেন্ট/অর্ডার নম্বর কাজ করে না।</p>
+    </div>
+    <div class="step">
+      <h4>অ্যাডমিন পাসওয়ার্ড বদলান (সুপারিশকৃত)</h4>
+      <p>ডিফল্ট <code>admin@rms.local / Admin@123</code>। Deployment-এর আগে env var <code>SeedAdmin__Email</code> ও <code>SeedAdmin__Password</code> সেট করুন। পাসওয়ার্ড কোথাও plaintext থাকে না—শুধু <code>AspNetUsers.PasswordHash</code>-এ salted PBKDF2 hash।</p>
+    </div>
+  </div>
+
+  <div class="callout ok">সিড ডেটা হিসেবে শুধু <b>Beverages</b> ক্যাটাগরি ও <b>Classic Coffee</b> (৳120) প্রোডাক্ট থাকে। টেবিল, ডেলিভারিম্যান, সেট মেনু—এগুলো আপনাকেই যোগ করতে হবে (পরের পেজ দেখুন)।</div>
+</section>
+
+<!-- ================= LOGIN ================= -->
+<section class="page">
+  <div class="kicker">অংশ ২ · ধাপ ১</div>
+  <h1>লগইন ও লগআউট</h1>
+  <div class="rule"></div>
+
+  <div class="steps">
+    <div class="step">
+      <h4>লগইন পেজ খুলুন</h4>
+      <p><span class="where">/Security/Login</span> — "Welcome to Arvex" কার্ড।</p>
+    </div>
+    <div class="step">
+      <h4>Email ও Password দিন</h4>
+      <p><code>admin@rms.local</code> / <code>Admin@123</code> (প্রথমবার)। "Remember me" চাপলে পরের বার সেশন টিকে থাকে।</p>
+    </div>
+    <div class="step">
+      <h4>Sign in চাপুন</h4>
+      <p>সঠিক হলে <b>Dashboard (/)</b>-এ যাবেন। পেজ রিফ্রেশ বা অন্য পেজে গেলেও লগইন থাকবে—cookie এখন সঠিক Identity scheme-এ লেখা হয়।</p>
+    </div>
+    <div class="step">
+      <h4>কাজ শেষে Logout</h4>
+      <p>উপরের ডান কোণে email-এর পাশে <b>Logout</b>। ক্লিক করলে <code>/auth/logout</code> দিয়ে cookie মুছে আবার লগইন পেজে ফিরে যাবেন।</p>
+    </div>
+  </div>
+
+  <figure class="screenshot">
+    <img src="assets/login.png" alt="Login page" />
+    <figcaption>চিত্র ১ · লগইন স্ক্রিন। পাসওয়ার্ডের হিন্ট এখান থেকে সরিয়ে দেওয়া হয়েছে।</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th>বার্তা</th><th>কারণ</th><th>করণীয়</th></tr></thead>
+    <tbody>
+      <tr><td>Invalid email or password.</td><td>ভুল email/password বা ইউজার নেই</td><td>টাইপো ঠিক করে আবার চেষ্টা করুন</td></tr>
+      <tr><td>This account is temporarily locked…</td><td>অনেকবার ভুল পাসওয়ার্ড</td><td>কিছুক্ষণ অপেক্ষা করুন বা অ্যাডমিন unlock করুন</td></tr>
+      <tr><td>This account is not allowed…</td><td>ইউজার সাইন-ইনযোগ্য নয়</td><td>অ্যাডমিনের সাথে যোগাযোগ করুন</td></tr>
+      <tr><td>Sign-in failed.</td><td>সার্ভার/ডাটাবেস ত্রুটি</td><td>Connection string ও SQL Server চেক করুন</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= MASTER DATA ================= -->
+<section class="page">
+  <div class="kicker">অংশ ৩ · ধাপ ২</div>
+  <h1>মাস্টার ডেটা প্রস্তুতি</h1>
+  <div class="rule"></div>
+
+  <div class="callout warn"><b>ক্রম:</b> Category → Product Size (প্রয়োজনে) → Product → Addon (প্রয়োজনে) → Set Menu → Table → Discount → Delivery Man → অর্ডার। এখন প্রতিটি মাস্টার ডেটার লিস্ট, <b>New</b> বাটন ও <b>Edit</b> লিংক আছে—SQL লিখতে হবে না।</div>
+
+  <div class="steps">
+    <div class="step">
+      <h4>Categories — ক্যাটাগরি যোগ/সম্পাদনা</h4>
+      <p><span class="where">MENU → Categories</span> → <b>New Category</b>। Name, Display Order, Image URL (ঐচ্ছিক) ও Active দিন → <b>Save</b>। লাইনের <b>Edit</b> দিয়ে বদলান; <b>Deactivate/Activate</b> দিয়ে চালু/বন্ধ করুন। প্রোডাক্টের জন্য কমপক্ষে একটি Active ক্যাটাগরি (যেমন Beverages) রাখুন।</p>
+    </div>
+    <div class="step">
+      <h4>Product Sizes — সাইজ ও অতিরিক্ত দাম</h4>
+      <p><span class="where">MENU → Product Sizes</span> → <b>New Size</b>। প্রোডাক্ট বাছুন (যেমন Classic Coffee), Size Name (যেমন Large), Additional Price ও Active দিন → <b>Save</b>। প্রোডাক্ট এডিট পেজে <b>Has Size</b> চেক থাকলে POS-এ এই সাইজ দেখা যায়।</p>
+    </div>
+    <div class="step">
+      <h4>Products — খাবার/পণ্য যোগ করুন</h4>
+      <p><span class="where">MENU → Products</span> → <b>New Product</b> (অথবা লাইনের <b>Edit</b>)। Name, Category (<code>-- select --</code> বৈধ নয়), Price, Description, Has Size, Active → <b>Save</b>। বার্তা: "Name and category are required."</p>
+    </div>
+    <div class="step">
+      <h4>Addons — অতিরিক্ত আইটেম</h4>
+      <p><span class="where">MENU → Addons</span> → <b>New Addon</b>। Name ও Price দিন → <b>Save</b>। লাইনে <b>Edit</b>/<b>Deactivate</b> আছে।</p>
+    </div>
+    <div class="step">
+      <h4>Set Menus — কম্বো তৈরি করুন</h4>
+      <p><span class="where">MENU → Set Menus</span> → <b>New Set Menu</b>। Name, Description, Price, Image URL, Active লিখুন। <b>+ Add item</b> চাপে প্রতি লাইনে একটি প্রোডাক্ট ও Quantity বাছুন; বাদ দিতে <b>Remove</b> → <b>Save</b>। লাইনের <b>Edit</b> দিয়ে কম্বো ও আইটেম বদলানো যায়।</p>
+    </div>
+    <div class="step">
+      <h4>Tables — ডাইন-ইন টেবিল যোগ করুন</h4>
+      <p><span class="where">MENU → Tables</span>। দ্রুত যোগ করতে "Table no" ও "Capacity" লিখে <b>Add Table</b>, অথবা <b>New Table (full form)</b> দিয়ে সব ক্ষেত্র দিন। লাইনে <b>Edit</b> ও <b>Toggle</b> (Occupied) আছে। Dine-In অর্ডারে টেবিল বাধ্যতামূলক—না থাকলে "Dine-In orders require a table."</p>
+    </div>
+    <div class="step">
+      <h4>Discounts — ছাড় (Admin/Manager)</h4>
+      <p><span class="where">FINANCE → Discounts</span> → <b>New Discount</b>। Name, Code (ঐচ্ছিক), Type (Percentage/Fixed), Value, Scope (Order/Product/SetMenu), Min/Max, Valid From/To, Applicable role ও Active দিন → <b>Save</b>। লাইনে <b>Edit</b>/<b>Deactivate</b> আছে। ক্যাশিয়ারের ক্ষেত্রে ছাড় সর্বোচ্চ ১০%।</p>
+    </div>
+    <div class="step">
+      <h4>Delivery Men — ডেলিভারি স্টাফ (Admin/Manager)</h4>
+      <p><span class="where">ADMIN → Delivery Men</span> → <b>New Delivery Man</b>। ড্রপডাউন থেকে রেজিস্টার্ড ইউজার বাছুন, Vehicle দিন, প্রয়োজনে Latitude/Longitude ও Available/Active ঠিক করে <b>Save</b>। সংরক্ষণের সময় ওই ইউজারকে <code>DeliveryMan</code> রোলও দেওয়া হয়। লাইনে <b>Edit</b> ও Available/Unavailable বাটন আছে। আগে SECURITY → Create User / Customer Account দিয়ে ইউজার বানিয়ে নিন।</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= POS ================= -->
+<section class="page">
+  <div class="kicker">অংশ ৪ · ধাপ ৩</div>
+  <h1>নতুন অর্ডার — New Order (POS)</h1>
+  <div class="rule"></div>
+
+  <div class="callout info">কে করতে পারেন: <b>Admin / Manager / Cashier</b>। অন্য রোল এই পেজ খুললে "You do not have access to this page." দেখাবে।</div>
+
+  <div class="steps">
+    <div class="step">
+      <h4>Order type বাছুন</h4>
+      <p><span class="where">ORDERS → New Order (POS)</span>। DineIn হলে "Table" বাছুন; Parcel-এ কিছু দরকার নেই; Delivery হলে "Customer email" লিখুন।</p>
+    </div>
+    <div class="step">
+      <h4>Items যোগ করুন</h4>
+      <p>প্রতি লাইনে <b>+ Add item</b> ক্লিক করুন → <code>-- product --</code> বা <code>-- set menu --</code> বাছুন → প্রয়োজনে <code>-- size --</code>, Quantity (কমপক্ষে ১) ও Kitchen note দিন। লাইন বাদ দিতে <b>✕</b>।</p>
+    </div>
+    <div class="step">
+      <h4>Discount ও Notes (ঐচ্ছিক)</h4>
+      <p>Discount ড্রপডাউন থেকে আগের ধাপে বানানো ছাড় বাছুন; Notes লিখুন। নিচে live হিসাব দেখা যায়: <b>Sub Total / Discount / Tax (5%) / Total</b>। ছাড় এখন অর্ডারের মোট টাকায় সেভ হয়—আগের মতো শুধু দেখানো হয় না।</p>
+    </div>
+    <div class="step">
+      <h4>Place Order চাপুন</h4>
+      <p>খালি কার্টে "Add at least one item." দেখাবে। সফলে বার্তা আসে <b>"🔔 New order {OrderNumber} sent to kitchen."</b> এবং সরাসরি Order Detail পেজে যান। নতুন অর্ডার স্টেটাস <b>Pending</b> ও পেমেন্ট <b>Unpaid</b> হয়।</p>
+    </div>
+    <div class="step">
+      <h4>All Orders-এ খুঁজে দেখুন</h4>
+      <p><span class="where">ORDERS → All Orders</span> — "Status:" ফিল্টার (All, Pending, Confirmed, Preparing, Ready, OutForDelivery, Delivered, Completed, Cancelled), কলাম Order No / Type / Status / Payment / Table / Total। লিংক: <b>Detail</b>, <b>Invoice</b>।</p>
+    </div>
+  </div>
+
+  <div class="callout ok">POS-এ বাছাই করা Discount এখন Order-এর <code>DiscountAmount</code>, item লাইন ও Grand Total-এ সঠিকভাবে সংরক্ষিত হয়।</div>
+</section>
+
+<!-- ================= ORDER DETAIL ================= -->
+<section class="page">
+  <div class="kicker">অংশ ৫ · ধাপ ৪</div>
+  <h1>অর্ডার ডিটেইল — পেমেন্ট ও স্টেটাস</h1>
+  <div class="rule"></div>
+
+  <div class="steps">
+    <div class="step">
+      <h4>Order Detail খুলুন</h4>
+      <p>All Orders বা Place Order-এর পর <code>/ORD/OrderDetail?id=…</code>। শিরোনাম "Order {OrderNumber}"। বাটন: <b>🖨️ Print Invoice</b>, <b>All Orders</b>।</p>
+    </div>
+    <div class="step">
+      <h4>স্টেটাস বদলান</h4>
+      <p>"Update status" ড্রপডাউন থেকে পরের স্টেটাস বাছুন → <b>Update</b> → বার্তা "Status updated." ক্রম: <b>Pending → Confirmed → Preparing → Ready → OutForDelivery → Delivered → Completed</b> (Cancelled যেকোনো সময়)। নিচে <b>Status History</b> টেবিলে From / To / Changed By / At দেখা যায়।</p>
+    </div>
+    <div class="step">
+      <h4>Payment Record করুন</h4>
+      <p><b>Payment</b> বক্সে amount লিখুন, পদ্ধতি বাছুন (<b>Cash / Card / Online / Split</b>) → <b>Record Payment</b> → "Payment recorded." পর্যাপ্ত টাকা হলে স্টেটাস <b>Partial → Paid</b> হয়। <b>Payments</b> পেজ শুধু রেকর্ড দেখার জন্য—সেখান থেকে পেমেন্ট করা যায় না।</p>
+    </div>
+    <div class="step">
+      <h4>Delivery অর্ডারে রাইডার নির্ধারণ</h4>
+      <p>শুধু Delivery টাইপের অর্ডারে "Assign delivery man" ড্রপডাউন আসে → নাম বাছুন → <b>Assign</b> → "Delivery man assigned." স্বয়ংক্রিয়ভাবে স্টেটাস <b>OutForDelivery</b> হয়।</p>
+    </div>
+    <div class="step">
+      <h4>Invoice ছাপুন</h4>
+      <p><b>Print Invoice</b> বাটন; ব্রাউজার प्रिंट ডায়ালগ না খুললে <b>Ctrl+P</b> ব্যবহার করুন। Invoice-এ Invoice No, তারিখ, টেবিল/কাস্টমার, আইটেম, Sub Total / Discount / Tax (5%) / Grand Total / Paid / Due থাকে।</p>
+    </div>
+  </div>
+
+  <div class="callout info">পেমেন্ট ও স্টেটাসের প্রতিটি পরিবর্তন <b>Audit Log</b>-এ রেকর্ড হয়। তাই ভুল হলে কে কখন বদলেছে তা খুঁজে বের করা যায়।</div>
+</section>
+
+<!-- ================= KITCHEN & DELIVERY ================= -->
+<section class="page">
+  <div class="kicker">অংশ ৬ · ধাপ ৫</div>
+  <h1>কিচেন ও ডেলিভারি বোর্ড</h1>
+  <div class="rule"></div>
+
+  <div class="grid2">
+    <div class="card soft">
+      <h3>Kitchen Board (KOT)</h3>
+      <p><span class="where">ORDERS → Kitchen Board</span> · Admin/Manager/Cashier</p>
+      <ul>
+        <li>লাইভ টিকিট—প্রতি ১০ সেকেন্ডে রিফ্রেশ হয়; নতুন অর্ডার SignalR-এও ব্রডকাস্ট হয়।</li>
+        <li>কার্ডে OrderNumber, স্টেটাস, সময়, টেবিল বা "Takeaway / Delivery" ও আইটেম টেবিল (Item / Qty / Note) দেখা যায়।</li>
+        <li>বাটন পরিবর্তনশীল: <b>Move to Confirmed</b> → <b>Move to Preparing</b> → <b>Move to Ready</b>। Ready-র পর বাটন থাকে না।</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Delivery Board</h3>
+      <p><span class="where">ORDERS → Delivery Board</span> · যেকোনো লগইন করা ইউজার</p>
+      <ul>
+        <li>"Delivery man" বাছুন → Order No / Status / Customer / Total টেবিল দেখা যায়; <b>Detail</b> লিংক।</li>
+        <li>নির্ধারণ (assign) এখান থেকে হয় না—Order Detail বা My Location থেকে করুন।</li>
+      </ul>
+      <h3 style="margin-top:12px">My Location (Delivery Man)</h3>
+      <p><span class="where">ONLINE → My Location (Delivery Man)</span> · Admin/DeliveryMan</p>
+      <ul>
+        <li>প্রোফাইল না থাকলে বার্তা: "No delivery-man profile is linked to your account."</li>
+        <li>Latitude / Longitude লিখে <b>Update Location</b> → কাস্টমার ট্র্যাকিং পেজে অবস্থান দেখা যায়।</li>
+        <li>Assigned Orders-এ <b>Mark Delivered</b> বাটন (শুধু OutForDelivery স্টেটাসে)।</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="screenshot">
+    <img src="assets/dashboard.png" alt="Dashboard after login" />
+    <figcaption>চিত্র ২ · Dashboard। বাঁ সাইডবারে পুরো কাজের ক্রম: MENU → ORDERS → ONLINE → SECURITY → FINANCE → ADMIN।</figcaption>
+  </figure>
+</section>
+
+<!-- ================= ONLINE CUSTOMER ================= -->
+<section class="page">
+  <div class="kicker">অংশ ৭ · ধাপ ৬</div>
+  <h1>অনলাইন কাস্টমার ফ্লো</h1>
+  <div class="rule"></div>
+
+  <div class="steps">
+    <div class="step">
+      <h4>Create User / Customer Account</h4>
+      <p><span class="where">SECURITY → Create User / Customer Account</span> বা <code>/Security/Register</code>। Full Name / Email / Password / Confirm Password / Phone / Delivery Address / Landmark → <b>Create Account</b>।<br>লগইন না থাকলে শুধু <b>Customer</b> রোল পাওয়া যায় এবং সফলে <code>/Security/Login?registered=1</code>-এ ফিরে যান। লগইন অবস্থায় <b>Role</b> ড্রপডাউন আসে: <b>Admin</b> সব পাঁচটি রোল (Admin, Manager, Cashier, Customer, DeliveryMan) বানাতে পারেন; <b>Manager</b> Admin ছাড়া বাকি রোল বানাতে পারেন। একই পেজে বারবার নতুন ইউজার বানানো যায়—প্রতিটি সফলে "Account created: ..." বার্তা দেখা যায়।</p>
+    </div>
+    <div class="step">
+      <h4>Order Online — কার্টে আইটেম</h4>
+      <p><span class="where">ONLINE → Order Online</span>। Active প্রোডাক্ট/কম্বো কার্ডে <b>Add to cart</b> / <b>Add combo</b>। নিচে "Cart: n item(s) — total" দেখা যায় → <b>Checkout</b>।</p>
+    </div>
+    <div class="step">
+      <h4>Checkout — ডেলিভারি তথ্য ও ক্যাশ হিসাব</h4>
+      <p>কার্টে <b>−</b> / <b>+</b> / <b>✕</b> দিয়ে পরিমাণ ঠিক করুন। Phone ও Delivery Address বাধ্যতামূলক (Landmark, Notes ঐচ্ছিক)। <b>Admin/Manager/Cashier</b> লগইন করলে <b>Counter / cash</b> বক্স আসে: <b>Tax (%)</b> (ডিফল্ট ৫, বদলানো যায়), <b>Discount (Tk)</b> (Admin/Manager = Sub Total পর্যন্ত; Cashier = সর্বোচ্চ ১০%) এবং <b>Cash received</b>। নিচে live হিসাবে <b>Discount / Tax / Payable / Change to return / Due</b> দেখা যায়। উদাহরণ: bill ৳320, কাস্টমার ৳500 দিলে <b>Change to return = ৳180</b>। <b>Place Delivery Order</b> চাপলে অর্ডার তৈরি হয়ে টাকা (Cash) রেকর্ড হয়—Customer রোলে এই বক্স থাকে না, সাব টোটাল + ৫% ট্যাক্সই প্রযোজ্য।</p>
+    </div>
+    <div class="step">
+      <h4>My Orders / Track Order</h4>
+      <p><span class="where">ONLINE → My Orders</span> — "+ New Order", Order No / Placed / Status / Payment / Total, <b>Track</b>, <b>Cancel</b> (Delivered/Completed/Cancelled/OutForDelivery-এ লুকায়)। Track পেজ ১০ সেকেন্ডে রিফ্রেশ হয়; রাইডারের লোকেশন থাকলে "View live location" লিংক আসে।</p>
+    </div>
+  </div>
+
+  <div class="callout warn">রেজিস্ট্রেশনের পর সরাসরি সাইন-ইন হয় না—আবার Email/Password দিয়ে Sign in করতে হবে। এটি ইচ্ছাকৃত নিরাপত্তা ব্যবস্থা।</div>
+</section>
+
+<!-- ================= ROLES / HELP ================= -->
+<section class="page">
+  <div class="kicker">অংশ ৮ · নিয়ম ও সাহায্য</div>
+  <h1>রোল, রিপোর্ট ও সমস্যা সমাধান</h1>
+  <div class="rule"></div>
+
+  <h3>কে কী করতে পারেন</h3>
+  <table>
+    <thead><tr><th>Role</th><th>প্রধান কাজ</th></tr></thead>
+    <tbody>
+      <tr><td>Admin</td><td>সব কিছু: সেটআপ, Discount, Delivery Men, Audit Log, My Location</td></tr>
+      <tr><td>Manager</td><td>Product/Table, POS, Kitchen Board, Discount, Delivery Men, Audit Log</td></tr>
+      <tr><td>Cashier</td><td>New Order (POS), Kitchen Board, পেমেন্ট রেকর্ড</td></tr>
+      <tr><td>DeliveryMan</td><td>My Location, Mark Delivered</td></tr>
+      <tr><td>Customer</td><td>Order Online, Checkout, My Orders, Track Order</td></tr>
+    </tbody>
+  </table>
+  <p class="lead" style="font-size:12.5px">Dashboard, Categories/Products/Product Sizes/Addons/Set Menus/Tables, All Orders, Order Detail, Invoice, Payments, Delivery Board ও Customer পেজগুলো যেকোনো লগইন করা ইউজার দেখতে পারেন; Discount/Delivery Man শুধু Admin/Manager। সাইডবার সব লিংক দেখায়, অনুমতি না থাকলে পেজে বার্তা দেখা যায়।</p>
+
+  <h3>দিনের শেষে</h3>
+  <div class="steps">
+    <div class="step"><h4>All Orders পর্যালোচনা</h4><p>সব অর্ডারের স্টেটাস ও Payment স্টেটাস (Unpaid / Partial / Paid) মিলিয়ে দেখুন।</p></div>
+    <div class="step"><h4>Audit Log (Admin/Manager)</h4><p><span class="where">ADMIN → Audit Log</span> — Entity / Id / Action / User / Timestamp। স্টেটাস ও পেমেন্ট পরিবর্তনের রেকর্ড এখানে থাকে।</p></div>
+    <div class="step"><h4>Logout</h4><p>উপরের ডান কোণের <b>Logout</b> ক্লিক করুন।</p></div>
+  </div>
+
+  <h3>সাধারণ সমস্যা</h3>
+  <table>
+    <thead><tr><th>লক্ষণ</th><th>সমাধান</th></tr></thead>
+    <tbody>
+      <tr><td>লগইন করে রিফ্রেশ করলে বের হয়ে যায়</td><td>Visual Studio / IIS Express restart করে নতুন build নিন</td></tr>
+      <tr><td>GetAllProducts / GetNextOrderNumber error</td><td><code>StoredProcedures.sql</code> ডাটাবেসে run করুন</td></tr>
+      <tr><td>Admin দিয়েও লগইন হয় না</td><td><code>AspNetUsers</code> চেক করুন; <code>SeedAdmin__Email/Password</code> দিয়ে seed করুন</td></tr>
+      <tr><td>"Dine-In orders require a table."</td><td>আগে Tables পেজে টেবিল যোগ করুন</td></tr>
+      <tr><td>Delivery Board-এ রাইডার নেই</td><td>প্রথমে ইউজার Register → ADMIN → Delivery Men → New Delivery Man → ইউজার বাছুন</td></tr>
+      <tr><td>পাসওয়ার্ড কোথায় থাকে?</td><td>শুধু <code>AspNetUsers.PasswordHash</code>-এ salted PBKDF2 hash; plaintext নেই</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer"><span>Arvex RMS · User Manual 1.3</span><span>docs/UserManual/</span></div>
+</section>
+
+</body>
+</html>

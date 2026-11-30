@@ -59,7 +59,8 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
         catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
     }
 
-    public int CreateOrder(ORD_Order order, IList<ORD_OrderItem> items, string userName)
+    public int CreateOrder(ORD_Order order, IList<ORD_OrderItem> items, string userName,
+        decimal? discountAmount = null, decimal? taxRate = null)
     {
         try
         {
@@ -108,8 +109,38 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
             }
 
             order.SubTotal = items.Sum(i => i.UnitPrice * i.Quantity);
-            order.DiscountAmount = items.Sum(i => i.ItemDiscountAmount);
-            order.TaxAmount = (order.SubTotal - order.DiscountAmount) * TaxRate;
+
+            var effectiveTaxRate = taxRate ?? TaxRate;
+            if (effectiveTaxRate < 0m || effectiveTaxRate > 1m)
+                throw new InvalidOperationException("Tax rate must be between 0% and 100%.");
+
+            decimal effectiveDiscount;
+            if (discountAmount.HasValue)
+            {
+                if (discountAmount.Value < 0m)
+                    throw new InvalidOperationException("Discount cannot be negative.");
+                if (discountAmount.Value > order.SubTotal)
+                    throw new InvalidOperationException("Discount cannot exceed the subtotal.");
+                effectiveDiscount = discountAmount.Value;
+
+                // Spread an order-level discount across lines so invoice totals still add up.
+                var remaining = effectiveDiscount;
+                foreach (var item in items)
+                {
+                    var lineGross = item.UnitPrice * item.Quantity;
+                    var share = ReferenceEquals(item, items.Last()) ? remaining : Math.Min(remaining, lineGross);
+                    item.ItemDiscountAmount = share;
+                    item.LineTotal = lineGross - share;
+                    remaining -= share;
+                }
+            }
+            else
+            {
+                effectiveDiscount = items.Sum(i => i.ItemDiscountAmount);
+            }
+
+            order.DiscountAmount = effectiveDiscount;
+            order.TaxAmount = (order.SubTotal - order.DiscountAmount) * effectiveTaxRate;
             order.TotalAmount = order.SubTotal - order.DiscountAmount + order.TaxAmount;
             order.Items = items;
 

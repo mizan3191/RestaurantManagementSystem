@@ -20,13 +20,30 @@ public interface IMNUCatalog
     bool UpdateProduct(MNU_Product entity);
     #endregion Product
 
-    #region Addon & SetMenu
+    #region Product size
+    IList<MNU_ProductSize> GetAllProductSizes();
+    MNU_ProductSize? GetProductSize(int productSizeId);
+    int CreateProductSize(MNU_ProductSize entity);
+    bool UpdateProductSize(MNU_ProductSize entity);
+    #endregion Product size
+
+    #region Addon
     IList<MNU_Addon> GetAllAddons();
+    MNU_Addon? GetAddon(int addonId);
+    int CreateAddon(MNU_Addon entity);
+    bool UpdateAddon(MNU_Addon entity);
+    #endregion Addon
+
+    #region SetMenu
     IList<MNU_SetMenuListDTO> GetAllSetMenus();
     MNU_SetMenu? GetSetMenu(int setMenuId);
     int CreateSetMenu(MNU_SetMenu entity);
     bool UpdateSetMenu(MNU_SetMenu entity);
-    #endregion Addon & SetMenu
+    IList<MNU_SetMenuItem> GetSetMenuItems(int setMenuId);
+    int CreateSetMenuItem(MNU_SetMenuItem entity);
+    bool UpdateSetMenuItem(MNU_SetMenuItem entity);
+    bool DeleteSetMenuItem(int setMenuItemId);
+    #endregion SetMenu
 
     #region Table
     IList<ORD_Table> GetAllTables();

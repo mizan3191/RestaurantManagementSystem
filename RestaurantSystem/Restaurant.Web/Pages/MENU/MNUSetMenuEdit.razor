@@ -1,0 +1,70 @@
+@page "/MENU/SetMenuEdit"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="@(IsEdit ? "Edit Set Menu" : "New Set Menu")" />
+
+<EditForm Model="@Model" OnValidSubmit="SaveAsync">
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Name</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.Name" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Description</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.Description" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Price</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.Price" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Image URL</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.ImageUrl" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Active</label>
+        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.IsActive" /></div>
+    </div>
+
+    <hr />
+    <h5>Combo items</h5>
+    <p class="text-muted small">Choose the products included in this combo and their quantity. The price above is the combo price.</p>
+
+    @if (Items.Count > 0)
+    {
+        <table class="table table-sm table-striped">
+            <thead><tr><th>Product</th><th>Quantity</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var row in Items)
+                {
+                    <tr @key="row">
+                        <td>
+                            <select class="form-select" @bind="row.ProductId">
+                                <option value="0">-- product --</option>
+                                @foreach (var product in Products)
+                                {
+                                    <option value="@product.Id">@product.Name</option>
+                                }
+                            </select>
+                        </td>
+                        <td style="width:130px"><input class="form-control" type="number" min="1" @bind="row.Quantity" /></td>
+                        <td><button type="button" class="btn btn-sm btn-grayOne" @onclick="() => RemoveItem(row)">Remove</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-secondary">No items yet. Add at least one product.</div>
+    }
+
+    <button type="button" class="btn btn-sliverOne btn-sm mb-3" @onclick="AddItem">+ Add item</button>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <_SaveCancel CancelUrl="@Navigator.SetMenuList" IsSaving="@IsSaving" />
+</EditForm>

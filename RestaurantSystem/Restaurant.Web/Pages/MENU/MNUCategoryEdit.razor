@@ -1,0 +1,31 @@
+@page "/MENU/CategoryEdit"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="@(IsEdit ? "Edit Category" : "New Category")" />
+
+<EditForm Model="@Model" OnValidSubmit="SaveAsync">
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Name</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.Name" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Display Order</label>
+        <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.DisplayOrder" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Image URL</label>
+        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.ImageUrl" /></div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Active</label>
+        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.IsActive" /></div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <_SaveCancel CancelUrl="@Navigator.CategoryList" IsSaving="@IsSaving" />
+</EditForm>

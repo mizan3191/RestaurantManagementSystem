@@ -4,10 +4,17 @@
 
 <_DataFormTitle Title="Set Menu / Combo List" />
 
+<a class="btn btn-blueTwo btn-sm mb-3" href="@Navigator.SetMenuEdit">New Set Menu</a>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
 @if (SetMenuList.Count > 0)
 {
     <table class="table table-sm table-striped">
-        <thead><tr><th>Name</th><th>Price</th><th>Items</th><th>Active</th></tr></thead>
+        <thead><tr><th>Name</th><th>Price</th><th>Items</th><th>Active</th><th></th></tr></thead>
         <tbody>
             @foreach (var setMenu in SetMenuList)
             {
@@ -16,6 +23,10 @@
                     <td>@setMenu.Price.ToString("C")</td>
                     <td>@setMenu.ItemCount</td>
                     <td>@setMenu.IsActive</td>
+                    <td>
+                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.SetMenuEdit}?id={setMenu.Id}")">Edit</a>
+                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(setMenu)">@(setMenu.IsActive ? "Deactivate" : "Activate")</button>
+                    </td>
                 </tr>
             }
         </tbody>
