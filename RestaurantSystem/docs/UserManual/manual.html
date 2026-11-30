@@ -17,7 +17,7 @@
     <p style="max-width:570px;font-size:16px;opacity:.92">লগইন থেকে শুরু করে অর্ডার, রান্না, ডেলিভারি, পেমেন্ট ও রিপোর্ট—পুরো দিনের কাজের সঠিক ক্রম এখানে লেখা আছে। প্রতিটি ধাপে কোন মেনুতে যেতে হবে এবং কী বাটন চাপতে হবে তা দেখানো হয়েছে।</p>
   </div>
   <div>
-    <span class="chip">Version 1.3</span><span class="chip">30 Nov 2026</span><span class="chip">Blazor Server + Identity</span>
+    <span class="chip">Version 1.5</span><span class="chip">30 Nov 2026</span><span class="chip">Blazor Server + Identity</span>
     <div class="meta" style="margin-top:24px">Arvex Restaurant Management System · docs/UserManual/Arvex_User_Manual_BN.pdf</div>
   </div>
 </section>
@@ -242,8 +242,32 @@
 
   <figure class="screenshot">
     <img src="assets/dashboard.png" alt="Dashboard after login" />
-    <figcaption>চিত্র ২ · Dashboard। বাঁ সাইডবারে পুরো কাজের ক্রম: MENU → ORDERS → ONLINE → SECURITY → FINANCE → ADMIN।</figcaption>
+    <figcaption>চিত্র ২ · Dashboard। বাঁ সাইডবার দেখায় শুধু সেইসব মেনু যেগুলো ওই ইউজারের জন্য অনুমোদিত।</figcaption>
   </figure>
+</section>
+
+<!-- ================= USER MENU ACCESS ================= -->
+<section class="page">
+  <div class="kicker">অংশ ৬.১ · সাইড মেনু নিয়ন্ত্রণ</div>
+  <h1>User Menu Access — কে কোন মেনু দেখবে</h1>
+  <div class="rule"></div>
+
+  <div class="steps">
+    <div class="step">
+      <h4>Admin/Manager লগইন করুন</h4>
+      <p><span class="where">SECURITY → User Menu Access</span> বা <code>/ADM/UserMenuAccess</code>। এখানে সব রেজিস্টার্ড ইউজারের লিস্ট থাকে, ফরম্যাট <b>Name (Role)</b> — যেমন <b>Cashier (Cashier)</b>। ড্রপডাউনে login id/email দেখা যায় না; ডানে তার বর্তমান রোলও দেখা যায়।</p>
+    </div>
+    <div class="step">
+      <h4>চেকবক্স দিয়ে মেনু দিন/বাদ দিন</h4>
+      <p>Groups: <b>MENU, ORDERS, ONLINE, SECURITY, FINANCE, ADMIN</b>। <b>Select all</b> দিয়ে সব, <b>Clear all</b> দিয়ে কিছু না, অথবা individually টিক দিয়ে নির্দিষ্ট মেনু দিন। <b>Save access</b> চাপলেই সংরক্ষিত হয়। যেকোনো মেনু যেকোনো ইউজারকে দেওয়া যায়—রোল নির্বিশেষে।</p>
+    </div>
+    <div class="step">
+      <h4>ফলাফল ও ফিরে আসা</h4>
+      <p>ওই ইউজারের সাইডবারে শুধু অনুমোদিত মেনুগুলো দেখা যায়। URL দিয়ে সরাসরি বাদ দেওয়া পেজ খুললেও <b>Access Denied</b> দেখায়—শুধু লিংক লুকোনো নয়। ভুল হলে <b>Reset to role defaults</b> চাপলে ওই ইউজারের জন্য আবার রোল-ভিত্তিক ডিফল্ট মেনু ফিরে আসে।</p>
+    </div>
+  </div>
+
+  <div class="callout ok">ডিফল্ট: Admin/Manager সব, Cashier POS/অর্ডার/কিচেন/পেমেন্ট/অনলাইন, Customer অনলাইন অর্ডার, DeliveryMan ডেলিভারি বোর্ড ও লোকেশন। Admin/Manager-এর কাছে <b>User Menu Access</b> সবসময় খোলা থাকে, যাতে কেউ নিজেকে বন্ধ করে ফেললে ঠিক করা যায়।</div>
 </section>
 
 <!-- ================= ONLINE CUSTOMER ================= -->
@@ -313,7 +337,7 @@
     </tbody>
   </table>
 
-  <div class="footer"><span>Arvex RMS · User Manual 1.3</span><span>docs/UserManual/</span></div>
+  <div class="footer"><span>Arvex RMS · User Manual 1.5</span><span>docs/UserManual/</span></div>
 </section>
 
 </body>

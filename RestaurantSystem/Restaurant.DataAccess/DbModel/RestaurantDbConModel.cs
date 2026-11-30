@@ -42,6 +42,7 @@ public class RestaurantDbConModel : IdentityDbContext<ApplicationUser>
 
     // AUDIT
     public DbSet<ADM_AuditLog> ADM_AuditLogs { get; set; }
+    public DbSet<ADM_UserMenuPermission> ADM_UserMenuPermissions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -72,6 +73,15 @@ public class RestaurantDbConModel : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<CUS_CustomerProfile>()
             .HasIndex(c => c.UserId).IsUnique();
+
+        modelBuilder.Entity<ADM_UserMenuPermission>()
+            .HasIndex(p => new { p.UserId, p.MenuKey }).IsUnique();
+
+        modelBuilder.Entity<ADM_UserMenuPermission>()
+            .HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(p => p.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<ORD_Order>()
             .HasOne<DLV_DeliveryMan>().WithMany()

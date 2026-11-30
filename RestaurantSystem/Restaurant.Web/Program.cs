@@ -10,6 +10,7 @@ using Restaurant.Web.Auth;
 using Restaurant.Web.Data;
 using Restaurant.Web.Hubs;
 using Restaurant.Web.Models;
+using Restaurant.Web.Services;
 using Restaurant.Web.Validators;
 using Serilog;
 
@@ -35,6 +36,7 @@ builder.Services.AddDataAccess(builder.Configuration);
 builder.Services.AddScoped<IDbLogger, DbLogger>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<CustomerCart>();
+builder.Services.AddScoped<IMenuAccessService, MenuAccessService>();
 builder.Services.AddScoped<IValidator<Restaurant.Domain.MENU.MNU_Product>, ProductEditValidator>();
 builder.Services.AddScoped<IValidator<Restaurant.Domain.ORD.ORD_Order>, OrderNewValidator>();
 

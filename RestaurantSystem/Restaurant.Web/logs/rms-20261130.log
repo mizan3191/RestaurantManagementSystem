@@ -206,3 +206,107 @@ System.InvalidOperationException: A second operation was started on this context
 2026-11-30 21:33:30.954 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
 2026-11-30 21:36:28.646 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
 2026-11-30 21:39:10.342 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-11-30 21:56:44.186 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-11-30 22:00:54.035 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-11-30 22:03:24.261 +06:00 [WRN] Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.
+2026-11-30 22:05:02.764 +06:00 [WRN] Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.
+2026-11-30 22:05:15.199 +06:00 [ERR] Failed executing DbCommand (89ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [o].[Id], [o].[OrderNumber], CASE [o].[OrderType]
+    WHEN 1 THEN N'DineIn'
+    WHEN 2 THEN N'Parcel'
+    WHEN 3 THEN N'Delivery'
+    ELSE CAST([o].[OrderType] AS nvarchar(max))
+END AS [OrderType], CASE [o].[OrderStatus]
+    WHEN 1 THEN N'Pending'
+    WHEN 2 THEN N'Confirmed'
+    WHEN 3 THEN N'Preparing'
+    WHEN 4 THEN N'Ready'
+    WHEN 5 THEN N'OutForDelivery'
+    WHEN 6 THEN N'Delivered'
+    WHEN 7 THEN N'Completed'
+    WHEN 8 THEN N'Cancelled'
+    ELSE CAST([o].[OrderStatus] AS nvarchar(max))
+END AS [OrderStatus], CASE [o].[PaymentStatus]
+    WHEN 1 THEN N'Unpaid'
+    WHEN 2 THEN N'Partial'
+    WHEN 3 THEN N'Paid'
+    WHEN 4 THEN N'Refunded'
+    ELSE CAST([o].[PaymentStatus] AS nvarchar(max))
+END AS [PaymentStatus], [o0].[TableNo], [a].[UserName] AS [CustomerName], [o].[TotalAmount], [o].[RecordedOn]
+FROM [ORD_Orders] AS [o]
+LEFT JOIN [ORD_Tables] AS [o0] ON [o].[TableId] = [o0].[Id]
+LEFT JOIN [AspNetUsers] AS [a] ON [o].[CustomerId] = [a].[Id]
+ORDER BY [o].[RecordedOn] DESC
+2026-11-30 22:05:15.214 +06:00 [ERR] An exception occurred while iterating over the results of a query for context type 'Restaurant.DataAccess.DbModel.RestaurantDbConModel'.
+System.InvalidOperationException: ExecuteReader requires an open and available Connection. The connection's current state is open.
+   at Microsoft.Data.SqlClient.SqlCommand.ValidateCommand(Boolean isAsync, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean& usedCache, Boolean asyncWrite, Boolean inRetry, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+System.InvalidOperationException: ExecuteReader requires an open and available Connection. The connection's current state is open.
+   at Microsoft.Data.SqlClient.SqlCommand.ValidateCommand(Boolean isAsync, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean& usedCache, Boolean asyncWrite, Boolean inRetry, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+2026-11-30 22:05:19.599 +06:00 [WRN] Unhandled exception rendering component: ExecuteReader requires an open and available Connection. The connection's current state is open.
+System.InvalidOperationException: ExecuteReader requires an open and available Connection. The connection's current state is open.
+   at Microsoft.Data.SqlClient.SqlCommand.ValidateCommand(Boolean isAsync, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean& usedCache, Boolean asyncWrite, Boolean inRetry, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at Restaurant.DataAccess.Managers.ORD.ORDOrderManager.GetAllOrders(String status) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.DataAccess\Managers\ORD\ORDOrderManager.cs:line 27
+   at Restaurant.Web.Pages.ORD.ORDOrderList.<LoadAsync>b__12_0() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\ORD\ORDOrderList.razor.cs:line 27
+   at System.Threading.Tasks.Task`1.InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Restaurant.Web.Pages.ORD.ORDOrderList.LoadAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\ORD\ORDOrderList.razor.cs:line 27
+   at Restaurant.Web.Pages.ORD.ORDOrderList.OnInitializedAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\ORD\ORDOrderList.razor.cs:line 19
+   at Restaurant.Web.Pages.ORD.ORDOrderList.OnInitializedAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\ORD\ORDOrderList.razor.cs:line 23
+   at Microsoft.AspNetCore.Components.ComponentBase.RunInitAndSetParametersAsync()
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+2026-11-30 22:05:19.606 +06:00 [ERR] Unhandled exception in circuit '1qfKMLXiZYWNKAjyGr8bSfANunO-PQhWIrfD3BuoOQo'.
+System.InvalidOperationException: ExecuteReader requires an open and available Connection. The connection's current state is open.
+   at Microsoft.Data.SqlClient.SqlCommand.ValidateCommand(Boolean isAsync, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean& usedCache, Boolean asyncWrite, Boolean inRetry, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at Restaurant.DataAccess.Managers.ORD.ORDOrderManager.GetAllOrders(String status) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.DataAccess\Managers\ORD\ORDOrderManager.cs:line 27
+   at Restaurant.Web.Pages.ORD.ORDOrderList.<LoadAsync>b__12_0() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\ORD\ORDOrderList.razor.cs:line 27
+   at System.Threading.Tasks.Task`1.InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Restaurant.Web.Pages.ORD.ORDOrderList.LoadAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\ORD\ORDOrderList.razor.cs:line 27
+   at Restaurant.Web.Pages.ORD.ORDOrderList.OnInitializedAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\ORD\ORDOrderList.razor.cs:line 19
+   at Restaurant.Web.Pages.ORD.ORDOrderList.OnInitializedAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\ORD\ORDOrderList.razor.cs:line 23
+   at Microsoft.AspNetCore.Components.ComponentBase.RunInitAndSetParametersAsync()
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)

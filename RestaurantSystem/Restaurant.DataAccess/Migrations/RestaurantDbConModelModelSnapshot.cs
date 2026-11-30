@@ -275,6 +275,42 @@ namespace Restaurant.DataAccess.Migrations
                     b.ToTable("ADM_AuditLogs");
                 });
 
+            modelBuilder.Entity("Restaurant.Domain.ADM.ADM_UserMenuPermission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsAllowed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MenuKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RecordedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RecordedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "MenuKey")
+                        .IsUnique();
+
+                    b.ToTable("ADM_UserMenuPermissions");
+                });
+
             modelBuilder.Entity("Restaurant.Domain.CUS.CUS_CustomerProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -899,6 +935,15 @@ namespace Restaurant.DataAccess.Migrations
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.HasOne("Restaurant.DataAccess.DbModel.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restaurant.Domain.ADM.ADM_UserMenuPermission", b =>
                 {
                     b.HasOne("Restaurant.DataAccess.DbModel.ApplicationUser", null)
                         .WithMany()

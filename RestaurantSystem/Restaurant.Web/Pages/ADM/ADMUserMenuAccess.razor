@@ -1,0 +1,79 @@
+@page "/ADM/UserMenuAccess"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="User Menu Access" />
+
+<p class="text-muted">
+    Admin/Manager-এর জন্য: যেকোনো ইউজারকে যেকোনো মেনু দিন বা সরিয়ে নিন। চেকবক্স সংরক্ষণ না করা পর্যন্ত প্রযোজ্য হবে না।
+</p>
+
+@if (Users.Count == 0)
+{
+    <div class="alert alert-warning">No users found. Create a user first.</div>
+}
+else
+{
+    <div class="row mb-3">
+        <div class="col-md-5">
+            <label class="form-label">User</label>
+            <InputSelect class="form-select" @bind-Value="SelectedUserId" @bind-Value:after="OnUserChangedAsync">
+                @foreach (var user in Users)
+                {
+                    <option value="@user.Id">@user.Display</option>
+                }
+            </InputSelect>
+        </div>
+        <div class="col-md-7">
+            <label class="form-label">Current roles</label>
+            <div>
+                @if (SelectedUserRoles.Count == 0)
+                {
+                    <span class="text-muted">No role assigned</span>
+                }
+                else
+                {
+                    @foreach (var role in SelectedUserRoles)
+                    {
+                        <span class="badge bg-secondary me-1">@role</span>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <button class="btn btn-sm btn-outline-primary" @onclick="SelectAll" disabled="@IsBusy">Select all</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="ClearAll" disabled="@IsBusy">Clear all</button>
+        <button class="btn btn-sm btn-outline-warning" @onclick="ResetAsync" disabled="@IsBusy">Reset to role defaults</button>
+    </div>
+
+    @foreach (var group in AppMenus.All.GroupBy(m => m.Group))
+    {
+        <div class="card mb-3">
+            <div class="card-header fw-bold">@group.Key</div>
+            <div class="card-body row">
+                @foreach (var menu in group)
+                {
+                    <label class="col-md-4 form-check-label mb-2">
+                        <input type="checkbox" class="form-check-input me-1"
+                               checked="@IsAllowed(menu.Key)"
+                               @onchange="@(e => SetPermission(menu.Key, e.Value is bool b && b))" />
+                        @menu.Label
+                    </label>
+                }
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="alert alert-success">@SuccessMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <button class="btn btn-blueTwo" @onclick="SaveAsync" disabled="@IsBusy">Save access</button>
+}

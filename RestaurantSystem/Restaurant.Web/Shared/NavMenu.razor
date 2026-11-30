@@ -1,31 +1,41 @@
-﻿<nav class="rms-nav">
-    <div class="rms-nav-group">MENU</div>
-    <a href="@Navigator.CategoryList">Categories</a>
-    <a href="@Navigator.ProductList">Products</a>
-    <a href="@Navigator.ProductSizeList">Product Sizes</a>
-    <a href="@Navigator.AddonList">Addons</a>
-    <a href="@Navigator.SetMenuList">Set Menus</a>
-    <a href="@Navigator.TableList">Tables</a>
+﻿@using Restaurant.Web.Services
+@inject IMenuAccessService MenuAccess
+@inject NavigationManager Navigation
+@implements IDisposable
 
-    <div class="rms-nav-group">ORDERS</div>
-    <a href="@Navigator.OrderNew">New Order (POS)</a>
-    <a href="@Navigator.OrderList">All Orders</a>
-    <a href="@Navigator.KitchenBoard">Kitchen Board</a>
-    <a href="@Navigator.DeliveryBoard">Delivery Board</a>
-
-    <div class="rms-nav-group">ONLINE</div>
-    <a href="@Navigator.CustomerMenu">Order Online</a>
-    <a href="@Navigator.CustomerOrders">My Orders</a>
-    <a href="@Navigator.DeliveryLocation">My Location (Delivery Man)</a>
-
-    <div class="rms-nav-group">SECURITY</div>
-    <a href="@Navigator.Register">Create User / Customer Account</a>
-
-    <div class="rms-nav-group">FINANCE</div>
-    <a href="@Navigator.PaymentList">Payments</a>
-    <a href="@Navigator.DiscountList">Discounts</a>
-
-    <div class="rms-nav-group">ADMIN</div>
-    <a href="@Navigator.DeliveryManList">Delivery Men</a>
-    <a href="@Navigator.AuditLogList">Audit Log</a>
+<nav class="rms-nav">
+    @foreach (var group in m_Menus.GroupBy(m => m.Group))
+    {
+        <div class="rms-nav-group">@group.Key</div>
+        @foreach (var menu in group)
+        {
+            <a href="@menu.Path">@menu.Label</a>
+        }
+    }
 </nav>
+
+@code {
+    private IReadOnlyList<MenuDefinition> m_Menus = Array.Empty<MenuDefinition>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        m_Menus = await MenuAccess.GetVisibleMenusAsync();
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

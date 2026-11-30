@@ -1,4 +1,8 @@
-﻿@inherits LayoutComponentBase
+﻿@using Restaurant.Web.Services
+@inherits LayoutComponentBase
+@inject IMenuAccessService MenuAccess
+@inject NavigationManager Navigation
+@implements IDisposable
 
 <div class="rms-shell">
     <header class="rms-topbar">
@@ -21,7 +25,46 @@
             <NavMenu />
         </aside>
         <main class="rms-content">
-            @Body
+            @if (m_Allowed)
+            {
+                @Body
+            }
         </main>
     </div>
 </div>
+
+@code {
+    private bool m_Allowed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        await CheckAccessAsync(Navigation.Uri);
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        m_Allowed = false;
+        await CheckAccessAsync(e.Location);
+        StateHasChanged();
+    }
+
+    private async Task CheckAccessAsync(string uri)
+    {
+        var menu = AppMenus.FindByPath(uri);
+        if (menu is null)
+        {
+            m_Allowed = true;
+            return;
+        }
+
+        m_Allowed = await MenuAccess.IsAllowedAsync(menu.Key);
+        if (!m_Allowed && !uri.StartsWith(Navigator.AccessDenied, StringComparison.OrdinalIgnoreCase))
+            Navigation.NavigateTo(Navigator.AccessDenied);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

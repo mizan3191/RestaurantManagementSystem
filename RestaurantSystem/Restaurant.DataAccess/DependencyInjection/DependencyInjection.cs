@@ -58,6 +58,7 @@ public static class DependencyInjection
         services.AddScoped<IPAYFinance, PAYFinanceManager>();
         services.AddScoped<IDLVDelivery, DLVDeliveryManager>();
         services.AddScoped<IADMAudit, ADMAuditManager>();
+        services.AddScoped<IADMUserMenu, ADMUserMenuManager>();
         services.AddScoped<ICUSCustomer, CUSCustomerManager>();
 
         return services;

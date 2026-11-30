@@ -1,6 +1,5 @@
 @page "/DLV/DeliveryManEdit"
 @attribute [Authorize]
-@attribute [Authorize(Policy = "ManagerOnly")]
 @inherits SecurityPage
 
 <_DataFormTitle Title="@(IsEdit ? "Edit Delivery Man" : "New Delivery Man")" />

@@ -8,6 +8,7 @@ public static class Navigator
     public const string Logout = "/auth/logout";
     public const string AccessDenied = "/Security/AccessDenied";
     public const string Register = "/Security/Register";
+    public const string UserMenuAccess = "/ADM/UserMenuAccess";
 
     #region MENU
     public const string CategoryList = "/MENU/CategoryList";
