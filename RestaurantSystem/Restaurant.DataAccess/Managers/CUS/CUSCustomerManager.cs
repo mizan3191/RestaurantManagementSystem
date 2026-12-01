@@ -12,7 +12,7 @@ namespace Restaurant.DataAccess.Managers.CUS;
 
 public class CUSCustomerManager : BaseDataManager, ICUSCustomer
 {
-    public CUSCustomerManager(RestaurantDbConModel model) : base(model)
+    public CUSCustomerManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
     }
 
@@ -22,6 +22,7 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.CUS_CustomerProfiles.AsNoTracking().FirstOrDefault(p => p.UserId == userId);
         }
         catch (Exception ex)
@@ -35,6 +36,7 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
     {
         try
         {
+            using var _dbContext = NewContext();
             var existing = _dbContext.CUS_CustomerProfiles.FirstOrDefault(p => p.UserId == entity.UserId);
             if (existing is null)
             {
@@ -65,6 +67,7 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
     {
         try
         {
+            using var _dbContext = NewContext();
             return (from o in _dbContext.ORD_Orders.AsNoTracking()
                     where o.CustomerId == userId
                     join t in _dbContext.ORD_Tables.AsNoTracking() on o.TableId equals t.Id into tables
@@ -93,6 +96,7 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.ORD_Orders
                 .Include(o => o.Items)
                 .Include(o => o.StatusHistories)
@@ -109,6 +113,7 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
     {
         try
         {
+            using var _dbContext = NewContext();
             var order = _dbContext.ORD_Orders.FirstOrDefault(o => o.Id == orderId && o.CustomerId == userId)
                         ?? throw new InvalidOperationException("Order not found.");
             if (order.OrderStatus is OrderStatus.OutForDelivery or OrderStatus.Delivered
@@ -143,6 +148,7 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
     {
         try
         {
+            using var _dbContext = NewContext();
             return (from o in _dbContext.ORD_Orders.AsNoTracking()
                     where o.Id == orderId && o.DeliveryManId != null
                     join d in _dbContext.DLV_DeliveryMen.AsNoTracking() on o.DeliveryManId equals d.Id

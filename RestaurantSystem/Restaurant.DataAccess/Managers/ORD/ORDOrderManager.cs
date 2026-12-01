@@ -12,7 +12,7 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
 {
     private const decimal TaxRate = 0.05m;
 
-    public ORDOrderManager(RestaurantDbConModel model) : base(model)
+    public ORDOrderManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
     }
 
@@ -22,6 +22,7 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
     {
         try
         {
+            using var _dbContext = NewContext();
             var query = _dbContext.ORD_Orders.AsNoTracking();
             if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<OrderStatus>(status, true, out var parsed))
                 query = query.Where(o => o.OrderStatus == parsed);
@@ -57,6 +58,7 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.ORD_Orders
                 .Include(o => o.Items)
                 .Include(o => o.StatusHistories)
@@ -74,6 +76,7 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
     {
         try
         {
+            using var _dbContext = NewContext();
             if (order.OrderType == OrderType.DineIn && !order.TableId.HasValue)
                 throw new InvalidOperationException("Dine-In orders require a table.");
             if (order.OrderType == OrderType.Delivery && string.IsNullOrWhiteSpace(order.CustomerId))
@@ -178,6 +181,7 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
     {
         try
         {
+            using var _dbContext = NewContext();
             var order = _dbContext.ORD_Orders.Find(orderId)
                         ?? throw new InvalidOperationException("Order not found.");
             var oldStatus = order.OrderStatus;
@@ -221,6 +225,7 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
     {
         try
         {
+            using var _dbContext = NewContext();
             var order = _dbContext.ORD_Orders.Find(orderId)
                         ?? throw new InvalidOperationException("Order not found.");
             var oldStatus = order.OrderStatus;

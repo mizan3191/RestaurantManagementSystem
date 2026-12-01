@@ -10,7 +10,7 @@ namespace Restaurant.DataAccess.Managers.DLV;
 
 public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
 {
-    public DLVDeliveryManager(RestaurantDbConModel model) : base(model)
+    public DLVDeliveryManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
     }
 
@@ -31,6 +31,7 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.DLV_DeliveryMen.FirstOrDefault(c => c.Id == deliveryManId);
         }
         catch (Exception ex)
@@ -44,6 +45,7 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.DLV_DeliveryMen.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -59,6 +61,7 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.DLV_DeliveryMen.Update(entity);
             _dbContext.SaveChanges();
             return true;
@@ -74,6 +77,7 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
     {
         try
         {
+            using var _dbContext = NewContext();
             var entity = _dbContext.DLV_DeliveryMen.Find(deliveryManId)
                          ?? throw new InvalidOperationException("Delivery man not found.");
             entity.IsAvailable = isAvailable;
@@ -91,6 +95,7 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
     {
         try
         {
+            using var _dbContext = NewContext();
             var entity = _dbContext.DLV_DeliveryMen.Find(deliveryManId)
                          ?? throw new InvalidOperationException("Delivery man not found.");
             entity.CurrentLat = latitude;
@@ -109,6 +114,7 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
     {
         try
         {
+            using var _dbContext = NewContext();
             return (from o in _dbContext.ORD_Orders.AsNoTracking()
                     where o.DeliveryManId == deliveryManId
                     join t in _dbContext.ORD_Tables.AsNoTracking() on o.TableId equals t.Id into tables

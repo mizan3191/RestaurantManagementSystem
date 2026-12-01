@@ -9,7 +9,7 @@ namespace Restaurant.DataAccess.Managers.ADM;
 
 public class ADMUserMenuManager : BaseDataManager, IADMUserMenu
 {
-    public ADMUserMenuManager(RestaurantDbConModel model) : base(model)
+    public ADMUserMenuManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
     }
 
@@ -17,6 +17,7 @@ public class ADMUserMenuManager : BaseDataManager, IADMUserMenu
     {
         try
         {
+            using var _dbContext = NewContext();
             return await _dbContext.ADM_UserMenuPermissions
                 .AsNoTracking()
                 .Where(p => p.UserId == userId && p.IsActive)
@@ -33,6 +34,7 @@ public class ADMUserMenuManager : BaseDataManager, IADMUserMenu
     {
         try
         {
+            using var _dbContext = NewContext();
             var incoming = permissions
                 .Where(p => !string.IsNullOrWhiteSpace(p.MenuKey))
                 .GroupBy(p => p.MenuKey)
@@ -96,6 +98,7 @@ public class ADMUserMenuManager : BaseDataManager, IADMUserMenu
     {
         try
         {
+            using var _dbContext = NewContext();
             var rows = await _dbContext.ADM_UserMenuPermissions
                 .Where(p => p.UserId == userId)
                 .ToListAsync();

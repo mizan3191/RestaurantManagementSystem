@@ -10,7 +10,7 @@ namespace Restaurant.DataAccess.Managers.MENU;
 
 public class MNUCatalogManager : BaseDataManager, IMNUCatalog
 {
-    public MNUCatalogManager(RestaurantDbConModel model) : base(model)
+    public MNUCatalogManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
     }
 
@@ -20,6 +20,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_Categories
                 .AsNoTracking()
                 .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name)
@@ -36,6 +37,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_Categories.FirstOrDefault(c => c.Id == categoryId);
         }
         catch (Exception ex)
@@ -49,6 +51,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_Categories.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -64,6 +67,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_Categories.Update(entity);
             _dbContext.SaveChanges();
             return true;
@@ -96,6 +100,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_Products.FirstOrDefault(c => c.Id == productId);
         }
         catch (Exception ex)
@@ -109,6 +114,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_ProductSizes
                 .AsNoTracking()
                 .Where(s => s.ProductId == productId && s.IsActive)
@@ -125,6 +131,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_Products.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -140,6 +147,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_Products.Update(entity);
             _dbContext.SaveChanges();
             return true;
@@ -159,6 +167,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_ProductSizes
                 .AsNoTracking()
                 .OrderBy(s => s.ProductId).ThenBy(s => s.SizeName)
@@ -175,6 +184,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_ProductSizes.FirstOrDefault(c => c.Id == productSizeId);
         }
         catch (Exception ex)
@@ -188,6 +198,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_ProductSizes.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -203,6 +214,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_ProductSizes.Update(entity);
             _dbContext.SaveChanges();
             return true;
@@ -222,6 +234,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_Addons.AsNoTracking().ToList();
         }
         catch (Exception ex)
@@ -235,6 +248,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_Addons.FirstOrDefault(c => c.Id == addonId);
         }
         catch (Exception ex)
@@ -248,6 +262,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_Addons.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -263,6 +278,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_Addons.Update(entity);
             _dbContext.SaveChanges();
             return true;
@@ -295,6 +311,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_SetMenus
                 .AsNoTracking()
                 .Include(s => s.Items)
@@ -311,6 +328,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_SetMenus.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -326,6 +344,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_SetMenus.Update(entity);
             _dbContext.SaveChanges();
             return true;
@@ -341,6 +360,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.MNU_SetMenuItems
                 .AsNoTracking()
                 .Where(i => i.SetMenuId == setMenuId)
@@ -358,6 +378,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_SetMenuItems.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -373,6 +394,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.MNU_SetMenuItems.Update(entity);
             _dbContext.SaveChanges();
             return true;
@@ -388,6 +410,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             var entity = _dbContext.MNU_SetMenuItems.Find(setMenuItemId);
             if (entity is null) return false;
             _dbContext.MNU_SetMenuItems.Remove(entity);
@@ -409,6 +432,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.ORD_Tables.AsNoTracking().ToList();
         }
         catch (Exception ex)
@@ -422,6 +446,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.ORD_Tables.FirstOrDefault(c => c.Id == tableId);
         }
         catch (Exception ex)
@@ -435,6 +460,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.ORD_Tables.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -450,6 +476,7 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.ORD_Tables.Update(entity);
             _dbContext.SaveChanges();
             return true;

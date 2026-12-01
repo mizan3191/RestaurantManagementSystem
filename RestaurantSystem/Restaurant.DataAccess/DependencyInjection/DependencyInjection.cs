@@ -24,8 +24,19 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddDataAccess(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<RestaurantDbConModel>(options =>
+        // Factory handed to the managers so every operation gets its own short-lived context.
+        // A single scoped DbContext lives for the whole Blazor Server circuit and is not thread-safe,
+        // so concurrent operations (rapid clicks, timers, Task.Run) would otherwise throw
+        // "A second operation was started on this context instance".
+        services.AddDbContextFactory<RestaurantDbConModel>(options =>
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
+        // Scoped context required by ASP.NET Core Identity stores, created from the factory.
+        // Do NOT also call AddDbContext here: registering both makes the singleton factory try to
+        // resolve the scoped IDbContextOptionsConfiguration from the root provider, which throws
+        // "Cannot resolve scoped service ... from root provider".
+        services.AddScoped<RestaurantDbConModel>(sp =>
+            sp.GetRequiredService<IDbContextFactory<RestaurantDbConModel>>().CreateDbContext());
 
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {

@@ -13,12 +13,20 @@ namespace Restaurant.DataAccess.Managers.Common;
 
 public abstract class BaseDataManager
 {
-    protected RestaurantDbConModel _dbContext;
+    private readonly IDbContextFactory<RestaurantDbConModel> _contextFactory;
 
-    public BaseDataManager(RestaurantDbConModel model)
+    public BaseDataManager(IDbContextFactory<RestaurantDbConModel> contextFactory)
     {
-        _dbContext = model;
+        _contextFactory = contextFactory;
     }
+
+    /// <summary>
+    /// Creates a fresh, short-lived DbContext for a single operation. Blazor Server keeps a
+    /// scoped DbContext alive for the whole user circuit, so concurrent operations (rapid clicks,
+    /// timers, Task.Run) would otherwise share one context and throw
+    /// "A second operation was started on this context instance".
+    /// </summary>
+    protected RestaurantDbConModel NewContext() => _contextFactory.CreateDbContext();
 
     #region APIs
 
@@ -26,6 +34,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.Set<T>().Find(primaryKey);
         }
         catch (Exception ex)
@@ -39,6 +48,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.Set<T>().Where(predicate).FirstOrDefault();
         }
         catch (Exception ex)
@@ -52,6 +62,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.Set<T>().Where(predicate).ToList();
         }
         catch (Exception ex)
@@ -65,6 +76,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.Set<T>().ToList();
         }
         catch (Exception ex)
@@ -78,6 +90,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.Set<T>().AsNoTracking().ToList();
         }
         catch (Exception ex)
@@ -91,6 +104,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             var result = new List<T>();
             var connection = _dbContext.Database.GetDbConnection();
             var shouldClose = connection.State != ConnectionState.Open;
@@ -148,6 +162,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             if (_dbContext.Entry<T>(entity).IsKeySet)
                 _dbContext.Update<T>(entity);
             else
@@ -173,6 +188,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.Add<T>(entity);
             _dbContext.SaveChanges();
             var id = GetId(entity);
@@ -191,6 +207,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.Update<T>(entity);
             _dbContext.SaveChanges();
             if (keepDettached)
@@ -208,6 +225,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             var entity = _dbContext.Set<T>().Find(id);
             if (entity == null) return false;
             _dbContext.Remove<T>(entity);
@@ -228,6 +246,7 @@ public abstract class BaseDataManager
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.ADM_AuditLogs.Add(new ADM_AuditLog
             {
                 EntityName = entityName,
@@ -251,6 +270,7 @@ public abstract class BaseDataManager
 
     protected string GetNextOrderNumber()
     {
+        using var _dbContext = NewContext();
         var prefix = "ORD-" + DateTime.Now.ToString("yyyyMMdd");
         var next = _dbContext.Database.SqlQueryRaw<int>("EXEC GetNextOrderNumber @prefix={0}", prefix)
             .AsEnumerable().FirstOrDefault();

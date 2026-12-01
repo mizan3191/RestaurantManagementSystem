@@ -11,7 +11,7 @@ namespace Restaurant.DataAccess.Managers.PAY;
 
 public class PAYFinanceManager : BaseDataManager, IPAYFinance
 {
-    public PAYFinanceManager(RestaurantDbConModel model) : base(model)
+    public PAYFinanceManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
     }
 
@@ -34,6 +34,7 @@ public class PAYFinanceManager : BaseDataManager, IPAYFinance
     {
         try
         {
+            using var _dbContext = NewContext();
             if (amount <= 0) throw new InvalidOperationException("Payment amount must be greater than zero.");
 
             var order = _dbContext.ORD_Orders.Find(orderId)
@@ -106,6 +107,7 @@ public class PAYFinanceManager : BaseDataManager, IPAYFinance
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.PAY_Discounts.FirstOrDefault(c => c.Id == discountId);
         }
         catch (Exception ex)
@@ -119,6 +121,7 @@ public class PAYFinanceManager : BaseDataManager, IPAYFinance
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.PAY_Discounts.Add(entity);
             _dbContext.SaveChanges();
             return entity.Id;
@@ -134,6 +137,7 @@ public class PAYFinanceManager : BaseDataManager, IPAYFinance
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.PAY_Discounts.Update(entity);
             _dbContext.SaveChanges();
             return true;
@@ -149,6 +153,7 @@ public class PAYFinanceManager : BaseDataManager, IPAYFinance
     {
         try
         {
+            using var _dbContext = NewContext();
             var discount = _dbContext.PAY_Discounts.FirstOrDefault(c => c.Id == discountId);
             if (discount is null || !discount.IsActive) return 0m;
             if (DateTime.Now < discount.ValidFrom || DateTime.Now > discount.ValidTo) return 0m;

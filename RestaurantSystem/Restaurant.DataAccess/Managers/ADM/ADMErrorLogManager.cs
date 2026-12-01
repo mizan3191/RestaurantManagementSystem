@@ -9,7 +9,7 @@ namespace Restaurant.DataAccess.Managers.ADM;
 
 public class ADMErrorLogManager : BaseDataManager, IADMErrorLog
 {
-    public ADMErrorLogManager(RestaurantDbConModel model) : base(model)
+    public ADMErrorLogManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
     }
 
@@ -17,6 +17,7 @@ public class ADMErrorLogManager : BaseDataManager, IADMErrorLog
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.ADM_ErrorLogs
                 .AsNoTracking()
                 .OrderByDescending(x => x.CreatedAt)
@@ -43,6 +44,7 @@ public class ADMErrorLogManager : BaseDataManager, IADMErrorLog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.ADM_ErrorLogs.Add(errorLog);
             _dbContext.SaveChanges();
         }
@@ -57,6 +59,7 @@ public class ADMErrorLogManager : BaseDataManager, IADMErrorLog
     {
         try
         {
+            using var _dbContext = NewContext();
             var entity = _dbContext.ADM_ErrorLogs.Find(id);
             if (entity is null) return;
             _dbContext.ADM_ErrorLogs.Remove(entity);
@@ -73,6 +76,7 @@ public class ADMErrorLogManager : BaseDataManager, IADMErrorLog
     {
         try
         {
+            using var _dbContext = NewContext();
             _dbContext.ADM_ErrorLogs.ExecuteDelete();
         }
         catch (Exception ex)

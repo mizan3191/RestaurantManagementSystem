@@ -19,10 +19,10 @@ public interface IMenuAccessService
 
 public class MenuAccessService(
     AuthenticationStateProvider authenticationState,
-    IConfiguration configuration) : IMenuAccessService
+    IDbContextFactory<RestaurantDbConModel> contextFactory) : IMenuAccessService
 {
     private readonly AuthenticationStateProvider m_Auth = authenticationState;
-    private readonly IConfiguration m_Config = configuration;
+    private readonly IDbContextFactory<RestaurantDbConModel> m_ContextFactory = contextFactory;
 
     public async Task<IReadOnlyList<MenuDefinition>> GetVisibleMenusAsync()
     {
@@ -48,8 +48,7 @@ public class MenuAccessService(
 
     public async Task<Dictionary<string, bool>> GetEffectiveAsync(string userId, IReadOnlyList<string> roles)
     {
-        await using var db = CreateContext();
-        var rows = await new ADMUserMenuManager(db).GetByUserAsync(userId);
+        var rows = await new ADMUserMenuManager(m_ContextFactory).GetByUserAsync(userId);
 
         var overrides = rows.ToDictionary(r => r.MenuKey, r => r.IsAllowed, StringComparer.OrdinalIgnoreCase);
 
@@ -83,22 +82,12 @@ public class MenuAccessService(
             IsAllowed = pair.Value
         }).ToList();
 
-        await using var db = CreateContext();
-        await new ADMUserMenuManager(db).SaveAsync(userId, rows, recordedBy);
+        await new ADMUserMenuManager(m_ContextFactory).SaveAsync(userId, rows, recordedBy);
     }
 
     public async Task ResetAsync(string userId, string recordedBy)
     {
-        await using var db = CreateContext();
-        await new ADMUserMenuManager(db).ResetAsync(userId, recordedBy);
-    }
-
-    private RestaurantDbConModel CreateContext()
-    {
-        var options = new DbContextOptionsBuilder<RestaurantDbConModel>()
-            .UseSqlServer(m_Config.GetConnectionString("DefaultConnection"))
-            .Options;
-        return new RestaurantDbConModel(options);
+        await new ADMUserMenuManager(m_ContextFactory).ResetAsync(userId, recordedBy);
     }
 
     private async Task<CurrentUser> GetCurrentAsync()

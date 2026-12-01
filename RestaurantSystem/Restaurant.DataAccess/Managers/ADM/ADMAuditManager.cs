@@ -9,7 +9,7 @@ namespace Restaurant.DataAccess.Managers.ADM;
 
 public class ADMAuditManager : BaseDataManager, IADMAudit
 {
-    public ADMAuditManager(RestaurantDbConModel model) : base(model)
+    public ADMAuditManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
     }
 
@@ -17,6 +17,7 @@ public class ADMAuditManager : BaseDataManager, IADMAudit
     {
         try
         {
+            using var _dbContext = NewContext();
             return _dbContext.ADM_AuditLogs
                 .AsNoTracking()
                 .OrderByDescending(a => a.Timestamp)
