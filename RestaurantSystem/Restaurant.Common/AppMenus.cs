@@ -42,6 +42,7 @@ public static class AppMenus
     public const string MyLocation = "DLV.MyLocation";
     public const string Register = "SECURITY.Register";
     public const string UserMenuAccess = "ADM.UserMenuAccess";
+    public const string UserList = "ADM.UserList";
     public const string PaymentList = "PAY.PaymentList";
     public const string DiscountList = "PAY.DiscountList";
     public const string DeliveryManList = "ADM.DeliveryManList";
@@ -83,8 +84,8 @@ public static class AppMenus
             new[] { "/CUS/TrackOrder" }),
         new MenuDefinition(MyLocation, "ONLINE", "My Location (Delivery Man)", "/DLV/MyLocation", s_Delivery),
 
-        new MenuDefinition(Register, "SECURITY", "Create User / Customer Account", "/Security/Register", s_Manager),
-        new MenuDefinition(UserMenuAccess, "SECURITY", "User Menu Access", "/ADM/UserMenuAccess", s_Manager),
+        new MenuDefinition(UserMenuAccess, "ADMIN", "User Menu Access", "/ADM/UserMenuAccess", s_Manager),
+        new MenuDefinition(UserList, "ADMIN", "User Management", "/ADM/UserList", s_Manager),
 
         new MenuDefinition(PaymentList, "FINANCE", "Payments", "/PAY/PaymentList", s_Counter),
         new MenuDefinition(DiscountList, "FINANCE", "Discounts", "/PAY/DiscountList", s_Manager,

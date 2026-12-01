@@ -1,0 +1,109 @@
+@page "/ADM/UserList"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<_DataFormTitle Title="User Management" />
+
+<p class="text-muted">
+    Internal user management — create staff accounts, and lock or unlock any account. This page is for internal use only.
+</p>
+
+<div class="mb-3">
+    <a href="@Navigator.Register" class="btn btn-primary">
+        ➕ Create User / Customer Account
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header fw-bold">All Users</div>
+            <div class="card-body">
+                @if (Users.Count > 0)
+                {
+                    <table class="table table-sm table-striped align-middle">
+                        <thead>
+                            <tr><th>User</th><th>Roles</th><th>Status</th><th>Failed logins</th><th class="text-end">Action</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var u in Users)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@u.FullName</div>
+                                        <div class="text-muted small">@u.Email (@u.UserName)</div>
+                                    </td>
+                                    <td>@u.Roles</td>
+                                    <td>
+                                        @if (u.IsLocked)
+                                        {
+                                            <span class="badge bg-danger">Locked</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                    </td>
+                                    <td>@u.AccessFailedCount</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm @(u.IsLocked ? "btn-success" : "btn-outline-danger")"
+                                                disabled="@IsBusy"
+                                                @onclick="() => ToggleLockAsync(u)">
+                                            @(u.IsLocked ? "Unlock" : "Lock")
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div><_EmptyGrid /></div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header fw-bold">Create Internal User</div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <label class="form-label">Full name</label>
+                    <input @bind="NewFullName" class="form-control form-control-sm" placeholder="e.g. Rahim Uddin" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Email</label>
+                    <input @bind="NewEmail" type="email" class="form-control form-control-sm" placeholder="user@rms.local" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Password</label>
+                    <input @bind="NewPassword" type="password" class="form-control form-control-sm" autocomplete="new-password" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Role</label>
+                    <select @bind="NewRole" class="form-select form-select-sm">
+                        @foreach (var r in AllRoles)
+                        {
+                            <option value="@r">@r</option>
+                        }
+                    </select>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="alert alert-danger py-2 small">@ErrorMessage</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+                {
+                    <div class="alert alert-success py-2 small">@SuccessMessage</div>
+                }
+
+                <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="CreateAsync">
+                    @(IsBusy ? "Working…" : "Create User")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
