@@ -17,7 +17,7 @@ public partial class PAYDiscountList(IPAYFinance finance, IDbLogger logger) : Se
         try { await LoadAsync(); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not load discounts. Please try again.";
         }
     }
@@ -39,7 +39,7 @@ public partial class PAYDiscountList(IPAYFinance finance, IDbLogger logger) : Se
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not update the discount. Please try again.";
         }
     }

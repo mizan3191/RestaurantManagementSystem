@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Restaurant.Common;
 using Restaurant.DataAccess.DbModel;
 using Restaurant.DataAccess.Managers.ADM;
@@ -29,7 +28,7 @@ public class MenuAccessService(
     {
         var current = await GetCurrentAsync();
         if (!current.IsAuthenticated)
-            return AppMenus.All.Where(m => m.Key == AppMenus.Register).ToArray();
+            return AppMenus.All.Where(m => m.Key is AppMenus.Register or AppMenus.CustomerMenu).ToArray();
 
         var effective = await GetEffectiveAsync(current.UserId, current.Roles);
         return AppMenus.All.Where(m => effective.TryGetValue(m.Key, out var allowed) && allowed).ToArray();
@@ -39,9 +38,9 @@ public class MenuAccessService(
     {
         var current = await GetCurrentAsync();
 
-        // Anonymous visitors must still be able to self-register and sign in.
+        // Anonymous visitors can browse the public menu and register; ordering still requires login.
         if (!current.IsAuthenticated)
-            return string.Equals(menuKey, AppMenus.Register, StringComparison.OrdinalIgnoreCase);
+            return menuKey is AppMenus.Register or AppMenus.CustomerMenu;
 
         var effective = await GetEffectiveAsync(current.UserId, current.Roles);
         return effective.TryGetValue(menuKey, out var allowed) && allowed;
@@ -49,11 +48,8 @@ public class MenuAccessService(
 
     public async Task<Dictionary<string, bool>> GetEffectiveAsync(string userId, IReadOnlyList<string> roles)
     {
-        IList<ADM_UserMenuPermission> rows;
-        await using (var db = CreateContext())
-        {
-            rows = await new ADMUserMenuManager(db).GetByUserAsync(userId);
-        }
+        await using var db = CreateContext();
+        var rows = await new ADMUserMenuManager(db).GetByUserAsync(userId);
 
         var overrides = rows.ToDictionary(r => r.MenuKey, r => r.IsAllowed, StringComparer.OrdinalIgnoreCase);
 
@@ -70,8 +66,6 @@ public class MenuAccessService(
                 roles.Contains(role, StringComparer.OrdinalIgnoreCase));
         }
 
-        // Admin/Manager must never lose the screen that grants access; otherwise a
-        // mistaken "deny all" would lock everybody out of the permission system.
         if (roles.Contains(AppConstants.Admin, StringComparer.OrdinalIgnoreCase)
             || roles.Contains(AppConstants.Manager, StringComparer.OrdinalIgnoreCase))
         {

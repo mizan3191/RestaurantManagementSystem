@@ -42,7 +42,7 @@ public partial class MNUProductEdit(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -70,7 +70,7 @@ public partial class MNUProductEdit(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not save the product. Please try again.";
         }
         finally

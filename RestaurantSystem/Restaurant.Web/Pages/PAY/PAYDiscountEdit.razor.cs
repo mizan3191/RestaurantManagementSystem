@@ -51,7 +51,7 @@ public partial class PAYDiscountEdit(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not load the discount. Please try again.";
         }
     }
@@ -84,7 +84,7 @@ public partial class PAYDiscountEdit(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not save the discount. Please try again.";
         }
         finally { IsSaving = false; }

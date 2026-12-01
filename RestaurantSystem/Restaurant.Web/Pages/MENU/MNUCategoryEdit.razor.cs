@@ -45,7 +45,7 @@ public partial class MNUCategoryEdit(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not load the category. Please try again.";
         }
     }
@@ -72,7 +72,7 @@ public partial class MNUCategoryEdit(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not save the category. Please try again.";
         }
         finally { IsSaving = false; }

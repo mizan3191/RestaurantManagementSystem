@@ -41,7 +41,7 @@ public partial class ORDOrderDetail(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -59,7 +59,7 @@ public partial class ORDOrderDetail(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             Message = ex.Message;
         }
     }
@@ -76,7 +76,7 @@ public partial class ORDOrderDetail(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             Message = ex.Message;
         }
     }
@@ -93,7 +93,7 @@ public partial class ORDOrderDetail(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             Message = ex.Message;
         }
     }

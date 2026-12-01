@@ -31,7 +31,7 @@ public partial class ORDInvoice(
         try { await LoadAsync(); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -60,7 +60,7 @@ public partial class ORDInvoice(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             Message = "Print could not be started. Use Ctrl+P instead.";
         }
         finally

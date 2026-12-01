@@ -18,7 +18,7 @@ public partial class MNUCategoryList(
         try { await LoadAsync(); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -37,7 +37,7 @@ public partial class MNUCategoryList(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not update the category. Please try again.";
         }
     }

@@ -1,0 +1,74 @@
+@page "/ADM/ErrorLogList"
+@attribute [Authorize]
+@inherits SecurityPage
+@using Restaurant.Domain.ADM
+
+<div class="flex items-center justify-between mb-3 gap-3">
+    <_DataFormTitle Title="Error Logs" />
+    @if (ErrorLogs.Count > 0)
+    {
+        <RadzenButton Text="Clear All" Icon="delete_sweep" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@ClearAllAsync" />
+    }
+</div>
+
+@if (!string.IsNullOrWhiteSpace(StatusMessage))
+{
+    <div class="mb-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">@StatusMessage</div>
+}
+
+@if (ErrorLogs.Count > 0)
+{
+    <RadzenDataGrid Data="@ErrorLogs" TItem="ADM_ErrorLogListDTO" AllowSorting="true" AllowPaging="true" PageSize="20"
+                    AllowFiltering="true" FilterMode="FilterMode.Simple" class="rz-shadow-1 rounded-xl">
+        <Columns>
+            <RadzenDataGridColumn TItem="ADM_ErrorLogListDTO" Property="CreatedAt" Title="Time" Width="170px">
+                <Template Context="log">@log.CreatedAt.ToString("MMM-dd-yyyy HH:mm:ss")</Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="ADM_ErrorLogListDTO" Property="UserName" Title="User" Width="140px" />
+            <RadzenDataGridColumn TItem="ADM_ErrorLogListDTO" Property="RequestPath" Title="Path" Width="200px" />
+            <RadzenDataGridColumn TItem="ADM_ErrorLogListDTO" Property="Message" Title="Message" />
+            <RadzenDataGridColumn TItem="ADM_ErrorLogListDTO" Title="Actions" Width="230px" Filterable="false" Sortable="false">
+                <Template Context="log">
+                    <div class="flex gap-2">
+                        <RadzenButton Text="Details" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => View(log))" />
+                        <RadzenButton Text="Copy" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Info" Click="@(() => CopyAsync(log))" />
+                        <RadzenButton Text="Delete" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Danger" Click="@(() => DeleteAsync(log))" />
+                    </div>
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+}
+else
+{
+    <div><_EmptyGrid /></div>
+}
+
+@if (SelectedLog is not null)
+{
+    <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div class="flex items-center justify-between mb-3 gap-2">
+            <div class="font-semibold text-slate-800">Error Details #@SelectedLog.Id</div>
+            <div class="flex gap-2">
+                <RadzenButton Text="Copy" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Info" Click="@(() => CopyAsync(SelectedLog))" />
+                <RadzenButton Text="Delete" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Danger" Click="@(() => DeleteAsync(SelectedLog))" />
+                <RadzenButton Text="Close" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Secondary" Click="@Close" />
+            </div>
+        </div>
+        <div class="text-sm text-slate-600 mb-2"><strong>User:</strong> @SelectedLog.UserName</div>
+        <div class="text-sm text-slate-600 mb-2"><strong>Path:</strong> @SelectedLog.RequestPath</div>
+        <div class="text-sm text-slate-600 mb-2"><strong>Time:</strong> @SelectedLog.CreatedAt.ToString("O")</div>
+        <div class="text-sm text-slate-700 mb-2"><strong>Message</strong></div>
+        <pre class="whitespace-pre-wrap text-xs bg-white border rounded-lg p-3 mb-3">@SelectedLog.Message</pre>
+        @if (!string.IsNullOrWhiteSpace(SelectedLog.InnerException))
+        {
+            <div class="text-sm text-slate-700 mb-2"><strong>Inner Exception</strong></div>
+            <pre class="whitespace-pre-wrap text-xs bg-white border rounded-lg p-3 mb-3">@SelectedLog.InnerException</pre>
+        }
+        @if (!string.IsNullOrWhiteSpace(SelectedLog.StackTrace))
+        {
+            <div class="text-sm text-slate-700 mb-2"><strong>Stack / Raw</strong></div>
+            <pre class="whitespace-pre-wrap text-xs bg-white border rounded-lg p-3 max-h-96 overflow-auto">@SelectedLog.StackTrace</pre>
+        }
+    </div>
+}

@@ -9,13 +9,16 @@ namespace Restaurant.DataAccess.Managers.ADM;
 
 public class ADMAuditManager : BaseDataManager, IADMAudit
 {
-    public ADMAuditManager(RestaurantDbConModel context) : base(context) { }
+    public ADMAuditManager(RestaurantDbConModel model) : base(model)
+    {
+    }
 
     public IList<ADM_AuditLogListDTO> GetRecentAuditLogs(int take = 100)
     {
         try
         {
-            return dbModel.ADM_AuditLogs.AsNoTracking()
+            return _dbContext.ADM_AuditLogs
+                .AsNoTracking()
                 .OrderByDescending(a => a.Timestamp)
                 .Take(take)
                 .Select(a => new ADM_AuditLogListDTO
@@ -28,6 +31,10 @@ public class ADMAuditManager : BaseDataManager, IADMAudit
                     Timestamp = a.Timestamp
                 }).ToList();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 }

@@ -16,7 +16,7 @@ public partial class ADMAuditLogList(IADMAudit audit, IDbLogger logger) : Securi
         try { AuditLogs = await Task.Run(() => m_Audit.GetRecentAuditLogs()); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }

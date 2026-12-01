@@ -19,7 +19,7 @@ public partial class MNUProductList(IMNUCatalog catalog, IDbLogger logger) : Sec
         try { await LoadAsync(); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -41,7 +41,7 @@ public partial class MNUProductList(IMNUCatalog catalog, IDbLogger logger) : Sec
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }

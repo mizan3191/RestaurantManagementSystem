@@ -46,6 +46,7 @@ public static class AppMenus
     public const string DiscountList = "PAY.DiscountList";
     public const string DeliveryManList = "ADM.DeliveryManList";
     public const string AuditLogList = "ADM.AuditLogList";
+    public const string ErrorLogList = "ADM.ErrorLogList";
 
     private static readonly string[] s_Manager = { AppConstants.Admin, AppConstants.Manager };
     private static readonly string[] s_Counter = { AppConstants.Admin, AppConstants.Manager, AppConstants.Cashier };
@@ -70,12 +71,13 @@ public static class AppMenus
             new[] { "/MENU/TableEdit" }),
 
         new MenuDefinition(OrderNew, "ORDERS", "New Order (POS)", "/ORD/OrderNew", s_Counter),
-        new MenuDefinition(OrderList, "ORDERS", "All Orders", "/ORD/OrderList", s_Counter,
+        new MenuDefinition(OrderList, "ORDERS", "Order Management", "/ORD/OrderList", s_Counter,
             new[] { "/ORD/OrderDetail", "/ORD/Invoice" }),
         new MenuDefinition(KitchenBoard, "ORDERS", "Kitchen Board", "/ORD/KitchenBoard", s_Counter),
         new MenuDefinition(DeliveryBoard, "ORDERS", "Delivery Board", "/DLV/DeliveryBoard", s_Delivery),
 
-        new MenuDefinition(CustomerMenu, "ONLINE", "Order Online", "/CUS/Menu", s_Online,
+        new MenuDefinition(CustomerMenu, "ONLINE", "Order Online", "/CUS/Menu",
+            new[] { AppConstants.Admin, AppConstants.Manager, AppConstants.Cashier, AppConstants.Customer },
             new[] { "/CUS/Checkout" }),
         new MenuDefinition(CustomerOrders, "ONLINE", "My Orders", "/CUS/MyOrders", s_Online,
             new[] { "/CUS/TrackOrder" }),
@@ -90,7 +92,8 @@ public static class AppMenus
 
         new MenuDefinition(DeliveryManList, "ADMIN", "Delivery Men", "/DLV/DeliveryManList", s_Manager,
             new[] { "/DLV/DeliveryManEdit" }),
-        new MenuDefinition(AuditLogList, "ADMIN", "Audit Log", "/ADM/AuditLogList", s_Manager)
+        new MenuDefinition(AuditLogList, "ADMIN", "Audit Log", "/ADM/AuditLogList", s_Manager),
+        new MenuDefinition(ErrorLogList, "ADMIN", "Error Logs", "/ADM/ErrorLogList", s_Manager)
     };
 
     /// <summary>Finds the menu that owns a URL, including edit/detail child pages.</summary>

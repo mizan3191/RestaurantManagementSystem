@@ -10,9 +10,11 @@ namespace Restaurant.DataAccess.Managers.ORD;
 
 public class ORDOrderManager : BaseDataManager, IORDOrder
 {
-    private const decimal TaxRate = 0.05m; // industry default; make configurable in system settings later
+    private const decimal TaxRate = 0.05m;
 
-    public ORDOrderManager(RestaurantDbConModel context) : base(context) { }
+    public ORDOrderManager(RestaurantDbConModel model) : base(model)
+    {
+    }
 
     #region Order
 
@@ -20,14 +22,14 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
     {
         try
         {
-            var query = dbModel.ORD_Orders.AsNoTracking();
+            var query = _dbContext.ORD_Orders.AsNoTracking();
             if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<OrderStatus>(status, true, out var parsed))
                 query = query.Where(o => o.OrderStatus == parsed);
 
             return (from o in query
-                    join t in dbModel.ORD_Tables.AsNoTracking() on o.TableId equals t.Id into tables
+                    join t in _dbContext.ORD_Tables.AsNoTracking() on o.TableId equals t.Id into tables
                     from t in tables.DefaultIfEmpty()
-                    join u in dbModel.Users.AsNoTracking() on o.CustomerId equals u.Id into customers
+                    join u in _dbContext.Users.AsNoTracking() on o.CustomerId equals u.Id into customers
                     from u in customers.DefaultIfEmpty()
                     select new ORD_OrderListDTO
                     {
@@ -44,19 +46,27 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                 .OrderByDescending(o => o.RecordedOn)
                 .ToList();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public ORD_Order? GetOrder(int orderId)
     {
         try
         {
-            return dbModel.ORD_Orders
+            return _dbContext.ORD_Orders
                 .Include(o => o.Items)
                 .Include(o => o.StatusHistories)
                 .FirstOrDefault(o => o.Id == orderId);
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateOrder(ORD_Order order, IList<ORD_OrderItem> items, string userName,
@@ -64,7 +74,6 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
     {
         try
         {
-            // Dine-In must have a table; Online delivery must have a customer.
             if (order.OrderType == OrderType.DineIn && !order.TableId.HasValue)
                 throw new InvalidOperationException("Dine-In orders require a table.");
             if (order.OrderType == OrderType.Delivery && string.IsNullOrWhiteSpace(order.CustomerId))
@@ -86,18 +95,18 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                 decimal unitPrice;
                 if (item.ProductId.HasValue)
                 {
-                    var product = dbModel.MNU_Products.Find(item.ProductId.Value)
+                    var product = _dbContext.MNU_Products.Find(item.ProductId.Value)
                                   ?? throw new InvalidOperationException("Product not found.");
                     unitPrice = product.Price;
                     if (item.SelectedSizeId.HasValue)
                     {
-                        var size = dbModel.MNU_ProductSizes.Find(item.SelectedSizeId.Value);
+                        var size = _dbContext.MNU_ProductSizes.Find(item.SelectedSizeId.Value);
                         if (size is not null) unitPrice += size.AdditionalPrice;
                     }
                 }
                 else
                 {
-                    var setMenu = dbModel.MNU_SetMenus.Find(item.SetMenuId!.Value)
+                    var setMenu = _dbContext.MNU_SetMenus.Find(item.SetMenuId!.Value)
                                   ?? throw new InvalidOperationException("Set menu not found.");
                     unitPrice = setMenu.Price;
                 }
@@ -123,7 +132,6 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                     throw new InvalidOperationException("Discount cannot exceed the subtotal.");
                 effectiveDiscount = discountAmount.Value;
 
-                // Spread an order-level discount across lines so invoice totals still add up.
                 var remaining = effectiveDiscount;
                 foreach (var item in items)
                 {
@@ -155,23 +163,27 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                 RecordedBy = userName
             });
 
-            dbModel.ORD_Orders.Add(order);
-            dbModel.SaveChanges();
+            _dbContext.ORD_Orders.Add(order);
+            _dbContext.SaveChanges();
             return order.Id;
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateOrderStatus(int orderId, OrderStatus newStatus, string userName, string? reason = null)
     {
         try
         {
-            var order = FindEntity<ORD_Order>(orderId)
+            var order = _dbContext.ORD_Orders.Find(orderId)
                         ?? throw new InvalidOperationException("Order not found.");
             var oldStatus = order.OrderStatus;
             order.OrderStatus = newStatus;
 
-            dbModel.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
+            _dbContext.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
             {
                 OrderId = orderId,
                 FromStatus = oldStatus,
@@ -183,25 +195,39 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                 RecordedOn = DateTime.Now
             });
 
-            dbModel.SaveChanges();
-            WriteAuditLog(nameof(ORD_Order), orderId.ToString(), "StatusChanged",
-                oldStatus.ToString(), newStatus.ToString(), userName);
+            _dbContext.ADM_AuditLogs.Add(new Domain.ADM.ADM_AuditLog
+            {
+                EntityName = nameof(ORD_Order),
+                EntityId = orderId.ToString(),
+                Action = "StatusChanged",
+                OldValues = oldStatus.ToString(),
+                NewValues = newStatus.ToString(),
+                UserId = userName,
+                Timestamp = DateTime.Now,
+                RecordedOn = DateTime.Now,
+                RecordedBy = userName
+            });
+            _dbContext.SaveChanges();
             return true;
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool AssignDeliveryMan(int orderId, int deliveryManId, string userName)
     {
         try
         {
-            var order = FindEntity<ORD_Order>(orderId)
+            var order = _dbContext.ORD_Orders.Find(orderId)
                         ?? throw new InvalidOperationException("Order not found.");
             var oldStatus = order.OrderStatus;
             order.DeliveryManId = deliveryManId;
             order.OrderStatus = OrderStatus.OutForDelivery;
 
-            dbModel.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
+            _dbContext.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
             {
                 OrderId = orderId,
                 FromStatus = oldStatus,
@@ -213,10 +239,14 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                 RecordedOn = DateTime.Now
             });
 
-            dbModel.SaveChanges();
+            _dbContext.SaveChanges();
             return true;
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     #endregion Order

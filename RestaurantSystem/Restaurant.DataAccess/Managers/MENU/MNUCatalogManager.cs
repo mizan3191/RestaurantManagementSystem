@@ -10,7 +10,9 @@ namespace Restaurant.DataAccess.Managers.MENU;
 
 public class MNUCatalogManager : BaseDataManager, IMNUCatalog
 {
-    public MNUCatalogManager(RestaurantDbConModel context) : base(context) { }
+    public MNUCatalogManager(RestaurantDbConModel model) : base(model)
+    {
+    }
 
     #region Category
 
@@ -18,28 +20,59 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
-            return dbModel.MNU_Categories.AsNoTracking()
-                .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).ToList();
+            return _dbContext.MNU_Categories
+                .AsNoTracking()
+                .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name)
+                .ToList();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public MNU_Category? GetCategory(int categoryId)
     {
-        try { return FindEntity<MNU_Category>(categoryId); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return _dbContext.MNU_Categories.FirstOrDefault(c => c.Id == categoryId);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateCategory(MNU_Category entity)
     {
-        try { return AddUpdateEntity(entity); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_Categories.Add(entity);
+            _dbContext.SaveChanges();
+            return entity.Id;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateCategory(MNU_Category entity)
     {
-        try { return UpdateAndArchiveEntity(entity, FindEntity<MNU_Category>(entity.Id)); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_Categories.Update(entity);
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     #endregion Category
@@ -48,36 +81,74 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
 
     public IList<MNU_ProductListDTO> GetAllProducts()
     {
-        try { return GetListData<MNU_ProductListDTO>("EXEC GetAllProducts"); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return GetListData<MNU_ProductListDTO>("EXEC GetAllProducts");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public MNU_Product? GetProduct(int productId)
     {
-        try { return FindEntity<MNU_Product>(productId); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return _dbContext.MNU_Products.FirstOrDefault(c => c.Id == productId);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public IList<MNU_ProductSize> GetProductSizes(int productId)
     {
         try
         {
-            return dbModel.MNU_ProductSizes.AsNoTracking()
-                .Where(s => s.ProductId == productId && s.IsActive).ToList();
+            return _dbContext.MNU_ProductSizes
+                .AsNoTracking()
+                .Where(s => s.ProductId == productId && s.IsActive)
+                .ToList();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateProduct(MNU_Product entity)
     {
-        try { return AddUpdateEntity(entity); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_Products.Add(entity);
+            _dbContext.SaveChanges();
+            return entity.Id;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateProduct(MNU_Product entity)
     {
-        try { return UpdateAndArchiveEntity(entity, FindEntity<MNU_Product>(entity.Id)); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_Products.Update(entity);
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     #endregion Product
@@ -88,28 +159,59 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
-            return dbModel.MNU_ProductSizes.AsNoTracking()
-                .OrderBy(s => s.ProductId).ThenBy(s => s.SizeName).ToList();
+            return _dbContext.MNU_ProductSizes
+                .AsNoTracking()
+                .OrderBy(s => s.ProductId).ThenBy(s => s.SizeName)
+                .ToList();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public MNU_ProductSize? GetProductSize(int productSizeId)
     {
-        try { return FindEntity<MNU_ProductSize>(productSizeId); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return _dbContext.MNU_ProductSizes.FirstOrDefault(c => c.Id == productSizeId);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateProductSize(MNU_ProductSize entity)
     {
-        try { return AddUpdateEntity(entity); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_ProductSizes.Add(entity);
+            _dbContext.SaveChanges();
+            return entity.Id;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateProductSize(MNU_ProductSize entity)
     {
-        try { return UpdateAndArchiveEntity(entity, FindEntity<MNU_ProductSize>(entity.Id)); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_ProductSizes.Update(entity);
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     #endregion Product size
@@ -118,26 +220,58 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
 
     public IList<MNU_Addon> GetAllAddons()
     {
-        try { return GetAllEntitiesNoTracking<MNU_Addon>(); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return _dbContext.MNU_Addons.AsNoTracking().ToList();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public MNU_Addon? GetAddon(int addonId)
     {
-        try { return FindEntity<MNU_Addon>(addonId); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return _dbContext.MNU_Addons.FirstOrDefault(c => c.Id == addonId);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateAddon(MNU_Addon entity)
     {
-        try { return AddUpdateEntity(entity); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_Addons.Add(entity);
+            _dbContext.SaveChanges();
+            return entity.Id;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateAddon(MNU_Addon entity)
     {
-        try { return UpdateAndArchiveEntity(entity, FindEntity<MNU_Addon>(entity.Id)); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_Addons.Update(entity);
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     #endregion Addon
@@ -146,67 +280,125 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
 
     public IList<MNU_SetMenuListDTO> GetAllSetMenus()
     {
-        try { return GetListData<MNU_SetMenuListDTO>("EXEC GetAllSetMenus"); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return GetListData<MNU_SetMenuListDTO>("EXEC GetAllSetMenus");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public MNU_SetMenu? GetSetMenu(int setMenuId)
     {
         try
         {
-            return dbModel.MNU_SetMenus.AsNoTracking().Include(s => s.Items)
+            return _dbContext.MNU_SetMenus
+                .AsNoTracking()
+                .Include(s => s.Items)
                 .FirstOrDefault(s => s.Id == setMenuId);
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateSetMenu(MNU_SetMenu entity)
     {
-        try { return AddUpdateEntity(entity); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_SetMenus.Add(entity);
+            _dbContext.SaveChanges();
+            return entity.Id;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateSetMenu(MNU_SetMenu entity)
     {
-        try { return UpdateAndArchiveEntity(entity, FindEntity<MNU_SetMenu>(entity.Id)); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_SetMenus.Update(entity);
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public IList<MNU_SetMenuItem> GetSetMenuItems(int setMenuId)
     {
         try
         {
-            return dbModel.MNU_SetMenuItems.AsNoTracking()
+            return _dbContext.MNU_SetMenuItems
+                .AsNoTracking()
                 .Where(i => i.SetMenuId == setMenuId)
-                .OrderBy(i => i.Id).ToList();
+                .OrderBy(i => i.Id)
+                .ToList();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateSetMenuItem(MNU_SetMenuItem entity)
     {
-        try { return AddUpdateEntity(entity); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_SetMenuItems.Add(entity);
+            _dbContext.SaveChanges();
+            return entity.Id;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateSetMenuItem(MNU_SetMenuItem entity)
     {
-        try { return UpdateAndArchiveEntity(entity, FindEntity<MNU_SetMenuItem>(entity.Id)); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.MNU_SetMenuItems.Update(entity);
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool DeleteSetMenuItem(int setMenuItemId)
     {
         try
         {
-            var entity = FindEntity<MNU_SetMenuItem>(setMenuItemId);
+            var entity = _dbContext.MNU_SetMenuItems.Find(setMenuItemId);
             if (entity is null) return false;
-
-            dbModel.MNU_SetMenuItems.Remove(entity);
-            dbModel.SaveChanges();
+            _dbContext.MNU_SetMenuItems.Remove(entity);
+            _dbContext.SaveChanges();
             return true;
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     #endregion SetMenu
@@ -215,26 +407,58 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
 
     public IList<ORD_Table> GetAllTables()
     {
-        try { return GetAllEntitiesNoTracking<ORD_Table>(); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return _dbContext.ORD_Tables.AsNoTracking().ToList();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public ORD_Table? GetTable(int tableId)
     {
-        try { return FindEntity<ORD_Table>(tableId); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return _dbContext.ORD_Tables.FirstOrDefault(c => c.Id == tableId);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateTable(ORD_Table entity)
     {
-        try { return AddUpdateEntity(entity); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.ORD_Tables.Add(entity);
+            _dbContext.SaveChanges();
+            return entity.Id;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateTable(ORD_Table entity)
     {
-        try { return UpdateAndArchiveEntity(entity, FindEntity<ORD_Table>(entity.Id)); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.ORD_Tables.Update(entity);
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     #endregion Table

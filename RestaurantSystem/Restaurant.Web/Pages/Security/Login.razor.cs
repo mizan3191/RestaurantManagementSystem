@@ -15,6 +15,7 @@ public partial class Login(
     public string ErrorMessage { get; set; } = string.Empty;
     public string Notice { get; set; } = string.Empty;
     public string RequestToken { get; private set; } = string.Empty;
+    public string ReturnUrl { get; private set; } = "/";
 
     protected override void OnInitialized()
     {
@@ -27,6 +28,13 @@ public partial class Login(
         var query = QueryHelpers.ParseQuery(new Uri(navigation.Uri).Query);
         if (query.TryGetValue("email", out var email))
             Email = email.ToString();
+
+        if (query.TryGetValue("returnUrl", out var returnUrl))
+        {
+            var value = returnUrl.ToString();
+            if (Uri.TryCreate(value, UriKind.Relative, out _))
+                ReturnUrl = value;
+        }
 
         ErrorMessage = query.TryGetValue("error", out var error)
             ? error.ToString() switch

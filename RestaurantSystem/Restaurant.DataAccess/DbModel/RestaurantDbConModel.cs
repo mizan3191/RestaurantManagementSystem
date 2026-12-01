@@ -42,6 +42,7 @@ public class RestaurantDbConModel : IdentityDbContext<ApplicationUser>
 
     // AUDIT
     public DbSet<ADM_AuditLog> ADM_AuditLogs { get; set; }
+    public DbSet<ADM_ErrorLog> ADM_ErrorLogs { get; set; }
     public DbSet<ADM_UserMenuPermission> ADM_UserMenuPermissions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

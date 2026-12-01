@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Restaurant.Common;
 using Restaurant.DataAccess.Ifaces.CUS;
-using Restaurant.Domain.CUS;
+using Restaurant.Domain;
 using Restaurant.Domain.DLV;
 using Restaurant.Domain.ORD;
 
@@ -11,6 +11,12 @@ public partial class CUSTrackOrder(ICUSCustomer customers, IDbLogger logger) : L
 {
     private readonly ICUSCustomer m_Customers = customers;
     private readonly IDbLogger m_Log = logger;
+
+    private static readonly OrderStatus[] TrackingSteps =
+    [
+        OrderStatus.Pending, OrderStatus.Confirmed, OrderStatus.Preparing,
+        OrderStatus.Ready, OrderStatus.OutForDelivery, OrderStatus.Delivered, OrderStatus.Completed
+    ];
 
     [SupplyParameterFromQuery(Name = "id")]
     public int Id { get; set; }
@@ -23,7 +29,7 @@ public partial class CUSTrackOrder(ICUSCustomer customers, IDbLogger logger) : L
         try { await RefreshAsync(); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -38,8 +44,27 @@ public partial class CUSTrackOrder(ICUSCustomer customers, IDbLogger logger) : L
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
+
+    private static bool StepReached(OrderStatus current, OrderStatus step)
+    {
+        if (current == OrderStatus.Cancelled) return false;
+        return (int)current >= (int)step;
+    }
+
+    private static string StatusBadge(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "bg-warning text-dark",
+        OrderStatus.Confirmed => "bg-primary",
+        OrderStatus.Preparing => "bg-info text-dark",
+        OrderStatus.Ready => "bg-success",
+        OrderStatus.OutForDelivery => "bg-dark",
+        OrderStatus.Delivered => "bg-success",
+        OrderStatus.Completed => "bg-secondary",
+        OrderStatus.Cancelled => "bg-danger",
+        _ => "bg-secondary"
+    };
 }

@@ -37,6 +37,7 @@ BEGIN
 	SELECT
 		P.Id,
 		P.Name,
+		P.CategoryId,
 		ISNULL(C.Name, '') AS CategoryName,
 		P.Price,
 		P.HasSize,

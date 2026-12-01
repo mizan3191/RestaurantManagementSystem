@@ -10,68 +10,110 @@ namespace Restaurant.DataAccess.Managers.DLV;
 
 public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
 {
-    public DLVDeliveryManager(RestaurantDbConModel context) : base(context) { }
+    public DLVDeliveryManager(RestaurantDbConModel model) : base(model)
+    {
+    }
 
     public IList<DLV_DeliveryManListDTO> GetAllDeliveryMen()
     {
-        try { return GetListData<DLV_DeliveryManListDTO>("EXEC GetAllDeliveryMen"); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return GetListData<DLV_DeliveryManListDTO>("EXEC GetAllDeliveryMen");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public DLV_DeliveryMan? GetDeliveryMan(int deliveryManId)
     {
-        try { return FindEntity<DLV_DeliveryMan>(deliveryManId); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            return _dbContext.DLV_DeliveryMen.FirstOrDefault(c => c.Id == deliveryManId);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public int CreateDeliveryMan(DLV_DeliveryMan entity)
     {
-        try { return AddUpdateEntity(entity); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.DLV_DeliveryMen.Add(entity);
+            _dbContext.SaveChanges();
+            return entity.Id;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateDeliveryMan(DLV_DeliveryMan entity)
     {
-        try { return UpdateAndArchiveEntity(entity, FindEntity<DLV_DeliveryMan>(entity.Id)); }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        try
+        {
+            _dbContext.DLV_DeliveryMen.Update(entity);
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateAvailability(int deliveryManId, bool isAvailable)
     {
         try
         {
-            var entity = FindEntity<DLV_DeliveryMan>(deliveryManId)
+            var entity = _dbContext.DLV_DeliveryMen.Find(deliveryManId)
                          ?? throw new InvalidOperationException("Delivery man not found.");
             entity.IsAvailable = isAvailable;
-            dbModel.SaveChanges();
+            _dbContext.SaveChanges();
             return true;
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public bool UpdateLocation(int deliveryManId, decimal latitude, decimal longitude)
     {
         try
         {
-            var entity = FindEntity<DLV_DeliveryMan>(deliveryManId)
+            var entity = _dbContext.DLV_DeliveryMen.Find(deliveryManId)
                          ?? throw new InvalidOperationException("Delivery man not found.");
             entity.CurrentLat = latitude;
             entity.CurrentLng = longitude;
-            dbModel.SaveChanges();
+            _dbContext.SaveChanges();
             return true;
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public IList<ORD_OrderListDTO> GetAssignedOrders(int deliveryManId)
     {
         try
         {
-            return (from o in dbModel.ORD_Orders.AsNoTracking()
+            return (from o in _dbContext.ORD_Orders.AsNoTracking()
                     where o.DeliveryManId == deliveryManId
-                    join t in dbModel.ORD_Tables.AsNoTracking() on o.TableId equals t.Id into tables
+                    join t in _dbContext.ORD_Tables.AsNoTracking() on o.TableId equals t.Id into tables
                     from t in tables.DefaultIfEmpty()
-                    join u in dbModel.Users.AsNoTracking() on o.CustomerId equals u.Id into customers
+                    join u in _dbContext.Users.AsNoTracking() on o.CustomerId equals u.Id into customers
                     from u in customers.DefaultIfEmpty()
                     select new ORD_OrderListDTO
                     {
@@ -86,6 +128,10 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
                         RecordedOn = o.RecordedOn
                     }).OrderByDescending(o => o.RecordedOn).ToList();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 }

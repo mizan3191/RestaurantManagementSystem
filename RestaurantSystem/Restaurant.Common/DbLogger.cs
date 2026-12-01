@@ -1,11 +1,11 @@
+using System.Diagnostics;
+
 namespace Restaurant.Common;
 
 /// <summary>
-/// Lightweight file logger following the Beraten IDbLogger convention.
-/// Serilog is configured at the host level; this writer keeps the
-/// m_Log.CriticalEntry(user, exception) call available in every page model.
+/// Lightweight file logger. Web layer extends this to also persist critical errors to DB.
 /// </summary>
-public sealed class DbLogger : IDbLogger
+public class DbLogger : IDbLogger
 {
     private readonly string m_LogDirectory;
 
@@ -21,20 +21,24 @@ public sealed class DbLogger : IDbLogger
 
     public void Error(string message) => Write("ERROR", message);
 
-    public void CriticalEntry(string? userName, string exception) =>
-        Write("CRITICAL", $"User: {userName ?? "anonymous"}{Environment.NewLine}{exception}");
+    public virtual void CriticalEntry(string? userName, string exception, string? requestPath = null) =>
+        Write("CRITICAL", FormatCritical(userName, exception, requestPath));
+
+    protected static string FormatCritical(string? userName, string exception, string? requestPath) =>
+        $"User: {userName ?? "anonymous"}{Environment.NewLine}Path: {requestPath ?? "-"}{Environment.NewLine}{exception}";
 
     private void Write(string level, string message)
     {
         try
         {
             var file = Path.Combine(m_LogDirectory, $"rms-{DateTime.Now:yyyyMMdd}.log");
-            var line = $"{TimeZoneUtility.DateTimeNowString} [{level}] {message}{Environment.NewLine}";
+            var line = $"[{DateTime.Now:O}] [{level}] {message}{Environment.NewLine}";
             File.AppendAllText(file, line);
         }
-        catch
+        catch (Exception ex)
         {
-            // Logging must never break the request.
+            Debug.WriteLine(ex.ToString());
+            // Logging must never bring down the request.
         }
     }
 }

@@ -122,7 +122,7 @@ public partial class Register(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(Email, ex.ToString());
+            m_Log.CriticalEntry(Email, ex.ToString(), CurrentPath);
             ErrorMessage = "Could not create the account. Please try again.";
         }
         finally

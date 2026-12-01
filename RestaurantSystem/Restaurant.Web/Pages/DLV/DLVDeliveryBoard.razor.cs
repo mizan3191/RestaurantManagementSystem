@@ -19,7 +19,7 @@ public partial class DLVDeliveryBoard(IDLVDelivery delivery, IDbLogger logger) :
         try { DeliveryMen = await Task.Run(() => m_Delivery.GetAllDeliveryMen()); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -33,7 +33,7 @@ public partial class DLVDeliveryBoard(IDLVDelivery delivery, IDbLogger logger) :
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }

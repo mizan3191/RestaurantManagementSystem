@@ -16,7 +16,6 @@ using Restaurant.DataAccess.Managers.DLV;
 using Restaurant.DataAccess.Managers.MENU;
 using Restaurant.DataAccess.Managers.ORD;
 using Restaurant.DataAccess.Managers.PAY;
-using Restaurant.DataAccess.Mapping;
 
 namespace Restaurant.DataAccess.DependencyInjection;
 
@@ -50,14 +49,13 @@ public static class DependencyInjection
             options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         });
 
-        services.AddAutoMapper(cfg => cfg.AddMaps(typeof(MappingProfile).Assembly));
-
         // Module managers (one line per new module — insert only).
         services.AddScoped<IMNUCatalog, MNUCatalogManager>();
         services.AddScoped<IORDOrder, ORDOrderManager>();
         services.AddScoped<IPAYFinance, PAYFinanceManager>();
         services.AddScoped<IDLVDelivery, DLVDeliveryManager>();
         services.AddScoped<IADMAudit, ADMAuditManager>();
+        services.AddScoped<IADMErrorLog, ADMErrorLogManager>();
         services.AddScoped<IADMUserMenu, ADMUserMenuManager>();
         services.AddScoped<ICUSCustomer, CUSCustomerManager>();
 

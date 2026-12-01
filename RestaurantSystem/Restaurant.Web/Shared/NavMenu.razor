@@ -3,14 +3,23 @@
 @inject NavigationManager Navigation
 @implements IDisposable
 
-<nav class="rms-nav">
+<nav class="space-y-6">
     @foreach (var group in m_Menus.GroupBy(m => m.Group))
     {
-        <div class="rms-nav-group">@group.Key</div>
-        @foreach (var menu in group)
-        {
-            <a href="@menu.Path">@menu.Label</a>
-        }
+        <div>
+            <div class="px-3 mb-2 text-[11px] font-bold uppercase tracking-[.18em] text-slate-400">@GroupLabel(group.Key)</div>
+            <div class="space-y-1">
+                @foreach (var menu in group)
+                {
+                    var active = IsActive(menu.Path);
+                    <a href="@menu.Path"
+                       class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium no-underline transition-all @(active ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg text-[13px] @(active ? "bg-white/15 text-white" : "bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-indigo-600")">@MenuIcon(menu.Key)</span>
+                        <span class="truncate">@menu.Label</span>
+                    </a>
+                }
+            </div>
+        </div>
     }
 </nav>
 
@@ -26,13 +35,56 @@
     private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         await LoadAsync();
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task LoadAsync()
     {
         m_Menus = await MenuAccess.GetVisibleMenusAsync();
     }
+
+    private bool IsActive(string path)
+    {
+        var rel = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var current = "/" + rel.Split('?', '#')[0].Trim('/');
+        return string.Equals(current, path, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GroupLabel(string group) => group switch
+    {
+        "MENU" => "Menu & Catalog",
+        "ORDERS" => "Orders & Kitchen",
+        "ONLINE" => "Online Store",
+        "SECURITY" => "Security",
+        "FINANCE" => "Finance",
+        "ADMIN" => "Administration",
+        _ => group
+    };
+
+    private static string MenuIcon(string key) => key switch
+    {
+        AppMenus.CategoryList => "▦",
+        AppMenus.ProductList => "◈",
+        AppMenus.ProductSizeList => "◎",
+        AppMenus.AddonList => "+",
+        AppMenus.SetMenuList => "☰",
+        AppMenus.TableList => "⌗",
+        AppMenus.OrderNew => "✚",
+        AppMenus.OrderList => "▤",
+        AppMenus.KitchenBoard => "♨",
+        AppMenus.DeliveryBoard => "➤",
+        AppMenus.CustomerMenu => "🛍",
+        AppMenus.CustomerOrders => "☷",
+        AppMenus.MyLocation => "◎",
+        AppMenus.Register => "👤",
+        AppMenus.UserMenuAccess => "🔐",
+        AppMenus.PaymentList => "₪",
+        AppMenus.DiscountList => "%",
+        AppMenus.DeliveryManList => "🚴",
+        AppMenus.AuditLogList => "◷",
+        AppMenus.ErrorLogList => "⚠",
+        _ => "•"
+    };
 
     public void Dispose()
     {

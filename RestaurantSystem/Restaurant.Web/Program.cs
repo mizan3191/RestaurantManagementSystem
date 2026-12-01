@@ -13,6 +13,7 @@ using Restaurant.Web.Models;
 using Restaurant.Web.Services;
 using Restaurant.Web.Validators;
 using Serilog;
+using WebDbLogger = Restaurant.Web.Data.DbLogger;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,12 +34,16 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSignalR();
 
 builder.Services.AddDataAccess(builder.Configuration);
-builder.Services.AddScoped<IDbLogger, DbLogger>();
+builder.Services.AddScoped<IDbLogger, WebDbLogger>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<CustomerCart>();
 builder.Services.AddScoped<IMenuAccessService, MenuAccessService>();
 builder.Services.AddScoped<IValidator<Restaurant.Domain.MENU.MNU_Product>, ProductEditValidator>();
 builder.Services.AddScoped<IValidator<Restaurant.Domain.ORD.ORD_Order>, OrderNewValidator>();
+builder.Services.AddScoped<Radzen.DialogService>();
+builder.Services.AddScoped<Radzen.NotificationService>();
+builder.Services.AddScoped<Radzen.TooltipService>();
+builder.Services.AddScoped<Radzen.ContextMenuService>();
 
 // Keep one cookie scheme: the one SignInManager signs into. A separate "Cookies"
 // scheme here silently discards the identity cookie after a page reload.

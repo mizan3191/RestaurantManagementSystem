@@ -17,7 +17,7 @@ public partial class CUSMyOrders(ICUSCustomer customers, IDbLogger logger) : Sec
         try { await LoadAsync(); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -39,8 +39,21 @@ public partial class CUSMyOrders(ICUSCustomer customers, IDbLogger logger) : Sec
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             Message = ex.Message;
         }
     }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "Pending" => "bg-warning text-dark",
+        "Confirmed" => "bg-primary",
+        "Preparing" => "bg-info text-dark",
+        "Ready" => "bg-success",
+        "OutForDelivery" => "bg-dark",
+        "Delivered" => "bg-success",
+        "Completed" => "bg-secondary",
+        "Cancelled" => "bg-danger",
+        _ => "bg-secondary"
+    };
 }

@@ -16,7 +16,7 @@ public partial class PAYPaymentList(IPAYFinance finance, IDbLogger logger) : Sec
         try { PaymentList = await Task.Run(() => m_Finance.GetAllPayments()); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }

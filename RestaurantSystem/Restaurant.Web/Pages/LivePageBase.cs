@@ -6,6 +6,7 @@ namespace Restaurant.Web.Pages;
 public abstract class LivePageBase : SecurityPage, IAsyncDisposable
 {
     private CancellationTokenSource? m_Cts;
+    private readonly SemaphoreSlim m_RefreshGate = new(1, 1);
     protected abstract Task RefreshAsync();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -20,7 +21,7 @@ public abstract class LivePageBase : SecurityPage, IAsyncDisposable
             {
                 using var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));
                 while (await timer.WaitForNextTickAsync(token))
-                    await InvokeAsync(RefreshAsync);
+                    await InvokeAsync(RefreshSafelyAsync);
             }
             catch (OperationCanceledException) { }
             catch (ObjectDisposedException) { }
@@ -30,10 +31,26 @@ public abstract class LivePageBase : SecurityPage, IAsyncDisposable
         await Task.CompletedTask;
     }
 
+    private async Task RefreshSafelyAsync()
+    {
+        if (!await m_RefreshGate.WaitAsync(0))
+            return;
+
+        try
+        {
+            await RefreshAsync();
+        }
+        finally
+        {
+            m_RefreshGate.Release();
+        }
+    }
+
     public ValueTask DisposeAsync()
     {
         m_Cts?.Cancel();
         m_Cts?.Dispose();
+        m_RefreshGate.Dispose();
         return ValueTask.CompletedTask;
     }
 }

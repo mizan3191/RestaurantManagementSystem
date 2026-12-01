@@ -9,18 +9,24 @@ namespace Restaurant.DataAccess.Managers.ADM;
 
 public class ADMUserMenuManager : BaseDataManager, IADMUserMenu
 {
-    public ADMUserMenuManager(RestaurantDbConModel context) : base(context) { }
+    public ADMUserMenuManager(RestaurantDbConModel model) : base(model)
+    {
+    }
 
     public async Task<IList<ADM_UserMenuPermission>> GetByUserAsync(string userId)
     {
         try
         {
-            return await dbModel.ADM_UserMenuPermissions
+            return await _dbContext.ADM_UserMenuPermissions
                 .AsNoTracking()
                 .Where(p => p.UserId == userId && p.IsActive)
                 .ToListAsync();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public async Task SaveAsync(string userId, IEnumerable<ADM_UserMenuPermission> permissions, string userName)
@@ -32,7 +38,7 @@ public class ADMUserMenuManager : BaseDataManager, IADMUserMenu
                 .GroupBy(p => p.MenuKey)
                 .ToDictionary(g => g.Key, g => g.Last().IsAllowed, StringComparer.OrdinalIgnoreCase);
 
-            var existing = await dbModel.ADM_UserMenuPermissions
+            var existing = await _dbContext.ADM_UserMenuPermissions
                 .Where(p => p.UserId == userId)
                 .ToListAsync();
 
@@ -42,7 +48,7 @@ public class ADMUserMenuManager : BaseDataManager, IADMUserMenu
                     string.Equals(p.MenuKey, pair.Key, StringComparison.OrdinalIgnoreCase));
                 if (row is null)
                 {
-                    dbModel.ADM_UserMenuPermissions.Add(new ADM_UserMenuPermission
+                    _dbContext.ADM_UserMenuPermissions.Add(new ADM_UserMenuPermission
                     {
                         UserId = userId,
                         MenuKey = pair.Key,
@@ -61,52 +67,60 @@ public class ADMUserMenuManager : BaseDataManager, IADMUserMenu
                 }
             }
 
-            // Menu definitions can be removed in a future release; retire stale rows.
             var stale = existing.Where(p => !incoming.ContainsKey(p.MenuKey)).ToList();
             foreach (var row in stale)
                 row.IsActive = false;
 
-            await dbModel.SaveChangesAsync();
-            AddAudit("SaveMenuAccess", userId, null,
-                string.Join(", ", incoming.Select(k => $"{k.Key}={k.Value}")), userName);
-            await dbModel.SaveChangesAsync();
+            _dbContext.ADM_AuditLogs.Add(new ADM_AuditLog
+            {
+                EntityName = nameof(ADM_UserMenuPermission),
+                EntityId = userId,
+                Action = "SaveMenuAccess",
+                NewValues = string.Join(", ", incoming.Select(k => $"{k.Key}={k.Value}")),
+                UserId = userName,
+                Timestamp = DateTime.Now,
+                RecordedOn = DateTime.Now,
+                RecordedBy = userName
+            });
+
+            await _dbContext.SaveChangesAsync();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 
     public async Task ResetAsync(string userId, string userName)
     {
         try
         {
-            var rows = await dbModel.ADM_UserMenuPermissions
+            var rows = await _dbContext.ADM_UserMenuPermissions
                 .Where(p => p.UserId == userId)
                 .ToListAsync();
 
             if (rows.Count == 0)
                 return;
 
-            dbModel.ADM_UserMenuPermissions.RemoveRange(rows);
-            await dbModel.SaveChangesAsync();
-            AddAudit("ResetMenuAccess", userId,
-                string.Join(", ", rows.Select(r => $"{r.MenuKey}={r.IsAllowed}")), null, userName);
-            await dbModel.SaveChangesAsync();
+            _dbContext.ADM_AuditLogs.Add(new ADM_AuditLog
+            {
+                EntityName = nameof(ADM_UserMenuPermission),
+                EntityId = userId,
+                Action = "ResetMenuAccess",
+                OldValues = string.Join(", ", rows.Select(r => $"{r.MenuKey}={r.IsAllowed}")),
+                UserId = userName,
+                Timestamp = DateTime.Now,
+                RecordedOn = DateTime.Now,
+                RecordedBy = userName
+            });
+            _dbContext.ADM_UserMenuPermissions.RemoveRange(rows);
+            await _dbContext.SaveChangesAsync();
         }
-        catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
-    }
-
-    private void AddAudit(string action, string entityId, string? oldValues, string? newValues, string userName)
-    {
-        dbModel.ADM_AuditLogs.Add(new ADM_AuditLog
+        catch (Exception ex)
         {
-            EntityName = nameof(ADM_UserMenuPermission),
-            EntityId = entityId,
-            Action = action,
-            OldValues = oldValues,
-            NewValues = newValues,
-            UserId = userName,
-            Timestamp = DateTime.Now,
-            RecordedOn = DateTime.Now,
-            RecordedBy = userName
-        });
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
     }
 }

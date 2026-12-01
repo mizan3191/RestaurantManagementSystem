@@ -1,0 +1,36 @@
+@inherits ErrorBoundary
+@inject IDbLogger Logger
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider Auth
+
+@if (CurrentException is null)
+{
+    @ChildContent
+}
+else
+{
+    <div class="rounded-xl border border-red-200 bg-red-50 p-6 text-red-800">
+        <div class="font-semibold mb-1">Something went wrong while loading this page.</div>
+        <div class="text-sm mb-4">The error has been logged. You can try again.</div>
+        <button class="btn btn-sm btn-outline-danger" @onclick="Recover">Try again</button>
+    </div>
+}
+
+@code {
+    protected override async Task OnErrorAsync(Exception exception)
+    {
+        try
+        {
+            var state = await Auth.GetAuthenticationStateAsync();
+            var user = state.User?.Identity?.Name ?? "anonymous";
+            var path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
+            Logger.CriticalEntry(user, exception.ToString(), path);
+        }
+        catch
+        {
+            // Never throw from error logging.
+        }
+
+        await base.OnErrorAsync(exception);
+    }
+}

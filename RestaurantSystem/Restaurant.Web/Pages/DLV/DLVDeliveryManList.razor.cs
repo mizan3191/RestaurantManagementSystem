@@ -17,7 +17,7 @@ public partial class DLVDeliveryManList(IDLVDelivery delivery, IDbLogger logger)
         try { await LoadAsync(); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not load delivery men. Please try again.";
         }
     }
@@ -37,7 +37,7 @@ public partial class DLVDeliveryManList(IDLVDelivery delivery, IDbLogger logger)
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not update the delivery man. Please try again.";
         }
     }

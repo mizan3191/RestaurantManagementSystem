@@ -17,7 +17,7 @@
     <p style="max-width:570px;font-size:16px;opacity:.92">লগইন থেকে শুরু করে অর্ডার, রান্না, ডেলিভারি, পেমেন্ট ও রিপোর্ট—পুরো দিনের কাজের সঠিক ক্রম এখানে লেখা আছে। প্রতিটি ধাপে কোন মেনুতে যেতে হবে এবং কী বাটন চাপতে হবে তা দেখানো হয়েছে।</p>
   </div>
   <div>
-    <span class="chip">Version 1.5</span><span class="chip">30 Nov 2026</span><span class="chip">Blazor Server + Identity</span>
+    <span class="chip">Version 1.6</span><span class="chip">01 Dec 2026</span><span class="chip">Blazor Server + Identity</span>
     <div class="meta" style="margin-top:24px">Arvex Restaurant Management System · docs/UserManual/Arvex_User_Manual_BN.pdf</div>
   </div>
 </section>
@@ -45,7 +45,7 @@
     </div>
     <div class="step">
       <h4>Stored procedures run করুন (জরুরি)</h4>
-      <p>Dashboard-এ <code>Could not find stored procedure 'GetAllProducts'</code> দেখা গেলে SQL Server-এ <code>Restaurant.DataAccess\Misc\StoredProcedures.sql</code> ফাইলটি run করুন। ৯টি প্রসিডিওর তৈরি হয়—এগুলো ছাড়া প্রোডাক্ট/পেমেন্ট/অর্ডার নম্বর কাজ করে না।</p>
+      <p>Dashboard-এ <code>Could not find stored procedure 'GetAllProducts'</code> দেখা গেলে SQL Server-এ <code>Restaurant.DataAccess\Misc\StoredProcedures.sql</code> ফাইলটি run করুন। ৯টি প্রসিডিওর তৈরি হয়—এগুলো ছাড়া প্রোডাক্ট/পেমেন্ট/অর্ডার নম্বর কাজ করে না। <b>GetAllProducts</b> এখন <code>CategoryId</code>ও ফেরত দেয়, তাই পুরনো ডাটাবেসে এই স্ক্রিপ্টটি আবার run করুন।</p>
     </div>
     <div class="step">
       <h4>অ্যাডমিন পাসওয়ার্ড বদলান (সুপারিশকৃত)</h4>
@@ -178,17 +178,17 @@
 <!-- ================= ORDER DETAIL ================= -->
 <section class="page">
   <div class="kicker">অংশ ৫ · ধাপ ৪</div>
-  <h1>অর্ডার ডিটেইল — পেমেন্ট ও স্টেটাস</h1>
+  <h1>অর্ডার ম্যানেজমেন্ট ও স্টেটাস</h1>
   <div class="rule"></div>
 
   <div class="steps">
     <div class="step">
-      <h4>Order Detail খুলুন</h4>
-      <p>All Orders বা Place Order-এর পর <code>/ORD/OrderDetail?id=…</code>। শিরোনাম "Order {OrderNumber}"। বাটন: <b>🖨️ Print Invoice</b>, <b>All Orders</b>।</p>
+      <h4>Order Management — কনফার্ম ও স্টেটাস আপডেট</h4>
+      <p><span class="where">ORDERS → Order Management</span> (<code>/ORD/OrderList</code>)। Status filter দিয়ে Pending/Confirmed/... বাছাই করা যায়। প্রতিটি সারিতে <b>Open</b>, <b>Confirm</b>/<b>Next status</b>, এবং <b>Cancel</b> বাটন আছে। Pending অনলাইন অর্ডার এলে Manager/Cashier <b>Confirm</b> চাপবে। এরপর এক এক করে <b>Preparing → Ready → OutForDelivery → Delivered → Completed</b> করা যায়।</p>
     </div>
     <div class="step">
-      <h4>স্টেটাস বদলান</h4>
-      <p>"Update status" ড্রপডাউন থেকে পরের স্টেটাস বাছুন → <b>Update</b> → বার্তা "Status updated." ক্রম: <b>Pending → Confirmed → Preparing → Ready → OutForDelivery → Delivered → Completed</b> (Cancelled যেকোনো সময়)। নিচে <b>Status History</b> টেবিলে From / To / Changed By / At দেখা যায়।</p>
+      <h4>Order Detail — বিস্তারিত পরিবর্তন</h4>
+      <p><b>Open</b> চাপলে <code>/ORD/OrderDetail?id=…</code>। এখানে Order type/status/payment, item, totals, status dropdown, payment record, delivery assignment, status history দেখা যায়। "Update status" দিয়ে যেকোনো বৈধ স্টেটাস সেট করা যায়—Manager বারবার স্টেটাস বদলাতে পারবেন যতক্ষণ Delivered/Completed না হয়।</p>
     </div>
     <div class="step">
       <h4>Payment Record করুন</h4>
@@ -196,11 +196,11 @@
     </div>
     <div class="step">
       <h4>Delivery অর্ডারে রাইডার নির্ধারণ</h4>
-      <p>শুধু Delivery টাইপের অর্ডারে "Assign delivery man" ড্রপডাউন আসে → নাম বাছুন → <b>Assign</b> → "Delivery man assigned." স্বয়ংক্রিয়ভাবে স্টেটাস <b>OutForDelivery</b> হয়।</p>
+      <p>শুধু Delivery টাইপের অর্ডারে "Assign delivery man" ড্রপডাউন আসে → নাম বাছুন → <b>Assign</b> → "Delivery man assigned." স্বয়ংক্রিয়ভাবে স্টেটাস <b>OutForDelivery</b> হয়। রাইডার ডেলিভারি শেষে Order Management/Detail থেকে <b>Delivered</b> বা <b>Completed</b> করতে হবে।</p>
     </div>
     <div class="step">
       <h4>Invoice ছাপুন</h4>
-      <p><b>Print Invoice</b> বাটন; ব্রাউজার प्रिंट ডায়ালগ না খুললে <b>Ctrl+P</b> ব্যবহার করুন। Invoice-এ Invoice No, তারিখ, টেবিল/কাস্টমার, আইটেম, Sub Total / Discount / Tax (5%) / Grand Total / Paid / Due থাকে।</p>
+      <p><b>Print Invoice</b> বাটন; ব্রাউজার প্রিন্ট ডায়ালগ না খুললে <b>Ctrl+P</b> ব্যবহার করুন। Invoice-এ Invoice No, তারিখ, টেবিল/কাস্টমার, আইটেম, Sub Total / Discount / Tax (5%) / Grand Total / Paid / Due থাকে।</p>
     </div>
   </div>
 
@@ -267,7 +267,7 @@
     </div>
   </div>
 
-  <div class="callout ok">ডিফল্ট: Admin/Manager সব, Cashier POS/অর্ডার/কিচেন/পেমেন্ট/অনলাইন, Customer অনলাইন অর্ডার, DeliveryMan ডেলিভারি বোর্ড ও লোকেশন। Admin/Manager-এর কাছে <b>User Menu Access</b> সবসময় খোলা থাকে, যাতে কেউ নিজেকে বন্ধ করে ফেললে ঠিক করা যায়।</div>
+  <div class="callout ok">ডিফল্ট: Admin/Manager সব, Cashier POS/অর্ডার/কিচেন/পেমেন্ট/অনলাইন, Customer অনলাইন অর্ডার, DeliveryMan ডেলিভারি বোর্ড ও লোকেশন। Admin/Manager-এর কাছে <b>User Menu Access</b> সবসময় খোলা থাকে, যাতে কেউ নিজেকে বন্ধ করে ফেললে ঠিক করা যায়। <b>Order Online</b> মেনু এখন anonymous user-ও দেখতে পারে; কিন্তু Add to cart/Checkout-এর জন্য লগইন বাধ্যতামূলক।</div>
 </section>
 
 <!-- ================= ONLINE CUSTOMER ================= -->
@@ -282,16 +282,20 @@
       <p><span class="where">SECURITY → Create User / Customer Account</span> বা <code>/Security/Register</code>। Full Name / Email / Password / Confirm Password / Phone / Delivery Address / Landmark → <b>Create Account</b>।<br>লগইন না থাকলে শুধু <b>Customer</b> রোল পাওয়া যায় এবং সফলে <code>/Security/Login?registered=1</code>-এ ফিরে যান। লগইন অবস্থায় <b>Role</b> ড্রপডাউন আসে: <b>Admin</b> সব পাঁচটি রোল (Admin, Manager, Cashier, Customer, DeliveryMan) বানাতে পারেন; <b>Manager</b> Admin ছাড়া বাকি রোল বানাতে পারেন। একই পেজে বারবার নতুন ইউজার বানানো যায়—প্রতিটি সফলে "Account created: ..." বার্তা দেখা যায়।</p>
     </div>
     <div class="step">
-      <h4>Order Online — কার্টে আইটেম</h4>
-      <p><span class="where">ONLINE → Order Online</span>। Active প্রোডাক্ট/কম্বো কার্ডে <b>Add to cart</b> / <b>Add combo</b>। নিচে "Cart: n item(s) — total" দেখা যায় → <b>Checkout</b>।</p>
+      <h4>Order Online — ক্যাটাগরি ব্রাউজ ও কার্ট</h4>
+      <p><span class="where">ONLINE → Order Online</span> এখন ই-কমার্স স্টাইলে: বাম পাশে সব ক্যাটাগরির ক্লিকযোগ্য মেনু, ডান পাশে প্রতিটি ক্যাটাগরির খাবার সেকশন। ক্যাটাগরি ক্লিক করলে সেই সেকশনে স্ক্রল/জাম্প করে। প্রতিটি ক্যাটাগরিতে প্রথমে ৬টি আইটেম দেখায়; বেশি থাকলে <b>Show more</b> দিয়ে আরও আনা যায়। Active প্রোডাক্ট/কম্বোতে <b>Add to cart</b> / <b>Add combo</b> চাপুন। নিচের sticky বার-এ <b>Cart: n item(s) — total</b>, <b>Checkout</b> ও <b>My Orders</b> দেখা যায়।</p>
+    </div>
+    <div class="step">
+      <h4>লগইন দরকার — কার্ট/অর্ডার</h4>
+      <p>মেনু পেজটি অনলাইন ব্রাউজ করা যায়, কিন্তু <b>Add to cart</b> বা <b>Add combo</b> চাপলে লগইন না থাকলে <code>/Security/Login?returnUrl=/CUS/Menu</code>-এ নিয়ে যাবে। সফল লগইনের পর আবার মেনুতে ফিরে আসবে। Checkout সবসময় লগইন-সুরক্ষিত।</p>
     </div>
     <div class="step">
       <h4>Checkout — ডেলিভারি তথ্য ও ক্যাশ হিসাব</h4>
-      <p>কার্টে <b>−</b> / <b>+</b> / <b>✕</b> দিয়ে পরিমাণ ঠিক করুন। Phone ও Delivery Address বাধ্যতামূলক (Landmark, Notes ঐচ্ছিক)। <b>Admin/Manager/Cashier</b> লগইন করলে <b>Counter / cash</b> বক্স আসে: <b>Tax (%)</b> (ডিফল্ট ৫, বদলানো যায়), <b>Discount (Tk)</b> (Admin/Manager = Sub Total পর্যন্ত; Cashier = সর্বোচ্চ ১০%) এবং <b>Cash received</b>। নিচে live হিসাবে <b>Discount / Tax / Payable / Change to return / Due</b> দেখা যায়। উদাহরণ: bill ৳320, কাস্টমার ৳500 দিলে <b>Change to return = ৳180</b>। <b>Place Delivery Order</b> চাপলে অর্ডার তৈরি হয়ে টাকা (Cash) রেকর্ড হয়—Customer রোলে এই বক্স থাকে না, সাব টোটাল + ৫% ট্যাক্সই প্রযোজ্য।</p>
+      <p>কার্টে <b>−</b> / <b>+</b> / <b>✕</b> দিয়ে পরিমাণ ঠিক করুন। Phone ও Delivery Address বাধ্যতামূলক (Landmark, Notes ঐচ্ছিক)। <b>Admin/Manager/Cashier</b> লগইন করলে <b>Counter / cash</b> বক্স আসে: <b>Tax (%)</b> (ডিফল্ট ৫, বদলানো যায়), <b>Discount (Tk)</b> (Admin/Manager = Sub Total পর্যন্ত; Cashier = সর্বোচ্চ ১০%) এবং <b>Cash received</b>। নিচে live হিসাবে <b>Discount / Tax / Payable / Change to return / Due</b> দেখা যায়। উদাহরণ: bill ৳320, কাস্টমার ৳500 দিলে <b>Change to return = ৳180</b>। <b>Place Delivery Order</b> চাপলে অর্ডার তৈরি হয়, Cash received দিলে Payable পর্যন্ত Cash পেমেন্ট রেকর্ড হয়, এবং কাস্টমার Track Order পেজে যায়।</p>
     </div>
     <div class="step">
-      <h4>My Orders / Track Order</h4>
-      <p><span class="where">ONLINE → My Orders</span> — "+ New Order", Order No / Placed / Status / Payment / Total, <b>Track</b>, <b>Cancel</b> (Delivered/Completed/Cancelled/OutForDelivery-এ লুকায়)। Track পেজ ১০ সেকেন্ডে রিফ্রেশ হয়; রাইডারের লোকেশন থাকলে "View live location" লিংক আসে।</p>
+      <h4>My Orders / Track Order — কাস্টমার স্টেটাস দেখবে</h4>
+      <p><span class="where">ONLINE → My Orders</span> — "+ New Order", Order No / Placed / Status / Payment / Total, <b>Track</b>, <b>Cancel</b> (Delivered/Completed/Cancelled/OutForDelivery-এ লুকায়)। <b>Track Order</b> পেজে বড় Status badge, স্টেপ ট্র্যাকার (Pending → Confirmed → Preparing → Ready → OutForDelivery → Delivered → Completed), আইটেম, Status History এবং রাইডারের লোকেশন থাকলে "View live location" দেখা যায়। পেজটি প্রতি ১০ সেকেন্ডে স্বয়ংক্রিয় রিফ্রেশ হয়।</p>
     </div>
   </div>
 
@@ -312,10 +316,10 @@
       <tr><td>Manager</td><td>Product/Table, POS, Kitchen Board, Discount, Delivery Men, Audit Log</td></tr>
       <tr><td>Cashier</td><td>New Order (POS), Kitchen Board, পেমেন্ট রেকর্ড</td></tr>
       <tr><td>DeliveryMan</td><td>My Location, Mark Delivered</td></tr>
-      <tr><td>Customer</td><td>Order Online, Checkout, My Orders, Track Order</td></tr>
+      <tr><td>Customer</td><td>Order Online (browse), Login-required Add to cart/Checkout, My Orders, Track Order with status tracker</td></tr>
     </tbody>
   </table>
-  <p class="lead" style="font-size:12.5px">Dashboard, Categories/Products/Product Sizes/Addons/Set Menus/Tables, All Orders, Order Detail, Invoice, Payments, Delivery Board ও Customer পেজগুলো যেকোনো লগইন করা ইউজার দেখতে পারেন; Discount/Delivery Man শুধু Admin/Manager। সাইডবার সব লিংক দেখায়, অনুমতি না থাকলে পেজে বার্তা দেখা যায়।</p>
+  <p class="lead" style="font-size:12.5px">Dashboard, Categories/Products/Product Sizes/Addons/Set Menus/Tables, All Orders, Order Detail, Invoice, Payments, Delivery Board ও Customer পেজগুলো সাধারণত লগইন করা ইউজারদের জন্য; Discount/Delivery Man শুধু Admin/Manager। <b>Order Online</b> anonymous visitor-ও দেখতে পারে, তবে cart/order করতে লগইন লাগে। সাইডবার শুধু অনুমোদিত মেনু দেখায় এবং URL দিয়ে সরাসরি ঢুকলেও menu access enforce হয়।</p>
 
   <h3>দিনের শেষে</h3>
   <div class="steps">
@@ -337,7 +341,7 @@
     </tbody>
   </table>
 
-  <div class="footer"><span>Arvex RMS · User Manual 1.5</span><span>docs/UserManual/</span></div>
+  <div class="footer"><span>Arvex RMS · User Manual 1.6</span><span>docs/UserManual/</span></div>
 </section>
 
 </body>

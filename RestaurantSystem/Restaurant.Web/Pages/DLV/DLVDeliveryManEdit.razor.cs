@@ -53,7 +53,7 @@ public partial class DLVDeliveryManEdit(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not load the delivery man. Please try again.";
         }
     }
@@ -92,7 +92,7 @@ public partial class DLVDeliveryManEdit(
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not save the delivery man. Please try again.";
         }
         finally { IsSaving = false; }

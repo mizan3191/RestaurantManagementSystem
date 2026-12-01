@@ -11,6 +11,16 @@ public abstract class SecurityPage : ComponentBase
     [Inject]
     protected AuthenticationStateProvider AuthenticationState { get; set; } = default!;
 
+    [Inject]
+    protected NavigationManager Navigation { get; set; } = default!;
+
+    /// <summary>Current absolute URI (for logging).</summary>
+    protected string CurrentUrl => Navigation.Uri;
+
+    /// <summary>Current relative path, e.g. /ORD/OrderList.</summary>
+    protected string CurrentPath =>
+        "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
+
     protected async Task<string> CurrentUserNameAsync()
     {
         var state = await AuthenticationState.GetAuthenticationStateAsync();

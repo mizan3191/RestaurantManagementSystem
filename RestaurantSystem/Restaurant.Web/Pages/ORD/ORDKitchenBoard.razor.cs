@@ -18,7 +18,7 @@ public partial class ORDKitchenBoard(IORDOrder orders, IDbLogger logger) : LiveP
         try { await RefreshAsync(); }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -50,7 +50,7 @@ public partial class ORDKitchenBoard(IORDOrder orders, IDbLogger logger) : LiveP
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             throw;
         }
     }
@@ -76,7 +76,7 @@ public partial class ORDKitchenBoard(IORDOrder orders, IDbLogger logger) : LiveP
         }
         catch (Exception ex)
         {
-            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString());
+            m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             Message = ex.Message;
         }
     }

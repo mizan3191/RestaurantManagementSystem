@@ -9,5 +9,5 @@ public interface IDbLogger
     void Info(string message);
     void Warning(string message);
     void Error(string message);
-    void CriticalEntry(string? userName, string exception);
+    void CriticalEntry(string? userName, string exception, string? requestPath = null);
 }
