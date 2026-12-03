@@ -41,6 +41,10 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                         PaymentStatus = o.PaymentStatus.ToString(),
                         TableNo = t != null ? t.TableNo : null,
                         CustomerName = u != null ? u.UserName : null,
+                        IsOnlineOrder = o.OrderType == OrderType.Delivery
+                                        && o.CustomerId != null
+                                        && u != null
+                                        && (o.RecordedBy == u.UserName || o.CreatedByUserId == u.UserName),
                         TotalAmount = o.TotalAmount,
                         RecordedOn = o.RecordedOn
                     })

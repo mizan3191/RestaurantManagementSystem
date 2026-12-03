@@ -12,6 +12,8 @@ public partial class ORDOrderList(IORDOrder orders, IDbLogger logger) : Security
     private readonly IDbLogger m_Log = logger;
 
     public IList<ORD_OrderListDTO> OrderList { get; set; } = new List<ORD_OrderListDTO>();
+    public IList<ORD_OrderListDTO> OnlineOrders => OrderList.Where(o => o.IsOnlineOrder).ToList();
+    public IList<ORD_OrderListDTO> CounterOrders => OrderList.Where(o => !o.IsOnlineOrder).ToList();
     public string StatusFilter { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
 

@@ -87,6 +87,7 @@ public class ORD_OrderListDTO
     public string PaymentStatus { get; set; } = string.Empty;
     public string? TableNo { get; set; }
     public string? CustomerName { get; set; }
+    public bool IsOnlineOrder { get; set; }
     public decimal TotalAmount { get; set; }
     public DateTime RecordedOn { get; set; }
 }
