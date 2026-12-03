@@ -21,38 +21,30 @@
     }
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-7 items-start">
-    <aside class="lg:sticky lg:top-32 rounded-3xl p-3" style="background:var(--tt-bg-tertiary); border:1px solid #EAEAEA;">
-        <div class="px-3 py-2 text-[11px] font-bold uppercase tracking-[.18em]" style="color:var(--tt-text-placeholder);">Categories</div>
-        <div class="space-y-1.5">
-            @foreach (var cat in Categories)
-            {
-                var active = cat.Id == m_ActiveCategoryId;
-                <button type="button"
-                        class="tt-menu-cat-pill @(active ? "active" : "")"
-                        @onclick="@(() => ScrollToCategoryAsync(cat.Id))">
-                    <span class="truncate">@cat.Name</span>
-                    <span class="ml-2 rounded-full px-2 py-0.5 text-[11px]" style="background:@(active ? "#0D0D0D" : "#E5E5E5"); color:@(active ? "#FFFFFF" : "#4D4D4D");">
-                        @Products.Count(p => p.CategoryId == cat.Id)
-                    </span>
-                </button>
-            }
-            @if (SetMenus.Count > 0)
-            {
-                var active = m_ActiveCategoryId == -1;
-                <button type="button"
-                        class="tt-menu-cat-pill @(active ? "active" : "")"
-                        @onclick="@(() => ScrollToCategoryAsync(-1))">
-                    <span>Set Menus / Combos</span>
-                    <span class="ml-2 rounded-full px-2 py-0.5 text-[11px]" style="background:@(active ? "#0D0D0D" : "#E5E5E5"); color:@(active ? "#FFFFFF" : "#4D4D4D");">
-                        @SetMenus.Count
-                    </span>
-                </button>
-            }
-        </div>
-    </aside>
+<div class="tt-loc-tabs" style="margin-bottom:28px; position:sticky; top:112px; z-index:20; background:rgba(255,255,255,.95); backdrop-filter:blur(8px); padding:10px 0;" role="tablist" aria-label="Menu categories">
+    @foreach (var cat in Categories)
+    {
+        var active = cat.Id == m_ActiveCategoryId;
+        <button type="button"
+                class="tt-loc-tab @(active ? "active" : "")"
+                @onclick="@(() => ScrollToCategoryAsync(cat.Id))">
+            <span>@cat.Name</span>
+            <span style="margin-left:6px; opacity:.7; font-size:12px;">(@Products.Count(p => p.CategoryId == cat.Id))</span>
+        </button>
+    }
+    @if (SetMenus.Count > 0)
+    {
+        var active = m_ActiveCategoryId == -1;
+        <button type="button"
+                class="tt-loc-tab @(active ? "active" : "")"
+                @onclick="@(() => ScrollToCategoryAsync(-1))">
+            <span>Set Menus / Combos</span>
+            <span style="margin-left:6px; opacity:.7; font-size:12px;">(@SetMenus.Count)</span>
+        </button>
+    }
+</div>
 
-    <section class="min-w-0 space-y-10">
+<section class="min-w-0 space-y-10">
         @foreach (var cat in Categories)
         {
             var catProducts = Products.Where(p => p.CategoryId == cat.Id).ToList();
@@ -157,8 +149,7 @@
                 }
             </div>
         }
-    </section>
-</div>
+</section>
 
 <div class="sticky bottom-4 mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border px-5 py-4 shadow-lg"
      style="border-color:var(--tt-border); background:rgba(255,255,255,.96); backdrop-filter:blur(10px);">

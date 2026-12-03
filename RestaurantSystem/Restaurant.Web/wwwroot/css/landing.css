@@ -1363,10 +1363,16 @@
 
 /* Storefront page wrapper below 112px header */
 .tt-store-shell {
-    padding-top: 132px;
+    padding-top: 184px;
     padding-bottom: 84px;
     min-height: calc(100vh - 220px);
     background: #FFFFFF;
+}
+
+@media (min-width: 1640px) {
+    .tt-store-shell {
+        padding-top: 132px;
+    }
 }
 
 .tt-store-grid {

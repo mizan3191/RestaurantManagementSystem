@@ -112,15 +112,15 @@
         </div>
     </header>
 
-    @if (m_IsAuthenticated && IsHomePage && !m_SideDrawerOpen)
+    @if (m_IsAuthenticated && !m_IsStaff && !m_SideDrawerOpen)
     {
         <button type="button" class="tt-floating-side-trigger" @onclick="ToggleSideDrawer">
             <span>☰</span>
-            <span>@(m_IsStaff ? "Customer Menu" : "My Orders & Tracking")</span>
+            <span>My Orders &amp; Tracking</span>
         </button>
     }
 
-    @if (m_SideDrawerOpen && m_IsAuthenticated)
+    @if (m_SideDrawerOpen && m_IsAuthenticated && !m_IsStaff)
     {
         <div class="tt-side-drawer-backdrop" @onclick="CloseSideDrawer">
             <aside class="tt-side-drawer-panel" @onclick:stopPropagation="true">
@@ -217,58 +217,9 @@
         {
             <div class="tt-store-shell">
                 <div class="tt-container">
-                    <div class="tt-store-grid @(m_IsAuthenticated ? "has-sidebar" : "")">
-                        @if (m_IsAuthenticated)
-                        {
-                            <aside class="tt-customer-sidebar" aria-label="Customer side menu">
-                                <div class="tt-customer-sidebar-head">
-                                    <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.16em; color:var(--tt-text-placeholder);">
-                                        @(m_IsStaff ? "Storefront View" : "Customer Account")
-                                    </div>
-                                    <div style="font-weight:700; font-size:16px; color:var(--tt-text-primary); margin-top:2px; overflow:hidden; text-overflow:ellipsis;">
-                                        @m_UserName
-                                    </div>
-                                </div>
-
-                                <nav class="tt-side-nav">
-                                    <a href="@Navigator.Home" class="tt-side-link @(IsCurrentPath("/") ? "active" : "")">
-                                        <span>Home</span><span>›</span>
-                                    </a>
-                                    <a href="@Navigator.CustomerMenu" class="tt-side-link @(IsCurrentPath(Navigator.CustomerMenu) ? "active" : "")">
-                                        <span>Order Online</span><span>›</span>
-                                    </a>
-                                    <a href="@Navigator.CustomerCheckout" class="tt-side-link @(IsCurrentPath(Navigator.CustomerCheckout) ? "active" : "")">
-                                        <span>My Cart</span>
-                                        @if (Cart.ItemCount > 0)
-                                        {
-                                            <span class="tt-cart-count">@Cart.ItemCount</span>
-                                        }
-                                    </a>
-                                    <a href="@Navigator.CustomerOrders" class="tt-side-link @(IsCurrentPath(Navigator.CustomerOrders) ? "active" : "")">
-                                        <span>My Orders</span><span>›</span>
-                                    </a>
-                                    <a href="@Navigator.CustomerTrack" class="tt-side-link @(IsCurrentPath(Navigator.CustomerTrack) ? "active" : "")">
-                                        <span>Track Order</span><span>›</span>
-                                    </a>
-                                    @if (m_IsStaff)
-                                    {
-                                        <a href="@Navigator.Dashboard" class="tt-side-link" style="margin-top:6px; border-top:1px solid var(--tt-border); border-radius:0 0 12px 12px; padding-top:14px;">
-                                            <span>Admin Panel</span><span>›</span>
-                                        </a>
-                                    }
-                                    <a href="@Navigator.Logout" class="tt-side-link" style="color:#dc2626 !important; margin-top:6px;">
-                                        <span>Sign out</span><span>›</span>
-                                    </a>
-                                </nav>
-                            </aside>
-                        }
-
-                        <div style="min-width:0;">
-                            <LoggingErrorBoundary @key="Navigation.Uri">
-                                @Body
-                            </LoggingErrorBoundary>
-                        </div>
-                    </div>
+                    <LoggingErrorBoundary @key="Navigation.Uri">
+                        @Body
+                    </LoggingErrorBoundary>
                 </div>
             </div>
         }

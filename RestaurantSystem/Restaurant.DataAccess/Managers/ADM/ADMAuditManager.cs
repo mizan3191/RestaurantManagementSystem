@@ -28,9 +28,42 @@ public class ADMAuditManager : BaseDataManager, IADMAudit
                     EntityName = a.EntityName,
                     EntityId = a.EntityId,
                     Action = a.Action,
+                    OldValues = a.OldValues,
+                    NewValues = a.NewValues,
                     UserId = a.UserId,
                     Timestamp = a.Timestamp
                 }).ToList();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
+    }
+
+    public void DeleteAuditLog(int id)
+    {
+        try
+        {
+            using var _dbContext = NewContext();
+            var entity = _dbContext.ADM_AuditLogs.Find(id);
+            if (entity is null) return;
+            _dbContext.ADM_AuditLogs.Remove(entity);
+            _dbContext.SaveChanges();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
+    }
+
+    public void ClearAuditLogs()
+    {
+        try
+        {
+            using var _dbContext = NewContext();
+            _dbContext.ADM_AuditLogs.ExecuteDelete();
         }
         catch (Exception ex)
         {
