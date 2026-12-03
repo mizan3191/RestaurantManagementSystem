@@ -1,24 +1,32 @@
 @page "/CUS/MyOrders"
+@layout LandingLayout
 @attribute [Authorize]
 @inherits SecurityPage
 
-<_DataFormTitle Title="My Orders" Subtitle="Track your recent orders and their status." />
+<PageTitle>My Orders — @AppConstants.CompanyName</PageTitle>
 
-<div class="flex justify-between items-center mb-5">
-    <div class="text-sm text-slate-500">Your latest orders, newest first.</div>
-    <a class="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white no-underline hover:bg-indigo-700 shadow-sm shadow-indigo-500/25" href="@Navigator.CustomerMenu">+ New Order</a>
+<div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+    <div>
+        <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.18em; color:var(--tt-text-placeholder); margin-bottom:6px;">Customer History</div>
+        <h1 class="tt-title-2xl" style="font-size:34px; line-height:40px;">My Orders</h1>
+        <p class="tt-body-copy" style="margin:6px 0 0;">View all your previous and active orders, track progress, or print invoices.</p>
+    </div>
+    <a class="tt-btn-primary tt-btn-primary-lg" href="@Navigator.CustomerMenu">
+        <span>+ New Order</span>
+        <span aria-hidden="true">›</span>
+    </a>
 </div>
 
 @if (!string.IsNullOrWhiteSpace(Message))
 {
-    <div class="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-700">@Message</div>
+    <div class="mb-4 rounded-2xl px-4 py-3 text-sm font-medium" style="background:#EDFBEF; border:1px solid #BCEBC2; color:#0D0D0D;">@Message</div>
 }
 
-<div class="rounded-2xl border border-slate-200 overflow-hidden">
+<div class="tt-surface-card p-0 overflow-hidden">
 <RadzenDataGrid Data="@Orders" TItem="ORD_OrderListDTO" AllowPaging="true" PageSize="10" AllowSorting="true" class="rz-datagrid-premium" Style="border:none">
     <Columns>
         <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderNumber" Title="Order" Width="170px">
-            <Template Context="o"><span class="font-semibold text-slate-900">@o.OrderNumber</span></Template>
+            <Template Context="o"><span class="font-semibold" style="color:var(--tt-text-primary);">@o.OrderNumber</span></Template>
         </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="RecordedOn" Title="Placed" Width="170px">
             <Template Context="o">@o.RecordedOn.ToString("MMM dd, yyyy HH:mm")</Template>
@@ -32,19 +40,23 @@
         <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="TotalAmount" Title="Total" Width="120px">
             <Template Context="o"><span class="font-semibold">@o.TotalAmount.ToString("C")</span></Template>
         </RadzenDataGridColumn>
-        <RadzenDataGridColumn TItem="ORD_OrderListDTO" Title="" Sortable="false" Filterable="false" Width="180px">
+        <RadzenDataGridColumn TItem="ORD_OrderListDTO" Title="" Sortable="false" Filterable="false" Width="190px">
             <Template Context="order">
                 <div class="flex gap-2">
-                    <a class="inline-flex items-center rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 no-underline hover:bg-slate-50" href="@($"{Navigator.CustomerTrack}?id={order.Id}")">Track</a>
+                    <a class="tt-btn-outline" style="min-height:34px; padding:4px 12px; font-size:13px;" href="@($"{Navigator.CustomerTrack}?id={order.Id}")">Track</a>
                     @if (order.OrderStatus is not ("Delivered" or "Completed" or "Cancelled" or "OutForDelivery"))
                     {
-                        <button class="inline-flex items-center rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100" @onclick="@(() => CancelAsync(order.Id))">Cancel</button>
+                        <button type="button" class="inline-flex items-center rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 border-0" @onclick="@(() => CancelAsync(order.Id))">Cancel</button>
                     }
                 </div>
             </Template>
         </RadzenDataGridColumn>
     </Columns>
-    <EmptyTemplate><div class="p-10 text-center text-slate-400">You have no orders yet.</div></EmptyTemplate>
+    <EmptyTemplate>
+        <div class="p-10 text-center" style="color:var(--tt-text-placeholder);">
+            You have no orders yet. <a href="@Navigator.CustomerMenu" style="color:var(--tt-brand-dark); font-weight:600; text-decoration:underline;">Order online now</a>.
+        </div>
+    </EmptyTemplate>
 </RadzenDataGrid>
 </div>
 

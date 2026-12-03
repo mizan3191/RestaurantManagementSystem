@@ -1,117 +1,168 @@
 @page "/CUS/Checkout"
-@attribute [Authorize]
+@layout LandingLayout
+@attribute [AllowAnonymous]
 @inherits SecurityPage
 
-<_DataFormTitle Title="Checkout" Subtitle="Confirm delivery details and place your order." />
+<PageTitle>Checkout — @AppConstants.CompanyName</PageTitle>
+
+<div style="margin-bottom:26px;">
+    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.18em; color:var(--tt-text-placeholder); margin-bottom:6px;">@AppConstants.CompanyName · Online Order</div>
+    <h1 class="tt-title-2xl" style="font-size:36px; line-height:42px;">Your Cart &amp; Checkout</h1>
+    <p class="tt-body-copy" style="margin:6px 0 0;">Review your items, confirm delivery details, and place your order.</p>
+</div>
 
 @if (Cart.Lines.Count == 0)
 {
-    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-800">
-        Your cart is empty. <a href="@Navigator.CustomerMenu" class="font-semibold text-amber-900 underline">Browse the menu</a> first.
+    <div class="tt-surface-muted" style="text-align:center; padding:48px 24px;">
+        <h2 class="tt-title-2xl" style="margin-bottom:10px;">Your cart is empty</h2>
+        <p class="tt-body-copy" style="margin-bottom:22px;">Browse our menu and tap Add to cart on any item.</p>
+        <a href="@Navigator.CustomerMenu" class="tt-btn-primary tt-btn-primary-lg">
+            <span>Browse Menu</span>
+            <span aria-hidden="true">›</span>
+        </a>
     </div>
 }
 else
 {
     <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
         <div class="space-y-6">
-            <div class="rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="tt-surface-card p-0 overflow-hidden">
                 <table class="w-full text-sm">
-                    <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] tracking-wider">
-                        <tr><th class="text-left px-4 py-3">Item</th><th class="text-left px-4 py-3">Price</th><th class="text-left px-4 py-3">Qty</th><th class="text-right px-4 py-3">Total</th><th class="px-4 py-3"></th></tr>
+                    <thead style="background:var(--tt-bg-tertiary); color:var(--tt-text-placeholder);" class="uppercase text-[11px] tracking-wider">
+                        <tr>
+                            <th class="text-left px-5 py-3.5">Item</th>
+                            <th class="text-left px-4 py-3.5">Price</th>
+                            <th class="text-left px-4 py-3.5">Qty</th>
+                            <th class="text-right px-4 py-3.5">Total</th>
+                            <th class="px-4 py-3.5"></th>
+                        </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach (var line in Cart.Lines)
                         {
                             <tr>
-                                <td class="px-4 py-3 font-medium text-slate-900">@line.Name</td>
-                                <td class="px-4 py-3 text-slate-600">@line.UnitPrice.ToString("C")</td>
-                                <td class="px-4 py-3">
-                                    <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white">
-                                        <button class="px-3 py-1.5 text-slate-600 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, -1))">−</button>
-                                        <span class="px-3 py-1.5 font-semibold text-slate-900 min-w-[2rem] text-center">@line.Quantity</span>
-                                        <button class="px-3 py-1.5 text-slate-600 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, 1))">+</button>
+                                <td class="px-5 py-4 font-semibold" style="color:var(--tt-text-primary);">@line.Name</td>
+                                <td class="px-4 py-4" style="color:var(--tt-text-secondary);">@line.UnitPrice.ToString("C")</td>
+                                <td class="px-4 py-4">
+                                    <div class="inline-flex items-center rounded-xl border bg-white" style="border-color:var(--tt-border);">
+                                        <button type="button" class="px-3 py-1.5 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, -1))">−</button>
+                                        <span class="px-3 py-1.5 font-semibold min-w-[2rem] text-center">@line.Quantity</span>
+                                        <button type="button" class="px-3 py-1.5 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, 1))">+</button>
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-right font-semibold text-slate-900">@line.LineTotal.ToString("C")</td>
-                                <td class="px-4 py-3 text-right"><button class="text-red-500 hover:text-red-700 font-semibold" @onclick="@(() => Remove(line))">Remove</button></td>
+                                <td class="px-4 py-4 text-right font-semibold" style="color:var(--tt-text-primary);">@line.LineTotal.ToString("C")</td>
+                                <td class="px-4 py-4 text-right">
+                                    <button type="button" class="text-red-600 hover:text-red-700 font-semibold" style="background:transparent; border:0;" @onclick="@(() => Remove(line))">Remove</button>
+                                </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-6">
-                <h3 class="text-lg font-bold text-slate-900 mb-4" style="font-family:'Playfair Display',serif;">Delivery details</h3>
-                <EditForm Model="@this" OnValidSubmit="PlaceOrderAsync" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Phone</label>
-                            <InputText class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" @bind-Value="Phone" />
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Landmark <span class="text-slate-400 font-normal">(optional)</span></label>
-                            <InputText class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" @bind-Value="Landmark" />
-                        </div>
+            @if (!IsAuthenticated)
+            {
+                <div class="tt-surface-muted">
+                    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.14em; color:var(--tt-brand-dark); margin-bottom:6px;">Almost Done</div>
+                    <h2 class="tt-title-2xl" style="font-size:24px; line-height:30px; margin-bottom:8px;">Sign in or create an account to place your order</h2>
+                    <p class="tt-body-copy" style="margin:0 0 20px;">
+                        Your cart is safely saved. Sign in or register in seconds so we can send your live order updates and delivery tracking link.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="@($"{Navigator.Login}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}")" class="tt-btn-primary tt-btn-primary-lg">
+                            <span>Sign in to Checkout</span>
+                            <span aria-hidden="true">›</span>
+                        </a>
+                        <a href="@($"{Navigator.Register}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}")" class="tt-btn-outline" style="min-height:48px; padding:12px 18px;">
+                            Create Free Account
+                        </a>
+                        <a href="@Navigator.CustomerMenu" class="tt-btn-outline" style="min-height:48px; padding:12px 18px;">
+                            Add More Items
+                        </a>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Delivery address</label>
-                        <InputText class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" @bind-Value="Address" />
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Notes <span class="text-slate-400 font-normal">(optional)</span></label>
-                        <InputText class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" @bind-Value="Notes" />
-                    </div>
-
-                    @if (CanManageCash)
-                    {
-                        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 mt-2">
-                            <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Counter / Cash</h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Tax (%)</label>
-                                    <InputNumber class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" @bind-Value="TaxPercent" />
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Discount (Tk)</label>
-                                    <InputNumber class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" @bind-Value="DiscountAmount" />
-                                    <div class="text-xs text-slate-400 mt-1">@(CanUnlimitedDiscount ? $"Up to {MaxDiscountAmount:C}" : $"Cashier limit {MaxDiscountAmount:C}")</div>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Cash received</label>
-                                    <InputNumber class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" @bind-Value="CashReceived" />
-                                </div>
+                </div>
+            }
+            else
+            {
+                <div class="tt-surface-card">
+                    <h2 class="tt-title-2xl" style="font-size:22px; line-height:28px; margin-bottom:18px;">Delivery details</h2>
+                    <EditForm Model="@this" OnValidSubmit="PlaceOrderAsync" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-1.5" style="color:var(--tt-text-primary);">Phone</label>
+                                <InputText class="form-control" @bind-Value="Phone" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-1.5" style="color:var(--tt-text-primary);">Landmark <span style="color:var(--tt-text-placeholder); font-weight:400;">(optional)</span></label>
+                                <InputText class="form-control" @bind-Value="Landmark" />
                             </div>
                         </div>
-                    }
+                        <div>
+                            <label class="block text-sm font-semibold mb-1.5" style="color:var(--tt-text-primary);">Delivery address</label>
+                            <InputText class="form-control" @bind-Value="Address" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1.5" style="color:var(--tt-text-primary);">Notes <span style="color:var(--tt-text-placeholder); font-weight:400;">(optional)</span></label>
+                            <InputText class="form-control" @bind-Value="Notes" />
+                        </div>
 
-                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
-                    {
-                        <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">@ErrorMessage</div>
-                    }
+                        @if (CanManageCash)
+                        {
+                            <div class="rounded-2xl p-5 mt-2" style="background:var(--tt-bg-tertiary); border:1px solid #EAEAEA;">
+                                <h4 class="text-xs font-bold uppercase tracking-wider mb-4" style="color:var(--tt-text-placeholder);">Counter / Cash</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1.5">Tax (%)</label>
+                                        <InputNumber class="form-control" @bind-Value="TaxPercent" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1.5">Discount (Tk)</label>
+                                        <InputNumber class="form-control" @bind-Value="DiscountAmount" />
+                                        <div class="text-xs mt-1" style="color:var(--tt-text-placeholder);">@(CanUnlimitedDiscount ? $"Up to {MaxDiscountAmount:C}" : $"Cashier limit {MaxDiscountAmount:C}")</div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1.5">Cash received</label>
+                                        <InputNumber class="form-control" @bind-Value="CashReceived" />
+                                    </div>
+                                </div>
+                            </div>
+                        }
 
-                    <div class="flex flex-wrap gap-3 pt-2">
-                        <button class="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:bg-indigo-700 transition disabled:opacity-60" type="submit" disabled="@IsSaving">Place delivery order</button>
-                        <a class="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50" href="@Navigator.CustomerMenu">Back to menu</a>
-                    </div>
-                </EditForm>
-            </div>
+                        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                        {
+                            <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">@ErrorMessage</div>
+                        }
+
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button class="tt-btn-primary tt-btn-primary-lg" type="submit" disabled="@IsSaving">
+                                <span>Place delivery order</span>
+                                <span aria-hidden="true">›</span>
+                            </button>
+                            <a class="tt-btn-outline" style="min-height:48px; padding:12px 18px;" href="@Navigator.CustomerMenu">Back to menu</a>
+                        </div>
+                    </EditForm>
+                </div>
+            }
         </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-6 xl:sticky xl:top-24">
-            <h3 class="text-lg font-bold text-slate-900 mb-4" style="font-family:'Playfair Display',serif;">Order summary</h3>
+        <div class="tt-surface-muted xl:sticky xl:top-32">
+            <h2 class="tt-title-2xl" style="font-size:22px; line-height:28px; margin-bottom:16px;">Order summary</h2>
             <div class="space-y-3 text-sm">
-                <div class="flex justify-between text-slate-600"><span>Items</span><span>@Cart.ItemCount</span></div>
-                <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>@SubTotal.ToString("C")</span></div>
+                <div class="flex justify-between" style="color:var(--tt-text-secondary);"><span>Items</span><span>@Cart.ItemCount</span></div>
+                <div class="flex justify-between" style="color:var(--tt-text-secondary);"><span>Subtotal</span><span>@SubTotal.ToString("C")</span></div>
                 @if (EffectiveDiscount > 0m)
                 {
-                    <div class="flex justify-between text-emerald-600"><span>Discount</span><span>-@EffectiveDiscount.ToString("C")</span></div>
+                    <div class="flex justify-between text-emerald-700"><span>Discount</span><span>-@EffectiveDiscount.ToString("C")</span></div>
                 }
-                <div class="flex justify-between text-slate-600"><span>Tax (@TaxPercent.ToString("0.##")%)</span><span>@TaxAmount.ToString("C")</span></div>
-                <div class="border-t border-slate-200 pt-3 flex justify-between text-base font-bold text-slate-900"><span>Payable</span><span>@TotalAmount.ToString("C")</span></div>
+                <div class="flex justify-between" style="color:var(--tt-text-secondary);"><span>Tax (@TaxPercent.ToString("0.##")%)</span><span>@TaxAmount.ToString("C")</span></div>
+                <div class="border-t pt-3 flex justify-between text-base font-bold" style="border-color:var(--tt-border); color:var(--tt-text-primary);">
+                    <span>Payable</span>
+                    <span>@TotalAmount.ToString("C")</span>
+                </div>
                 @if (CanManageCash)
                 {
-                    <div class="flex justify-between text-slate-600"><span>Cash received</span><span>@CashReceived.ToString("C")</span></div>
-                    <div class="flex justify-between text-emerald-600 font-medium"><span>Change</span><span>@ChangeAmount.ToString("C")</span></div>
+                    <div class="flex justify-between" style="color:var(--tt-text-secondary);"><span>Cash received</span><span>@CashReceived.ToString("C")</span></div>
+                    <div class="flex justify-between text-emerald-700 font-medium"><span>Change</span><span>@ChangeAmount.ToString("C")</span></div>
                     @if (CashReceived > 0m && DueAmount > 0m)
                     {
                         <div class="flex justify-between text-red-600 font-medium"><span>Due</span><span>@DueAmount.ToString("C")</span></div>

@@ -1,0 +1,534 @@
+@using System.Text.Json
+@using Restaurant.Common
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject CustomerCart Cart
+@inject AuthenticationStateProvider AuthState
+@implements IDisposable
+
+<RadzenComponents @rendermode="InteractiveServer" />
+
+<div class="tt-site">
+    <header id="tt-header" class="tt-header-wrap @(IsHomePage ? "" : "is-solid-page")">
+        <div class="tt-header-bar">
+            <div class="tt-container tt-header-inner">
+                <button type="button"
+                        class="tt-mobile-menu-btn tt-mobile-only"
+                        aria-label="Open navigation menu"
+                        @onclick="ToggleMobileMenu">
+                    @if (m_MobileOpen)
+                    {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    }
+                    else
+                    {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    }
+                </button>
+
+                <a href="@Navigator.Home" class="tt-brand-badge" aria-label="@AppConstants.CompanyName Home">
+                    <div class="tt-logo-mark">
+                        <span class="tt-logo-top">ARVEX</span>
+                        <span class="tt-logo-bottom">TACOS</span>
+                    </div>
+                </a>
+
+                <div class="tt-mobile-only" style="display:flex; align-items:center; gap:8px;">
+                    @if (Cart.ItemCount > 0)
+                    {
+                        <a href="@Navigator.CustomerCheckout" class="tt-cart-chip" aria-label="Cart">
+                            <span>🛒</span>
+                            <span class="tt-cart-count">@Cart.ItemCount</span>
+                        </a>
+                    }
+                    <a href="@Navigator.CustomerMenu" class="tt-mobile-menu-link">Menu</a>
+                </div>
+
+                <nav class="tt-nav-pill" aria-label="Main menu">
+                    <a href="@Navigator.CustomerMenu" class="tt-nav-link">Menu</a>
+                    <button type="button" class="tt-nav-link" @onclick="@(() => ScrollToSectionAsync("catering"))">Caterings &amp; Events</button>
+                    <button type="button" class="tt-nav-link" @onclick="@(() => OpenModal("Careers"))">Careers</button>
+                    <button type="button" class="tt-nav-link" @onclick="@(() => OpenModal("Team"))">Meet Our Team</button>
+                    <button type="button" class="tt-nav-link" @onclick="@(() => ScrollToSectionAsync("gift-cards"))">Gift Cards</button>
+
+                    <div class="tt-nav-dropdown-wrap">
+                        <button type="button"
+                                class="tt-nav-link"
+                                aria-expanded="@m_MoreOpen"
+                                @onclick="ToggleMoreMenu">
+                            <span>More</span>
+                            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(@(m_MoreOpen ? "180deg" : "0deg")); transition: transform .15s ease;">
+                                <path d="M6 8l4 4 4-4"/>
+                            </svg>
+                        </button>
+
+                        @if (m_MoreOpen)
+                        {
+                            <div class="tt-nav-popover" @onclick:stopPropagation="true">
+                                <button type="button" class="tt-nav-popover-item" @onclick="@(() => { m_MoreOpen = false; OpenModal("Contact"); })">Contact Us</button>
+                                <button type="button" class="tt-nav-popover-item" @onclick="@(() => { m_MoreOpen = false; _ = ScrollToSectionAsync("locations"); })">Our Locations</button>
+                                <button type="button" class="tt-nav-popover-item" @onclick="@(() => { m_MoreOpen = false; _ = ScrollToSectionAsync("faq"); })">FAQ</button>
+                                @if (m_IsAuthenticated)
+                                {
+                                    <a href="@Navigator.CustomerOrders" class="tt-nav-popover-item" @onclick="@(() => m_MoreOpen = false)">My Orders</a>
+                                    <a href="@Navigator.CustomerTrack" class="tt-nav-popover-item" @onclick="@(() => m_MoreOpen = false)">Track Order</a>
+                                    <a href="@Navigator.Logout" class="tt-nav-popover-item" @onclick="@(() => m_MoreOpen = false)">Sign out</a>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @if (Cart.ItemCount > 0)
+                    {
+                        <a href="@Navigator.CustomerCheckout" class="tt-cart-chip" title="View cart">
+                            <span>🛒</span>
+                            <span class="tt-cart-count">@Cart.ItemCount</span>
+                        </a>
+                    }
+
+                    @if (!m_IsAuthenticated)
+                    {
+                        <a href="@Navigator.Login" class="tt-btn-secondary">Sign in</a>
+                    }
+                    else if (m_IsStaff)
+                    {
+                        <a href="@Navigator.Dashboard" class="tt-btn-secondary">Admin Panel</a>
+                    }
+                    else
+                    {
+                        <button type="button" class="tt-btn-secondary" @onclick="ToggleSideDrawer">
+                            <span>☰</span>
+                            <span>My Orders</span>
+                        </button>
+                    }
+
+                    <a href="@Navigator.CustomerMenu" class="tt-btn-primary">
+                        <span>Order online</span>
+                        <span aria-hidden="true">›</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    @if (m_IsAuthenticated && IsHomePage && !m_SideDrawerOpen)
+    {
+        <button type="button" class="tt-floating-side-trigger" @onclick="ToggleSideDrawer">
+            <span>☰</span>
+            <span>@(m_IsStaff ? "Customer Menu" : "My Orders & Tracking")</span>
+        </button>
+    }
+
+    @if (m_SideDrawerOpen && m_IsAuthenticated)
+    {
+        <div class="tt-side-drawer-backdrop" @onclick="CloseSideDrawer">
+            <aside class="tt-side-drawer-panel" @onclick:stopPropagation="true">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--tt-border);">
+                    <div>
+                        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.16em; color:var(--tt-text-placeholder);">Customer Account</div>
+                        <div style="font-weight:700; font-size:15px; color:var(--tt-text-primary);">@m_UserName</div>
+                    </div>
+                    <button type="button" class="tt-btn-outline" style="min-height:34px; padding:4px 10px;" @onclick="CloseSideDrawer">✕</button>
+                </div>
+
+                <nav class="tt-side-nav" aria-label="Customer side menu">
+                    <a href="@Navigator.Home" class="tt-side-link @(IsCurrentPath("/") ? "active" : "")" @onclick="CloseSideDrawer">
+                        <span>Home</span><span>›</span>
+                    </a>
+                    <a href="@Navigator.CustomerMenu" class="tt-side-link @(IsCurrentPath(Navigator.CustomerMenu) ? "active" : "")" @onclick="CloseSideDrawer">
+                        <span>Order Online / Menu</span><span>›</span>
+                    </a>
+                    <a href="@Navigator.CustomerCheckout" class="tt-side-link @(IsCurrentPath(Navigator.CustomerCheckout) ? "active" : "")" @onclick="CloseSideDrawer">
+                        <span>My Cart</span>
+                        @if (Cart.ItemCount > 0)
+                        {
+                            <span class="tt-cart-count">@Cart.ItemCount</span>
+                        }
+                    </a>
+                    <a href="@Navigator.CustomerOrders" class="tt-side-link @(IsCurrentPath(Navigator.CustomerOrders) ? "active" : "")" @onclick="CloseSideDrawer">
+                        <span>My Orders (History)</span><span>›</span>
+                    </a>
+                    <a href="@Navigator.CustomerTrack" class="tt-side-link @(IsCurrentPath(Navigator.CustomerTrack) ? "active" : "")" @onclick="CloseSideDrawer">
+                        <span>Track Order</span><span>›</span>
+                    </a>
+                    @if (m_IsStaff)
+                    {
+                        <a href="@Navigator.Dashboard" class="tt-side-link" @onclick="CloseSideDrawer">
+                            <span>Admin Panel</span><span>›</span>
+                        </a>
+                    }
+                    <a href="@Navigator.Logout" class="tt-side-link" style="color:#dc2626 !important; margin-top:8px;">
+                        <span>Sign out</span><span>›</span>
+                    </a>
+                </nav>
+            </aside>
+        </div>
+    }
+
+    @if (m_MobileOpen)
+    {
+        <div class="tt-mobile-drawer tt-mobile-only" role="dialog" aria-label="Navigation menu">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-family:var(--tt-font-display); font-weight:700; font-size:20px;">Navigation menu</span>
+                <button type="button" class="tt-mobile-menu-btn" aria-label="Close navigation menu" @onclick="CloseMobileMenu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            @if (!m_IsAuthenticated)
+            {
+                <a href="@Navigator.Login" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">Sign in <span>›</span></a>
+                <a href="@Navigator.Register" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">Create Account <span>›</span></a>
+            }
+            else
+            {
+                <a href="@Navigator.CustomerOrders" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">My Orders <span>›</span></a>
+                <a href="@Navigator.CustomerTrack" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">Track Order <span>›</span></a>
+                @if (m_IsStaff)
+                {
+                    <a href="@Navigator.Dashboard" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">Admin Panel <span>›</span></a>
+                }
+            }
+
+            <a href="@Navigator.CustomerMenu" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">Menu <span>›</span></a>
+            <a href="@Navigator.CustomerCheckout" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">
+                <span>Cart @(Cart.ItemCount > 0 ? $"({Cart.ItemCount})" : "")</span><span>›</span>
+            </a>
+            <button type="button" class="tt-mobile-drawer-link" @onclick="@(() => MobileScrollAsync("catering"))">Caterings &amp; Events <span>›</span></button>
+            <button type="button" class="tt-mobile-drawer-link" @onclick="@(() => { CloseMobileMenu(); OpenModal("Careers"); })">Careers <span>›</span></button>
+            <button type="button" class="tt-mobile-drawer-link" @onclick="@(() => { CloseMobileMenu(); OpenModal("Team"); })">Meet Our Team <span>›</span></button>
+            <button type="button" class="tt-mobile-drawer-link" @onclick="@(() => MobileScrollAsync("gift-cards"))">Gift Cards <span>›</span></button>
+            <button type="button" class="tt-mobile-drawer-link" @onclick="@(() => { CloseMobileMenu(); OpenModal("Contact"); })">Contact Us <span>›</span></button>
+
+            @if (m_IsAuthenticated)
+            {
+                <a href="@Navigator.Logout" class="tt-mobile-drawer-link" style="color:#dc2626 !important;" @onclick="CloseMobileMenu">Sign out <span>›</span></a>
+            }
+        </div>
+    }
+
+    <main>
+        @if (IsHomePage)
+        {
+            @Body
+        }
+        else
+        {
+            <div class="tt-store-shell">
+                <div class="tt-container">
+                    <div class="tt-store-grid @(m_IsAuthenticated ? "has-sidebar" : "")">
+                        @if (m_IsAuthenticated)
+                        {
+                            <aside class="tt-customer-sidebar" aria-label="Customer side menu">
+                                <div class="tt-customer-sidebar-head">
+                                    <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.16em; color:var(--tt-text-placeholder);">
+                                        @(m_IsStaff ? "Storefront View" : "Customer Account")
+                                    </div>
+                                    <div style="font-weight:700; font-size:16px; color:var(--tt-text-primary); margin-top:2px; overflow:hidden; text-overflow:ellipsis;">
+                                        @m_UserName
+                                    </div>
+                                </div>
+
+                                <nav class="tt-side-nav">
+                                    <a href="@Navigator.Home" class="tt-side-link @(IsCurrentPath("/") ? "active" : "")">
+                                        <span>Home</span><span>›</span>
+                                    </a>
+                                    <a href="@Navigator.CustomerMenu" class="tt-side-link @(IsCurrentPath(Navigator.CustomerMenu) ? "active" : "")">
+                                        <span>Order Online</span><span>›</span>
+                                    </a>
+                                    <a href="@Navigator.CustomerCheckout" class="tt-side-link @(IsCurrentPath(Navigator.CustomerCheckout) ? "active" : "")">
+                                        <span>My Cart</span>
+                                        @if (Cart.ItemCount > 0)
+                                        {
+                                            <span class="tt-cart-count">@Cart.ItemCount</span>
+                                        }
+                                    </a>
+                                    <a href="@Navigator.CustomerOrders" class="tt-side-link @(IsCurrentPath(Navigator.CustomerOrders) ? "active" : "")">
+                                        <span>My Orders</span><span>›</span>
+                                    </a>
+                                    <a href="@Navigator.CustomerTrack" class="tt-side-link @(IsCurrentPath(Navigator.CustomerTrack) ? "active" : "")">
+                                        <span>Track Order</span><span>›</span>
+                                    </a>
+                                    @if (m_IsStaff)
+                                    {
+                                        <a href="@Navigator.Dashboard" class="tt-side-link" style="margin-top:6px; border-top:1px solid var(--tt-border); border-radius:0 0 12px 12px; padding-top:14px;">
+                                            <span>Admin Panel</span><span>›</span>
+                                        </a>
+                                    }
+                                    <a href="@Navigator.Logout" class="tt-side-link" style="color:#dc2626 !important; margin-top:6px;">
+                                        <span>Sign out</span><span>›</span>
+                                    </a>
+                                </nav>
+                            </aside>
+                        }
+
+                        <div style="min-width:0;">
+                            <LoggingErrorBoundary @key="Navigation.Uri">
+                                @Body
+                            </LoggingErrorBoundary>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </main>
+
+    <footer class="tt-footer">
+        <div class="tt-container">
+            <div class="tt-footer-top">
+                <a href="@Navigator.Home" class="tt-brand-badge" aria-label="@AppConstants.CompanyName Home">
+                    <div class="tt-logo-mark">
+                        <span class="tt-logo-top">ARVEX</span>
+                        <span class="tt-logo-bottom">TACOS</span>
+                    </div>
+                </a>
+
+                <div class="tt-footer-links">
+                    <a href="@Navigator.CustomerMenu" class="tt-footer-link">Menu</a>
+                    <button type="button" class="tt-footer-link" @onclick="@(() => ScrollToSectionAsync("catering"))">Caterings &amp; Events</button>
+                    <button type="button" class="tt-footer-link" @onclick="@(() => OpenModal("Careers"))">Careers</button>
+                    <button type="button" class="tt-footer-link" @onclick="@(() => OpenModal("Team"))">Meet Our Team</button>
+                    <button type="button" class="tt-footer-link" @onclick="@(() => ScrollToSectionAsync("gift-cards"))">Gift Cards</button>
+                    <button type="button" class="tt-footer-link" @onclick="@(() => OpenModal("Contact"))">Contact Us</button>
+                </div>
+
+                <div class="tt-footer-socials">
+                    <a href="https://facebook.com" target="_blank" rel="noopener" class="tt-social-icon" aria-label="Facebook">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3z"/></svg>
+                    </a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" class="tt-social-icon" aria-label="Instagram">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="tt-footer-qr-row">
+                <div style="width:64px; height:64px; padding:6px; border-radius:12px; background:#FFFFFF; border:1px solid var(--tt-border); display:grid; place-items:center;" aria-label="Scan to download our app">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="#0D0D0D">
+                        <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h2v2h-2v-2zm3 0h4v2h-4v-2zm-3 3h4v2h-4v-2zm5 0h2v4h-2v-4zm-5 3h2v1h-2v-1zm3 0h1v1h-1v-1z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-size:13px; color:var(--tt-text-placeholder); font-weight:500;">Download our app</div>
+                    <div style="font-size:16px; color:var(--tt-text-primary); font-weight:700;">Earn points for free food</div>
+                    <div style="display:flex; gap:14px; margin-top:4px; font-size:14px;">
+                        <button type="button" class="tt-footer-link" style="font-size:14px; text-decoration:underline;" @onclick="@(() => ScrollToSectionAsync("app-promo"))">App Store</button>
+                        <button type="button" class="tt-footer-link" style="font-size:14px; text-decoration:underline;" @onclick="@(() => ScrollToSectionAsync("app-promo"))">Google Play</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tt-footer-legal">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:18px;">
+                    <button type="button" class="tt-footer-link" style="font-size:14px; color:var(--tt-text-secondary) !important;" @onclick="@(() => OpenModal("Privacy"))">Privacy</button>
+                    <button type="button" class="tt-footer-link" style="font-size:14px; color:var(--tt-text-secondary) !important;" @onclick="@(() => OpenModal("Terms"))">Terms of service</button>
+                    <button type="button" class="tt-footer-link" style="font-size:14px; color:var(--tt-text-secondary) !important;" @onclick="@(() => OpenModal("Accessibility"))">Accessibility</button>
+                    <span>© @DateTime.Now.Year @AppConstants.CompanyName Group, LLC. All rights reserved.</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; font-weight:500;">
+                    <span>Powered by</span>
+                    <span style="font-weight:700; color:var(--tt-text-primary);">@AppConstants.CompanyName RMS</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="tt-mobile-sticky-cta">
+        <a href="@(Cart.ItemCount > 0 && !IsHomePage ? Navigator.CustomerCheckout : Navigator.CustomerMenu)" class="tt-btn-primary tt-btn-primary-lg" style="width:100%;">
+            <span>@(Cart.ItemCount > 0 ? $"Checkout ({Cart.ItemCount} · {Cart.Total:C})" : "Order online")</span>
+            <span aria-hidden="true">›</span>
+        </a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(m_ActiveModal))
+    {
+        <div class="tt-modal-backdrop" @onclick="CloseModal">
+            <div class="tt-modal-card" @onclick:stopPropagation="true">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <h3 class="tt-title-2xl" style="font-size:24px; line-height:30px;">@ModalTitle</h3>
+                    <button type="button" class="tt-btn-outline" style="min-height:36px; padding:4px 12px;" @onclick="CloseModal">Close</button>
+                </div>
+
+                @if (m_ActiveModal == "Careers")
+                {
+                    <p class="tt-body-copy">We are always looking for passionate line cooks, front-of-house hosts, and delivery riders to join the @AppConstants.CompanyName family in @AppConstants.CompanyAddress.</p>
+                    <div style="margin-top:16px; padding:16px; border-radius:16px; background:var(--tt-bg-tertiary);">
+                        <div style="font-weight:600; margin-bottom:6px;">Open Positions</div>
+                        <ul style="margin:0; padding-left:18px; color:var(--tt-text-secondary); line-height:1.8;">
+                            <li>Grill &amp; Taco Line Chef (Full-time / Part-time)</li>
+                            <li>Counter &amp; Hospitality Associate</li>
+                            <li>Delivery Partner</li>
+                        </ul>
+                    </div>
+                    <div style="margin-top:20px; display:flex; gap:10px;">
+                        <a href="@Navigator.Register" class="tt-btn-primary" @onclick="CloseModal">Create Account to Apply ›</a>
+                    </div>
+                }
+                else if (m_ActiveModal == "Team")
+                {
+                    <p class="tt-body-copy">Born from a love for bold street flavors and warm hospitality, our culinary and operations team crafts every salsa, tortilla, and slow-braised platter fresh daily.</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+                        <div style="padding:14px; border-radius:14px; background:var(--tt-bg-tertiary);">
+                            <div style="font-weight:700;">Chef Marco V.</div>
+                            <div style="font-size:13px; color:var(--tt-text-secondary);">Executive Culinary Director</div>
+                        </div>
+                        <div style="padding:14px; border-radius:14px; background:var(--tt-bg-tertiary);">
+                            <div style="font-weight:700;">Nadia R.</div>
+                            <div style="font-size:13px; color:var(--tt-text-secondary);">Head of Hospitality &amp; Events</div>
+                        </div>
+                    </div>
+                }
+                else if (m_ActiveModal == "Contact")
+                {
+                    <p class="tt-body-copy">Questions about an order, private event, or partnership? Reach our team anytime.</p>
+                    <div style="margin-top:16px; display:grid; gap:10px; font-size:15px;">
+                        <div><strong>Address:</strong> @AppConstants.CompanyAddress</div>
+                        <div><strong>Email:</strong> hello@arvex-kitchen.local</div>
+                        <div><strong>Hours:</strong> Daily 11:00 AM – 2:00 AM</div>
+                    </div>
+                    <div style="margin-top:20px; display:flex; gap:10px;">
+                        <a href="@Navigator.CustomerMenu" class="tt-btn-primary" @onclick="CloseModal">Order Online ›</a>
+                    </div>
+                }
+                else
+                {
+                    <p class="tt-body-copy">@ModalLegalText</p>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool m_MoreOpen;
+    private bool m_MobileOpen;
+    private bool m_SideDrawerOpen;
+    private string? m_ActiveModal;
+    private bool m_IsAuthenticated;
+    private bool m_IsStaff;
+    private string m_UserName = string.Empty;
+
+    private string CurrentRelativePath =>
+        "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
+
+    private bool IsHomePage => string.Equals(CurrentRelativePath, "/", StringComparison.Ordinal);
+
+    private bool IsCurrentPath(string target) =>
+        string.Equals(CurrentRelativePath, target.TrimEnd('/') is "" ? "/" : target.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Cart.OnChange += OnCartChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+        await RefreshAuthAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("ttInitNavScroll");
+            if (!Cart.IsHydrated)
+            {
+                var json = await JS.InvokeAsync<string>("ttCartStorage.load");
+                try
+                {
+                    var items = JsonSerializer.Deserialize<List<CartLine>>(json);
+                    Cart.Hydrate(items);
+                }
+                catch
+                {
+                    Cart.Hydrate(null);
+                }
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    private async Task RefreshAuthAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        var user = auth.User;
+        m_IsAuthenticated = user?.Identity?.IsAuthenticated == true;
+        m_UserName = user?.Identity?.Name ?? "Guest";
+        m_IsStaff = m_IsAuthenticated && (
+            user!.IsInRole(AppConstants.Admin)
+            || user.IsInRole(AppConstants.Manager)
+            || user.IsInRole(AppConstants.Cashier)
+            || user.IsInRole(AppConstants.DeliveryMan));
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        m_MoreOpen = false;
+        m_SideDrawerOpen = false;
+        await RefreshAuthAsync();
+        await InvokeAsync(StateHasChanged);
+        await JS.InvokeVoidAsync("ttInitNavScroll");
+    }
+
+    private async void OnCartChanged()
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(Cart.Lines);
+            await JS.InvokeVoidAsync("ttCartStorage.save", json);
+        }
+        catch
+        {
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleMoreMenu() => m_MoreOpen = !m_MoreOpen;
+    private void ToggleMobileMenu() => m_MobileOpen = !m_MobileOpen;
+    private void CloseMobileMenu() => m_MobileOpen = false;
+    private void ToggleSideDrawer() => m_SideDrawerOpen = !m_SideDrawerOpen;
+    private void CloseSideDrawer() => m_SideDrawerOpen = false;
+
+    private async Task ScrollToSectionAsync(string id)
+    {
+        m_MoreOpen = false;
+        if (!IsHomePage)
+        {
+            Navigation.NavigateTo("/");
+            await Task.Delay(150);
+        }
+        await JS.InvokeVoidAsync("rmsScrollTo", id);
+    }
+
+    private async Task MobileScrollAsync(string id)
+    {
+        CloseMobileMenu();
+        await ScrollToSectionAsync(id);
+    }
+
+    private void OpenModal(string modal) => m_ActiveModal = modal;
+    private void CloseModal() => m_ActiveModal = null;
+
+    private string ModalTitle => m_ActiveModal switch
+    {
+        "Careers" => "Careers at " + AppConstants.CompanyName,
+        "Team" => "Meet Our Team",
+        "Contact" => "Contact Us",
+        "Privacy" => "Privacy Policy",
+        "Terms" => "Terms of Service",
+        "Accessibility" => "Accessibility Statement",
+        _ => AppConstants.CompanyName
+    };
+
+    private string ModalLegalText => m_ActiveModal switch
+    {
+        "Privacy" => "We respect your privacy and only collect order, delivery, and account details necessary to fulfill your dining experience securely.",
+        "Terms" => "All online orders are prepared fresh to order. Promo codes such as LOVETT apply at checkout where eligible.",
+        "Accessibility" => "We are committed to making our digital ordering and in-store dining experience accessible to every guest.",
+        _ => string.Empty
+    };
+
+    public void Dispose()
+    {
+        Cart.OnChange -= OnCartChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

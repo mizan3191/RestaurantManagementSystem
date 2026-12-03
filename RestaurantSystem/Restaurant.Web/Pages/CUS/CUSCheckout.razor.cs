@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.SignalR;
 using Restaurant.Common;
 using Restaurant.DataAccess.Ifaces.CUS;
@@ -16,15 +17,15 @@ public partial class CUSCheckout(
     IORDOrder orders,
     IPAYFinance finance,
     CustomerCart cart,
-    Microsoft.AspNetCore.Components.NavigationManager navigation,
+    NavigationManager navigation,
     IHubContext<KitchenHub> kitchenHub,
-    IDbLogger logger) : SecurityPage
+    IDbLogger logger) : SecurityPage, IDisposable
 {
     private readonly ICUSCustomer m_Customers = customers;
     private readonly IORDOrder m_Orders = orders;
     private readonly IPAYFinance m_Finance = finance;
     private readonly CustomerCart m_Cart = cart;
-    private readonly Microsoft.AspNetCore.Components.NavigationManager m_Navigation = navigation;
+    private readonly NavigationManager m_Navigation = navigation;
     private readonly IHubContext<KitchenHub> m_KitchenHub = kitchenHub;
     private readonly IDbLogger m_Log = logger;
 
@@ -34,6 +35,7 @@ public partial class CUSCheckout(
     public string? Notes { get; set; }
     public string ErrorMessage { get; set; } = string.Empty;
     public bool IsSaving { get; set; }
+    public bool IsAuthenticated { get; private set; }
 
     public CustomerCart Cart => m_Cart;
 
@@ -61,6 +63,12 @@ public partial class CUSCheckout(
     {
         try
         {
+            m_Cart.OnChange += OnCartChanged;
+
+            var state = await AuthenticationState.GetAuthenticationStateAsync();
+            IsAuthenticated = state.User?.Identity?.IsAuthenticated == true;
+            if (!IsAuthenticated) return;
+
             CanManageCash = await IsInRoleAsync(AppConstants.Admin)
                          || await IsInRoleAsync(AppConstants.Manager)
                          || await IsInRoleAsync(AppConstants.Cashier);
@@ -90,6 +98,8 @@ public partial class CUSCheckout(
         }
     }
 
+    private async void OnCartChanged() => await InvokeAsync(StateHasChanged);
+
     private async Task ChangeQty(CartLine line, int delta)
     {
         try { m_Cart.ChangeQuantity(line, line.Quantity + delta); }
@@ -114,6 +124,12 @@ public partial class CUSCheckout(
     {
         try
         {
+            if (!IsAuthenticated)
+            {
+                m_Navigation.NavigateTo($"{Navigator.Login}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}", forceLoad: true);
+                return;
+            }
+
             IsSaving = true;
             ErrorMessage = string.Empty;
 
@@ -194,5 +210,10 @@ public partial class CUSCheckout(
         {
             IsSaving = false;
         }
+    }
+
+    public void Dispose()
+    {
+        m_Cart.OnChange -= OnCartChanged;
     }
 }

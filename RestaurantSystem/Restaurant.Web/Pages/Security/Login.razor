@@ -84,7 +84,7 @@
 
                 <div class="mt-8 pt-6 border-t border-slate-100 text-center text-sm text-slate-500">
                     New customer?
-                    <a href="@Navigator.Register" class="font-semibold text-indigo-600 hover:text-indigo-700 no-underline">Create an account</a>
+                    <a href="@(string.IsNullOrWhiteSpace(ReturnUrl) || ReturnUrl == "/" ? Navigator.Register : $"{Navigator.Register}?returnUrl={Uri.EscapeDataString(ReturnUrl)}")" class="font-semibold text-indigo-600 hover:text-indigo-700 no-underline">Create an account</a>
                 </div>
             </div>
             <p class="text-center text-xs text-slate-400 mt-6">Protected by secure authentication. Passwords are never stored in plain text.</p>

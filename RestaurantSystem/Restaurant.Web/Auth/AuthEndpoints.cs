@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Restaurant.Common;
 using Restaurant.DataAccess.DbModel;
 using Restaurant.Domain.ADM;
 
@@ -60,7 +61,25 @@ public static class AuthEndpoints
             }
 
             await WriteAuditAsync(contextFactory, user.Id, "Login", user.UserName, "Successful login");
-            return Results.Redirect("/");
+
+            var roles = await userManager.GetRolesAsync(user);
+            var isStaff = roles.Any(r =>
+                string.Equals(r, AppConstants.Admin, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(r, AppConstants.Manager, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(r, AppConstants.Cashier, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(r, AppConstants.DeliveryMan, StringComparison.OrdinalIgnoreCase));
+
+            var returnUrl = form["returnUrl"].ToString().Trim();
+            if (!string.IsNullOrWhiteSpace(returnUrl)
+                && returnUrl.StartsWith('/')
+                && !returnUrl.StartsWith("//")
+                && !string.Equals(returnUrl, "/", StringComparison.Ordinal))
+            {
+                if (isStaff || returnUrl.StartsWith("/CUS/", StringComparison.OrdinalIgnoreCase))
+                    return Results.Redirect(returnUrl);
+            }
+
+            return Results.Redirect(isStaff ? "/Dashboard" : "/");
         });
 
         endpoints.MapGet(LogoutPath, async (
@@ -71,7 +90,7 @@ public static class AuthEndpoints
             var user = await signInManager.UserManager.GetUserAsync(context.User);
             await signInManager.SignOutAsync();
             await WriteAuditAsync(contextFactory, user?.Id ?? string.Empty, "Logout", user?.UserName, "Successful logout");
-            return Results.Redirect("/Security/Login");
+            return Results.Redirect("/");
         });
 
         return endpoints;

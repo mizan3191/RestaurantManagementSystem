@@ -45,6 +45,21 @@ public partial class ORDInvoice(
             return;
         }
 
+        var isStaff = await IsInRoleAsync(AppConstants.Admin)
+                   || await IsInRoleAsync(AppConstants.Manager)
+                   || await IsInRoleAsync(AppConstants.Cashier)
+                   || await IsInRoleAsync(AppConstants.DeliveryMan);
+        if (!isStaff)
+        {
+            var userId = await CurrentUserIdAsync();
+            if (!string.Equals(order.CustomerId, userId, StringComparison.Ordinal))
+            {
+                Model = new InvoiceModel();
+                return;
+            }
+            BackUrl = $"{Navigator.CustomerTrack}?id={Id}";
+        }
+
         var allPayments = await Task.Run(() => m_Finance.GetAllPayments());
         var payments = allPayments.Where(p => p.OrderId == Id).ToList();
         Model = new InvoiceModel { Order = order, Payments = payments };

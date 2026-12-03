@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 using Restaurant.Common;
 using Restaurant.DataAccess.Ifaces.MENU;
@@ -11,18 +10,24 @@ namespace Restaurant.Web.Pages.CUS;
 public partial class CUSMenu(
     IMNUCatalog catalog,
     CustomerCart cart,
-    IDbLogger logger,
-    AuthenticationStateProvider authState,
-    NavigationManager navigation) : SecurityPage
+    IDbLogger logger) : SecurityPage, IDisposable
 {
     private readonly IMNUCatalog m_Catalog = catalog;
     private readonly CustomerCart m_Cart = cart;
     private readonly IDbLogger m_Log = logger;
-    private readonly AuthenticationStateProvider m_AuthState = authState;
-    private readonly NavigationManager m_Navigation = navigation;
 
     private readonly Dictionary<int, int> m_VisibleCount = new();
     private int m_ActiveCategoryId;
+    private string? m_ToastMessage;
+
+    private static readonly string[] s_MenuImages =
+    [
+        "/images/landing/gift-cards.jpg",
+        "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1464219222984-216ebffaaf85?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1636552551853-e1e621817222?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1666025959946-f53c44d972d4?auto=format&fit=crop&w=900&q=80"
+    ];
 
     public IList<MNU_Category> Categories { get; set; } = new List<MNU_Category>();
     public IList<MNU_ProductListDTO> Products { get; set; } = new List<MNU_ProductListDTO>();
@@ -35,6 +40,7 @@ public partial class CUSMenu(
     {
         try
         {
+            m_Cart.OnChange += OnCartChanged;
             Categories = (await Task.Run(() => m_Catalog.GetAllCategories()))
                 .Where(c => c.IsActive)
                 .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name)
@@ -61,6 +67,9 @@ public partial class CUSMenu(
             throw;
         }
     }
+
+    private static string MenuImageFor(int productId) =>
+        s_MenuImages[Math.Abs(productId) % s_MenuImages.Length];
 
     private static string CategorySectionId(int categoryId) =>
         categoryId == -1 ? "cat-combo" : $"cat-{categoryId}";
@@ -95,7 +104,6 @@ public partial class CUSMenu(
 
     private async Task AddProduct(MNU_ProductListDTO product)
     {
-        if (!await EnsureCanOrderAsync()) return;
         try
         {
             var sizeId = SelectedSizes.GetValueOrDefault(product.Id);
@@ -103,6 +111,7 @@ public partial class CUSMenu(
                 ? SizeOptions.GetValueOrDefault(product.Id)?.FirstOrDefault(s => s.Id == sizeId)?.AdditionalPrice ?? 0m
                 : 0m;
             m_Cart.AddProduct(product, 1, sizeId > 0 ? sizeId : null, extra);
+            ShowToast($"Added {product.Name} to cart");
         }
         catch (Exception ex)
         {
@@ -113,8 +122,11 @@ public partial class CUSMenu(
 
     private async Task AddSetMenu(MNU_SetMenuListDTO setMenu)
     {
-        if (!await EnsureCanOrderAsync()) return;
-        try { m_Cart.AddSetMenu(setMenu, 1); }
+        try
+        {
+            m_Cart.AddSetMenu(setMenu, 1);
+            ShowToast($"Added {setMenu.Name} to cart");
+        }
         catch (Exception ex)
         {
             m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
@@ -122,14 +134,23 @@ public partial class CUSMenu(
         }
     }
 
-    private async Task<bool> EnsureCanOrderAsync()
+    private void ShowToast(string message)
     {
-        var state = await m_AuthState.GetAuthenticationStateAsync();
-        if (state.User?.Identity?.IsAuthenticated == true)
-            return true;
+        m_ToastMessage = message;
+        _ = ClearToastLaterAsync();
+    }
 
-        var returnUrl = Uri.EscapeDataString("/CUS/Menu");
-        m_Navigation.NavigateTo($"{Navigator.Login}?returnUrl={returnUrl}", forceLoad: true);
-        return false;
+    private async void OnCartChanged() => await InvokeAsync(StateHasChanged);
+
+    private async Task ClearToastLaterAsync()
+    {
+        await Task.Delay(3000);
+        m_ToastMessage = null;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        m_Cart.OnChange -= OnCartChanged;
     }
 }

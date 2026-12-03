@@ -1,6 +1,9 @@
 @page "/ORD/Invoice"
+@layout AuthLayout
 @attribute [Authorize]
 @inherits SecurityPage
+
+<div class="min-h-screen bg-slate-100 py-8 px-4">
 
 <div class="invoice-toolbar no-print">
     <button class="btn btn-blueTwo" @onclick="PrintAsync" disabled="@IsPrinting">🖨️ Print Invoice</button>
@@ -116,3 +119,4 @@ else
         <footer class="invoice-footer">@AppConstants.InvoiceFooterMessage</footer>
     </div>
 }
+</div>

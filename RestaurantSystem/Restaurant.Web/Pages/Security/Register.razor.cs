@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Restaurant.Common;
 using Restaurant.DataAccess.DbModel;
 using Restaurant.DataAccess.Ifaces.CUS;
@@ -36,8 +37,18 @@ public partial class Register(
     public string SuccessMessage { get; set; } = string.Empty;
     public bool IsBusy { get; set; }
 
+    private string m_ReturnUrl = string.Empty;
+
     protected override async Task OnInitializedAsync()
     {
+        var query = QueryHelpers.ParseQuery(new Uri(m_Navigation.Uri).Query);
+        if (query.TryGetValue("returnUrl", out var returnUrl))
+        {
+            var value = returnUrl.ToString();
+            if (Uri.TryCreate(value, UriKind.Relative, out _) && value.StartsWith('/') && !value.StartsWith("//"))
+                m_ReturnUrl = value;
+        }
+
         var state = await AuthenticationState.GetAuthenticationStateAsync();
         m_IsAuthenticated = state.User?.Identity?.IsAuthenticated == true;
         if (!m_IsAuthenticated) return;
@@ -115,10 +126,12 @@ public partial class Register(
                 return;
             }
 
-            // Anonymous self-registration goes to sign-in with a success hint.
-            m_Navigation.NavigateTo(
-                $"{Navigator.Login}?registered=1&email={Uri.EscapeDataString(Email)}",
-                forceLoad: true);
+            // Anonymous self-registration goes to sign-in with a success hint (preserving returnUrl if set).
+            var loginUrl = $"{Navigator.Login}?registered=1&email={Uri.EscapeDataString(Email)}";
+            if (!string.IsNullOrWhiteSpace(m_ReturnUrl))
+                loginUrl += $"&returnUrl={Uri.EscapeDataString(m_ReturnUrl)}";
+
+            m_Navigation.NavigateTo(loginUrl, forceLoad: true);
         }
         catch (Exception ex)
         {

@@ -1,57 +1,446 @@
 ﻿@page "/"
-@attribute [Authorize]
+@layout LandingLayout
+@attribute [AllowAnonymous]
 @inherits SecurityPage
+@inject IJSRuntime JS
 
-<_DataFormTitle Title="Restaurant Dashboard" />
+<PageTitle>@AppConstants.CompanyName — Best Tacos in Town</PageTitle>
 
-<section class="rms-hero">
-    <div>
-        <div class="hero-eyebrow">ARVEX · NETRAKONA</div>
-        <h2>Good to see you.</h2>
-        <p>Your restaurant, from counter to kitchen to doorstep — all in one place.</p>
-    </div>
-    <div class="hero-actions">
-        <a class="btn btn-brownTwo" href="@Navigator.OrderNew">+ New Order</a>
-        <a class="btn btn-sliverOne" href="@Navigator.DeliveryBoard">Delivery Board</a>
+<!-- Section 1: Full-Bleed Hero -->
+<section class="tt-hero">
+    <img src="@HeroImage"
+         onerror="this.src='/images/landing/gift-cards.jpg'"
+         alt="@AppConstants.CompanyName exterior patio and street tacos"
+         class="tt-hero-media" />
+    <div class="tt-hero-scrim"></div>
+    <div class="tt-container tt-hero-content">
+        <h1 class="tt-hero-eyebrow">Best Tacos in Town</h1>
+        <p class="tt-hero-headline">FREE DELIVERY TACO TUESDAY COUPON AT CHECKOUT: LOVETT</p>
+        <a href="@Navigator.CustomerMenu" class="tt-btn-primary tt-btn-primary-lg">
+            <span>Order online</span>
+            <span aria-hidden="true">›</span>
+        </a>
     </div>
 </section>
 
-<div class="row g-3">
-    <div class="col-md-3">
-        <a class="stat-card" href="@Navigator.ProductList">
-            <span class="stat-icon">◈</span>
-            <span class="stat-label">Active products</span>
-            <strong>@ActiveProducts</strong>
-            <span class="stat-link">Manage products →</span>
-        </a>
+<!-- Section 2: Brand Intro & 3x3 Food Photo Grid -->
+<section id="food-gallery" class="tt-section-py" style="background:#FFFFFF;">
+    <div class="tt-intro-head">
+        <h2 class="tt-title-2xl">@AppConstants.CompanyName®</h2>
+        <p class="tt-body-copy" style="margin:0;">Less Talkin' More Tacos ™</p>
     </div>
-    <div class="col-md-3">
-        <a class="stat-card" href="@Navigator.OrderList">
-            <span class="stat-icon">▤</span>
-            <span class="stat-label">Orders today</span>
-            <strong>@OrdersToday</strong>
-            <span class="stat-link">View orders →</span>
-        </a>
-    </div>
-    <div class="col-md-3">
-        <a class="stat-card" href="@Navigator.DeliveryManList">
-            <span class="stat-icon">➤</span>
-            <span class="stat-label">Delivery men</span>
-            <strong>@DeliveryMenCount</strong>
-            <span class="stat-link">Manage delivery →</span>
-        </a>
-    </div>
-    <div class="col-md-3">
-        <a class="stat-card" href="@Navigator.PaymentList">
-            <span class="stat-icon">◇</span>
-            <span class="stat-label">Payments</span>
-            <strong>@PaymentCount</strong>
-            <span class="stat-link">View payments →</span>
-        </a>
-    </div>
-</div>
 
-<div class="mt-4">
-    <a class="btn btn-blueTwo" href="@Navigator.KitchenBoard">Kitchen Board</a>
-    <a class="btn btn-sliverOne" href="@Navigator.CustomerMenu">Online Menu</a>
-</div>
+    <div class="tt-photo-grid">
+        @foreach (var photo in FoodGallery)
+        {
+            <button type="button"
+                    class="tt-photo-tile"
+                    aria-label="@photo.Title"
+                    @onclick="@(() => OpenLightbox(photo))">
+                <img src="@photo.ImageUrl"
+                     onerror="this.src='/images/landing/gift-cards.jpg'"
+                     alt="@photo.Title"
+                     loading="lazy" />
+                <span class="tt-photo-caption">@photo.Title</span>
+            </button>
+        }
+    </div>
+</section>
+
+<!-- Section 3: Catering & Events Split Card over Full-Bleed Photo -->
+<section id="catering" class="tt-split-band">
+    <img src="@CateringBgImage"
+         onerror="this.src='/images/landing/gift-cards.jpg'"
+         alt="Vibrant restaurant dining and fiesta spread"
+         class="tt-split-bg"
+         loading="lazy" />
+    <div class="tt-split-card">
+        <img src="@CateringCardImage"
+             onerror="this.src='/images/landing/gift-cards.jpg'"
+             alt="Catering taco platters and fresh salsas"
+             class="tt-split-card-img"
+             loading="lazy" />
+        <div class="tt-split-card-body">
+            <h2 class="tt-title-2xl">Catering &amp; Events</h2>
+            <p class="tt-body-copy" style="margin:0;">
+                Make your next celebration unforgettable with custom taco bars, slow-braised birria trays, crispy churros, and signature house salsas — crafted fresh for office lunches, weddings, and private fiestas.
+            </p>
+            <button type="button" class="tt-btn-primary tt-btn-primary-lg" @onclick="@(() => OpenActionModal("Catering"))">
+                <span>Arrange Your Fiesta!</span>
+                <span aria-hidden="true">›</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Section 4: Mobile App Promo Banner -->
+<section id="app-promo" class="tt-app-banner">
+    <div class="tt-app-stage">
+        <div class="tt-app-copy">
+            <h2 class="tt-title-2xl">Get our free app</h2>
+            <p class="tt-body-copy" style="margin:0;">
+                Get promotions, track orders, and reorder favorites in seconds.
+            </p>
+            <div class="tt-store-badges">
+                <button type="button" class="tt-store-badge" style="border:0; cursor:pointer;" @onclick="@(() => OpenActionModal("App"))">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+                    <span>App Store</span>
+                </button>
+                <button type="button" class="tt-store-badge" style="border:0; cursor:pointer;" @onclick="@(() => OpenActionModal("App"))">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.34V3.154c0-.517.224-.998.61-1.34zm11.27 11.272l2.826 2.827-10.95 6.322 8.124-9.149zm3.876-2.238l2.587 1.494c.875.505.875 1.768 0 2.273l-2.587 1.494-3.11-3.11 3.11-3.151zM6.756 1.765l10.95 6.322-2.826 2.827-8.124-9.149z"/></svg>
+                    <span>Google Play</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="tt-app-mockup-wrap">
+            <div class="tt-app-phone">
+                <img src="/images/landing/app-mockup.jpg"
+                     alt="@AppConstants.CompanyName mobile app preview"
+                     style="width:100%; height:auto; display:block;" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 5: Food Truck / Private Events Split Card -->
+<section id="food-truck" class="tt-split-band">
+    <img src="@FoodTruckBgImage"
+         onerror="this.src='/images/landing/gift-cards.jpg'"
+         alt="Outdoor taco street food festival"
+         class="tt-split-bg"
+         loading="lazy" />
+    <div class="tt-split-card">
+        <img src="@FoodTruckCardImage"
+             onerror="this.src='/images/landing/gift-cards.jpg'"
+             alt="@AppConstants.CompanyName Food Truck service"
+             class="tt-split-card-img"
+             loading="lazy" />
+        <div class="tt-split-card-body">
+            <h2 class="tt-title-2xl">@AppConstants.CompanyName Food Truck</h2>
+            <p class="tt-body-copy" style="margin:0;">
+                Taco Tuesday? How About Taco Every Day. Bring our vibrant mobile kitchen straight to your block party, campus festival, or private gathering with freshly pressed tacos made to order.
+            </p>
+            <button type="button" class="tt-btn-primary tt-btn-primary-lg" @onclick="@(() => OpenActionModal("FoodTruck"))">
+                <span>Plan Your Food Truck Event!</span>
+                <span aria-hidden="true">›</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Section 6: Locations Headline & 3x3 Dining Gallery -->
+<section id="dining-gallery" class="tt-section-py" style="background:#FFFFFF;">
+    <div class="tt-intro-head" style="max-width:780px; margin:0 auto 32px;">
+        <h2 class="tt-title-2xl" style="text-wrap:balance;">
+            Netrakona, Dhaka, Chattogram, Sylhet, Rajshahi and growing!
+        </h2>
+    </div>
+
+    <div class="tt-photo-grid">
+        @foreach (var photo in LocationGallery)
+        {
+            <button type="button"
+                    class="tt-photo-tile"
+                    aria-label="@photo.Title"
+                    @onclick="@(() => OpenLightbox(photo))">
+                <img src="@photo.ImageUrl"
+                     onerror="this.src='/images/landing/gift-cards.jpg'"
+                     alt="@photo.Title"
+                     loading="lazy" />
+                <span class="tt-photo-caption">@photo.Title</span>
+            </button>
+        }
+    </div>
+</section>
+
+<!-- Section 7: Featured Menu Carousel -->
+<section id="featured" class="tt-section-py" style="background:#FFFFFF;">
+    <div class="tt-container">
+        <div class="tt-carousel-header">
+            <h2 class="tt-title-2xl">Featured</h2>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button type="button"
+                        class="tt-circle-btn"
+                        style="width:40px; height:40px;"
+                        aria-label="Scroll featured left"
+                        @onclick="@(() => ScrollCarouselAsync(-320))">‹</button>
+                <button type="button"
+                        class="tt-circle-btn"
+                        style="width:40px; height:40px;"
+                        aria-label="Scroll featured right"
+                        @onclick="@(() => ScrollCarouselAsync(320))">›</button>
+                <a href="@Navigator.CustomerMenu" class="tt-btn-outline">
+                    <span>View menu</span>
+                    <span aria-hidden="true">›</span>
+                </a>
+            </div>
+        </div>
+
+        <div id="tt-featured-track" class="tt-carousel-track">
+            @foreach (var item in FeaturedItems)
+            {
+                <div class="tt-featured-card">
+                    <div class="tt-featured-img-box">
+                        <img src="@item.ImageUrl"
+                             onerror="this.src='/images/landing/gift-cards.jpg'"
+                             alt="@item.Name"
+                             loading="lazy" />
+                        <button type="button"
+                                class="tt-quick-add-btn"
+                                title="Quick add @item.Name"
+                                aria-label="Quick add @item.Name"
+                                @onclick="@(() => QuickAddFeaturedAsync(item))">
+                            +
+                        </button>
+                    </div>
+                    <div class="tt-featured-name">@item.Name</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Section 8: Gift Cards Split -->
+<section id="gift-cards" class="tt-section-py" style="background:#FFFFFF;">
+    <div class="tt-container">
+        <div class="tt-gift-split">
+            <div class="tt-gift-copy">
+                <h2 class="tt-title-2xl">Gift Cards</h2>
+                <p class="tt-body-copy" style="margin:0;">
+                    Share the flavor of crispy birria tacos, loaded nachos, and hand-rolled churros with someone special. Instant digital delivery for birthdays, thank-yous, and Taco Tuesday fans.
+                </p>
+                <button type="button" class="tt-btn-primary tt-btn-primary-lg" @onclick="@(() => OpenActionModal("GiftCard"))">
+                    <span>Explore Gift Cards</span>
+                    <span aria-hidden="true">›</span>
+                </button>
+            </div>
+
+            <div class="tt-gift-photo">
+                <img src="/images/landing/gift-cards.jpg" alt="Crispy birria tacos with consomme" loading="lazy" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 9: Frequently Asked Questions -->
+<section id="faq" class="tt-section-py" style="background:#FFFFFF;">
+    <div class="tt-container">
+        <h2 class="tt-title-2xl">Frequently asked questions</h2>
+
+        <div class="tt-faq-list">
+            @foreach (var faq in FaqItems)
+            {
+                <details class="tt-faq-item">
+                    <summary>
+                        <span>@faq.Question</span>
+                        <svg class="tt-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </summary>
+                    <div class="tt-faq-answer">@faq.Answer</div>
+                </details>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Section 10: Interactive Our Locations -->
+<section id="locations" class="tt-section-py" style="background:#FFFFFF;">
+    <div class="tt-container">
+        <div class="tt-loc-header">
+            <h2 class="tt-title-2xl">Our locations</h2>
+            <div class="tt-circle-nav">
+                <button type="button" class="tt-circle-btn" aria-label="Previous location" @onclick="PrevLocationAsync">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="tt-circle-btn" aria-label="Next location" @onclick="NextLocationAsync">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tt-loc-tabs" class="tt-loc-tabs" role="tablist" aria-label="Restaurant locations">
+            @for (var i = 0; i < Locations.Count; i++)
+            {
+                var idx = i;
+                var loc = Locations[idx];
+                <button type="button"
+                        role="tab"
+                        aria-selected="@(idx == m_SelectedLocationIndex)"
+                        class="tt-loc-tab @(idx == m_SelectedLocationIndex ? "active" : "")"
+                        @onclick="@(() => SelectLocation(idx))">
+                    @loc.TabName
+                </button>
+            }
+        </div>
+
+        @{
+            var current = SelectedLocation;
+        }
+        <div class="tt-loc-card">
+            <a href="@current.DirectionsUrl" target="_blank" rel="noopener" class="tt-loc-map" aria-label="Map for @current.FullName">
+                <img src="/images/landing/location-map.svg" alt="Location map for @current.FullName" loading="lazy" />
+                <div class="tt-loc-pin" title="@current.FullName">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21z"/>
+                        <circle cx="12" cy="9.5" r="2.5"/>
+                    </svg>
+                </div>
+            </a>
+
+            <div class="tt-loc-info">
+                @if (!m_ShowHours)
+                {
+                    <div class="tt-loc-top">
+                        <div>
+                            <div style="font-size:14px; font-weight:500; color:var(--tt-text-secondary); margin-bottom:4px;">@AppConstants.CompanyName</div>
+                            <h3 class="tt-title-2xl" style="font-size:24px; line-height:30px;">@current.FullName</h3>
+                        </div>
+                        <a href="@current.DirectionsUrl" target="_blank" rel="noopener" class="tt-btn-outline">Get directions</a>
+                    </div>
+
+                    <div class="tt-loc-meta-grid">
+                        <div>
+                            <div style="font-size:13px; color:var(--tt-text-placeholder); margin-bottom:6px; font-weight:600;">Address</div>
+                            <div style="font-size:15px; line-height:22px; color:var(--tt-text-primary); font-weight:500;">@current.AddressLine1</div>
+                            <div style="font-size:15px; line-height:22px; color:var(--tt-text-secondary);">@current.AddressLine2</div>
+                        </div>
+                        <div>
+                            <div style="font-size:13px; color:var(--tt-text-placeholder); margin-bottom:6px; font-weight:600;">Contact</div>
+                            <div><a href="tel:@current.PhoneHref" style="font-size:15px; line-height:22px; color:var(--tt-text-primary); font-weight:500;">@current.Phone</a></div>
+                            <div><a href="mailto:@current.Email" style="font-size:15px; line-height:22px; color:var(--tt-text-secondary); text-decoration:underline;">@current.Email</a></div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div>
+                        <div class="tt-loc-top" style="margin-bottom:14px;">
+                            <div>
+                                <div style="font-size:14px; font-weight:500; color:var(--tt-text-secondary); margin-bottom:4px;">@AppConstants.CompanyName</div>
+                                <h3 class="tt-title-2xl" style="font-size:24px; line-height:30px;">Weekly Hours — @current.TabName</h3>
+                            </div>
+                        </div>
+                        <table class="tt-hours-table">
+                            <tbody>
+                                @foreach (var day in current.WeeklyHours)
+                                {
+                                    <tr class="@(day.Day == DateTime.Now.DayOfWeek ? "is-today" : "")">
+                                        <td>@day.Label</td>
+                                        <td>@day.Hours</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                <div>
+                    <div class="tt-loc-divider" style="margin-bottom:18px;"></div>
+                    <div class="tt-loc-bottom">
+                        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                            <span style="font-size:15px; font-weight:500; color:var(--tt-text-primary);">Today: @current.TodayHours</span>
+                            <button type="button"
+                                    style="background:transparent; border:0; padding:0; font-size:15px; font-weight:600; color:var(--tt-text-secondary); text-decoration:underline; cursor:pointer;"
+                                    @onclick="ToggleHoursView">
+                                @(m_ShowHours ? "See info" : "See hours")
+                            </button>
+                        </div>
+
+                        <a href="@Navigator.CustomerMenu" class="tt-btn-primary">Order online</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox Modal for Galleries -->
+@if (m_LightboxPhoto is not null)
+{
+    <div class="tt-modal-backdrop" @onclick="CloseLightbox">
+        <div class="tt-lightbox-card" @onclick:stopPropagation="true">
+            <img src="@m_LightboxPhoto.ImageUrl"
+                 onerror="this.src='/images/landing/gift-cards.jpg'"
+                 alt="@m_LightboxPhoto.Title"
+                 style="width:100%; max-height:76vh; object-fit:cover; display:block;" />
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 22px; color:#FFFFFF;">
+                <span style="font-size:16px; font-weight:600;">@m_LightboxPhoto.Title</span>
+                <button type="button" class="tt-btn-outline" style="min-height:36px;" @onclick="CloseLightbox">Close</button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Interactive Action Modal (Catering / Food Truck / Gift Card / App) -->
+@if (!string.IsNullOrEmpty(m_ActionModal))
+{
+    <div class="tt-modal-backdrop" @onclick="CloseActionModal">
+        <div class="tt-modal-card" @onclick:stopPropagation="true">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 class="tt-title-2xl" style="font-size:24px; line-height:30px;">@ActionModalTitle</h3>
+                <button type="button" class="tt-btn-outline" style="min-height:36px; padding:4px 12px;" @onclick="CloseActionModal">Close</button>
+            </div>
+
+            @if (m_ActionModal is "Catering" or "FoodTruck")
+            {
+                @if (m_InquirySubmitted)
+                {
+                    <div style="padding:18px; border-radius:16px; background:#EDFBEF; border:1px solid #BCEBC2; color:#0D0D0D; margin-bottom:16px;">
+                        <strong>Thank you!</strong> Your @(m_ActionModal == "Catering" ? "catering" : "food truck") request has been received. Our events coordinator will reach out within 24 hours.
+                    </div>
+                    <button type="button" class="tt-btn-primary" @onclick="CloseActionModal">Done</button>
+                }
+                else
+                {
+                    <p class="tt-body-copy" style="margin-bottom:16px;">Tell us about your event and we will prepare a custom taco &amp; grill package.</p>
+                    <div style="display:grid; gap:12px;">
+                        <input type="text" class="form-control" placeholder="Your name" @bind="m_InquiryName" />
+                        <input type="email" class="form-control" placeholder="Email address" @bind="m_InquiryEmail" />
+                        <input type="number" class="form-control" placeholder="Estimated guest count (e.g. 50)" @bind="m_InquiryGuests" />
+                        <textarea class="form-control" rows="3" placeholder="Event date, location & notes" @bind="m_InquiryNotes"></textarea>
+                        <button type="button" class="tt-btn-primary tt-btn-primary-lg" @onclick="SubmitInquiry">Send Request ›</button>
+                    </div>
+                }
+            }
+            else if (m_ActionModal == "GiftCard")
+            {
+                <p class="tt-body-copy" style="margin-bottom:16px;">Select an e-gift card amount to share with friends or colleagues.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+                    @foreach (var amt in new[] { 25, 50, 100, 150 })
+                    {
+                        <button type="button"
+                                class="@(m_GiftAmount == amt ? "tt-btn-primary" : "tt-btn-outline")"
+                                @onclick="@(() => m_GiftAmount = amt)">
+                            $@amt
+                        </button>
+                    }
+                </div>
+                <a href="@Navigator.CustomerMenu" class="tt-btn-primary tt-btn-primary-lg" @onclick="CloseActionModal">
+                    Continue with $@m_GiftAmount Card ›
+                </a>
+            }
+            else if (m_ActionModal == "App")
+            {
+                <p class="tt-body-copy" style="margin-bottom:16px;">Order ahead, earn loyalty points on every taco, and track live kitchen and rider progress right from your phone.</p>
+                <div style="padding:18px; border-radius:16px; background:var(--tt-bg-tertiary); display:flex; align-items:center; justify-content:space-between; gap:16px;">
+                    <div>
+                        <div style="font-weight:700;">@AppConstants.CompanyName Mobile Web App</div>
+                        <div style="font-size:14px; color:var(--tt-text-secondary);">Works instantly in your browser too.</div>
+                    </div>
+                    <a href="@Navigator.CustomerMenu" class="tt-btn-primary" @onclick="CloseActionModal">Open Menu ›</a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Toast for quick-add feedback -->
+@if (!string.IsNullOrEmpty(m_ToastMessage))
+{
+    <div class="tt-toast">
+        <span>@m_ToastMessage</span>
+        <a href="@Navigator.CustomerCheckout" style="color:#06CF06; font-weight:700;">Checkout ›</a>
+    </div>
+}

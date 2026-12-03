@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <rect width="600" height="420" fill="#F2F3F5"/>
+  <!-- Soft park patches -->
+  <path d="M20 35 L155 35 L140 135 L20 120 Z" fill="#DCF2E4"/>
+  <path d="M410 250 L575 265 L575 390 L395 390 Z" fill="#DCF2E4"/>
+  <path d="M265 18 L375 18 L360 95 L255 95 Z" fill="#E3F5E9"/>
+  <!-- City blocks -->
+  <rect x="40" y="155" width="95" height="75" rx="6" fill="#E6E8EC"/>
+  <rect x="170" y="145" width="110" height="85" rx="6" fill="#E6E8EC"/>
+  <rect x="315" y="120" width="120" height="90" rx="6" fill="#E6E8EC"/>
+  <rect x="465" y="65" width="105" height="110" rx="6" fill="#E6E8EC"/>
+  <rect x="55" y="265" width="120" height="105" rx="6" fill="#E6E8EC"/>
+  <rect x="205" y="260" width="135" height="115" rx="6" fill="#E6E8EC"/>
+  <!-- Main avenues & streets -->
+  <path d="M0 135 Q 240 115 600 185" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+  <path d="M0 245 Q 290 230 600 225" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+  <path d="M155 0 L185 420" stroke="#FFFFFF" stroke-width="14"/>
+  <path d="M300 0 L290 420" stroke="#FFFFFF" stroke-width="16"/>
+  <path d="M450 0 L435 420" stroke="#FFFFFF" stroke-width="12"/>
+  <path d="M0 60 L600 40" stroke="#FFFFFF" stroke-width="10"/>
+  <path d="M0 365 L600 340" stroke="#FFFFFF" stroke-width="12"/>
+  <!-- Subtle water channel -->
+  <path d="M510 0 Q 545 140 520 420" stroke="#D4E8F7" stroke-width="22" stroke-linecap="round"/>
+</svg>

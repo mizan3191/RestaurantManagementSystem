@@ -3,4 +3,9 @@
 <_DataFormTitle Title="Access Denied" />
 
 <div class="alert alert-warning">Your role does not have permission to view this page.</div>
-<a class="btn btn-sliverOne" href="@Navigator.Dashboard">Back to dashboard</a>
+<div class="flex gap-2">
+    <a class="btn btn-sliverOne" href="@Navigator.Home">Back to Home</a>
+    <AuthorizeView Roles="Admin,Manager,Cashier,DeliveryMan">
+        <a class="btn btn-blueTwo" href="@Navigator.Dashboard">Back to dashboard</a>
+    </AuthorizeView>
+</div>

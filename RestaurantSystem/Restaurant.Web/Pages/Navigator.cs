@@ -3,7 +3,8 @@ namespace Restaurant.Web.Pages;
 /// <summary>Never hardcode page URLs in markup — use these constants.</summary>
 public static class Navigator
 {
-    public const string Dashboard = "/";
+    public const string Home = "/";
+    public const string Dashboard = "/Dashboard";
     public const string Login = "/Security/Login";
     public const string Logout = "/auth/logout";
     public const string AccessDenied = "/Security/AccessDenied";

@@ -1,0 +1,57 @@
+@page "/Dashboard"
+@attribute [Authorize(Roles = "Admin,Manager,Cashier,DeliveryMan")]
+@inherits SecurityPage
+
+<_DataFormTitle Title="Restaurant Dashboard" />
+
+<section class="rms-hero">
+    <div>
+        <div class="hero-eyebrow">ARVEX · NETRAKONA</div>
+        <h2>Good to see you.</h2>
+        <p>Your restaurant, from counter to kitchen to doorstep — all in one place.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn-brownTwo" href="@Navigator.OrderNew">+ New Order</a>
+        <a class="btn btn-sliverOne" href="@Navigator.DeliveryBoard">Delivery Board</a>
+    </div>
+</section>
+
+<div class="row g-3">
+    <div class="col-md-3">
+        <a class="stat-card" href="@Navigator.ProductList">
+            <span class="stat-icon">◈</span>
+            <span class="stat-label">Active products</span>
+            <strong>@ActiveProducts</strong>
+            <span class="stat-link">Manage products →</span>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a class="stat-card" href="@Navigator.OrderList">
+            <span class="stat-icon">▤</span>
+            <span class="stat-label">Orders today</span>
+            <strong>@OrdersToday</strong>
+            <span class="stat-link">View orders →</span>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a class="stat-card" href="@Navigator.DeliveryManList">
+            <span class="stat-icon">➤</span>
+            <span class="stat-label">Delivery men</span>
+            <strong>@DeliveryMenCount</strong>
+            <span class="stat-link">Manage delivery →</span>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a class="stat-card" href="@Navigator.PaymentList">
+            <span class="stat-icon">◇</span>
+            <span class="stat-label">Payments</span>
+            <strong>@PaymentCount</strong>
+            <span class="stat-link">View payments →</span>
+        </a>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a class="btn btn-blueTwo" href="@Navigator.KitchenBoard">Kitchen Board</a>
+    <a class="btn btn-sliverOne" href="@Navigator.CustomerMenu">Online Menu</a>
+</div>

@@ -21,6 +21,7 @@ public partial class CUSTrackOrder(ICUSCustomer customers, IDbLogger logger) : L
     [SupplyParameterFromQuery(Name = "id")]
     public int Id { get; set; }
 
+    public IList<ORD_OrderListDTO> RecentOrders { get; set; } = new List<ORD_OrderListDTO>();
     public ORD_Order? Order { get; set; }
     public DLV_DeliveryManListDTO? DeliveryMan { get; set; }
 
@@ -39,8 +40,27 @@ public partial class CUSTrackOrder(ICUSCustomer customers, IDbLogger logger) : L
         try
         {
             var userId = await CurrentUserIdAsync();
-            Order = await Task.Run(() => m_Customers.GetMyOrder(Id, userId));
-            DeliveryMan = Order is null ? null : await Task.Run(() => m_Customers.GetAssignedDeliveryMan(Id));
+            RecentOrders = await Task.Run(() => m_Customers.GetMyOrders(userId));
+
+            var targetId = Id;
+            if (targetId <= 0 && RecentOrders.Count > 0)
+            {
+                var latest = RecentOrders.FirstOrDefault(o =>
+                                 o.OrderStatus is not ("Delivered" or "Completed" or "Cancelled"))
+                             ?? RecentOrders[0];
+                targetId = latest.Id;
+                Id = targetId;
+            }
+
+            if (targetId <= 0)
+            {
+                Order = null;
+                DeliveryMan = null;
+                return;
+            }
+
+            Order = await Task.Run(() => m_Customers.GetMyOrder(targetId, userId));
+            DeliveryMan = Order is null ? null : await Task.Run(() => m_Customers.GetAssignedDeliveryMan(targetId));
         }
         catch (Exception ex)
         {
@@ -49,22 +69,18 @@ public partial class CUSTrackOrder(ICUSCustomer customers, IDbLogger logger) : L
         }
     }
 
+    private async Task OnOrderChanged(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var selectedId) && selectedId > 0)
+        {
+            Id = selectedId;
+            await RefreshAsync();
+        }
+    }
+
     private static bool StepReached(OrderStatus current, OrderStatus step)
     {
         if (current == OrderStatus.Cancelled) return false;
         return (int)current >= (int)step;
     }
-
-    private static string StatusBadge(OrderStatus status) => status switch
-    {
-        OrderStatus.Pending => "bg-warning text-dark",
-        OrderStatus.Confirmed => "bg-primary",
-        OrderStatus.Preparing => "bg-info text-dark",
-        OrderStatus.Ready => "bg-success",
-        OrderStatus.OutForDelivery => "bg-dark",
-        OrderStatus.Delivered => "bg-success",
-        OrderStatus.Completed => "bg-secondary",
-        OrderStatus.Cancelled => "bg-danger",
-        _ => "bg-secondary"
-    };
 }
