@@ -73,6 +73,10 @@
                                 {
                                     <a href="@Navigator.CustomerOrders" class="tt-nav-popover-item" @onclick="@(() => m_MoreOpen = false)">My Orders</a>
                                     <a href="@Navigator.CustomerTrack" class="tt-nav-popover-item" @onclick="@(() => m_MoreOpen = false)">Track Order</a>
+                                    @if (!m_IsStaff)
+                                    {
+                                        <button type="button" class="tt-nav-popover-item" @onclick="OpenSupportChatAsync">💬 Support Chat</button>
+                                    }
                                     <a href="@Navigator.Logout" class="tt-nav-popover-item" @onclick="@(() => m_MoreOpen = false)">Sign out</a>
                                 }
                             </div>
@@ -152,6 +156,9 @@
                     <a href="@Navigator.CustomerTrack" class="tt-side-link @(IsCurrentPath(Navigator.CustomerTrack) ? "active" : "")" @onclick="CloseSideDrawer">
                         <span>Track Order</span><span>›</span>
                     </a>
+                    <a href="@Navigator.CustomerChat" class="tt-side-link @(IsCurrentPath(Navigator.CustomerChat) ? "active" : "")" @onclick="CloseSideDrawer">
+                        <span>💬 Support Chat</span><span>›</span>
+                    </a>
                     @if (m_IsStaff)
                     {
                         <a href="@Navigator.Dashboard" class="tt-side-link" @onclick="CloseSideDrawer">
@@ -185,6 +192,10 @@
             {
                 <a href="@Navigator.CustomerOrders" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">My Orders <span>›</span></a>
                 <a href="@Navigator.CustomerTrack" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">Track Order <span>›</span></a>
+                @if (!m_IsStaff)
+                {
+                    <button type="button" class="tt-mobile-drawer-link" @onclick="OpenSupportChatFromMobileAsync">💬 Support Chat <span>›</span></button>
+                }
                 @if (m_IsStaff)
                 {
                     <a href="@Navigator.Dashboard" class="tt-mobile-drawer-link" @onclick="CloseMobileMenu">Admin Panel <span>›</span></a>
@@ -291,6 +302,9 @@
             <span aria-hidden="true">›</span>
         </a>
     </div>
+
+    @* Customer chat widget — shows only for Customer role *@
+    <CustomerChatWidget @rendermode="InteractiveServer" />
 
     @if (!string.IsNullOrEmpty(m_ActiveModal))
     {
@@ -437,6 +451,18 @@
     private void CloseMobileMenu() => m_MobileOpen = false;
     private void ToggleSideDrawer() => m_SideDrawerOpen = !m_SideDrawerOpen;
     private void CloseSideDrawer() => m_SideDrawerOpen = false;
+
+    private async Task OpenSupportChatAsync()
+    {
+        m_MoreOpen = false;
+        await JS.InvokeVoidAsync("rmsOpenSupportChat");
+    }
+
+    private async Task OpenSupportChatFromMobileAsync()
+    {
+        CloseMobileMenu();
+        await OpenSupportChatAsync();
+    }
 
     private async Task ScrollToSectionAsync(string id)
     {

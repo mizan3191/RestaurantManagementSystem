@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Domain.ADM;
+using Restaurant.Domain.CHT;
 using Restaurant.Domain.CUS;
 using Restaurant.Domain.DLV;
 using Restaurant.Domain.MENU;
@@ -44,6 +45,11 @@ public class RestaurantDbConModel : IdentityDbContext<ApplicationUser>
     public DbSet<ADM_AuditLog> ADM_AuditLogs { get; set; }
     public DbSet<ADM_ErrorLog> ADM_ErrorLogs { get; set; }
     public DbSet<ADM_UserMenuPermission> ADM_UserMenuPermissions { get; set; }
+    public DbSet<ADM_ProjectDocument> ADM_ProjectDocuments { get; set; }
+
+    // CHAT
+    public DbSet<CHT_Conversation> CHT_Conversations { get; set; }
+    public DbSet<CHT_Message> CHT_Messages { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -91,6 +97,13 @@ public class RestaurantDbConModel : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<PAY_Payment>()
             .HasOne<ORD_Order>().WithMany()
             .HasForeignKey(p => p.OrderId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<CHT_Message>()
+            .HasOne(m => m.Conversation).WithMany(c => c.Messages)
+            .HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<CHT_Conversation>()
+            .HasIndex(c => c.CustomerId).IsUnique();
 
         // Money columns: one rule for every decimal property.
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

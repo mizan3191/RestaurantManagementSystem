@@ -19,15 +19,30 @@ public partial class CUSMenu(
     private readonly Dictionary<int, int> m_VisibleCount = new();
     private int m_ActiveCategoryId;
     private string? m_ToastMessage;
+    private DotNetObjectReference<CUSMenu>? m_ScrollSpyRef;
+    private bool m_CenterActiveChip;
 
     private static readonly string[] s_MenuImages =
     [
-        "/images/landing/gift-cards.jpg",
-        "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1464219222984-216ebffaaf85?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1636552551853-e1e621817222?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1666025959946-f53c44d972d4?auto=format&fit=crop&w=900&q=80"
+        "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=900&q=80"
     ];
+
+    private static readonly string[] s_CategoryAccents =
+    [
+        "#0b6b46", // emerald
+        "#b45309", // amber
+        "#9f1239", // wine
+        "#0e7490", // teal
+        "#7c3aed", // plum
+        "#a16207"  // gold-brown
+    ];
+
+    public TimeSpan NowTimeOfDay => DateTime.Now.TimeOfDay;
 
     public IList<MNU_Category> Categories { get; set; } = new List<MNU_Category>();
     public IList<MNU_ProductListDTO> Products { get; set; } = new List<MNU_ProductListDTO>();
@@ -68,8 +83,57 @@ public partial class CUSMenu(
         }
     }
 
-    private static string MenuImageFor(int productId) =>
-        s_MenuImages[Math.Abs(productId) % s_MenuImages.Length];
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                m_ScrollSpyRef ??= DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("rmsMenuScrollSpy.init", m_ScrollSpyRef);
+            }
+            catch (Exception ex)
+            {
+                // Highlighting is cosmetic — never break the menu page because of it.
+                m_Log.CriticalEntry("menu", ex.ToString(), CurrentPath);
+            }
+
+            return;
+        }
+
+        if (!m_CenterActiveChip)
+            return;
+
+        m_CenterActiveChip = false;
+        try
+        {
+            await JS.InvokeVoidAsync("rmsCenterCategoryChip");
+        }
+        catch
+        {
+            // Scrolling the chip rail is cosmetic only.
+        }
+    }
+
+    /// <summary>Called from the scroll-spy script when the visible category changes.</summary>
+    [JSInvokable]
+    public Task SetActiveCategoryFromScroll(int categoryId)
+    {
+        if (m_ActiveCategoryId == categoryId)
+            return Task.CompletedTask;
+
+        m_ActiveCategoryId = categoryId;
+        m_CenterActiveChip = true;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private static string MenuImageFor(MNU_ProductListDTO product) =>
+        product.HasImage
+            ? $"/api/product-image/{product.Id}"
+            : s_MenuImages[Math.Abs(product.Id) % s_MenuImages.Length];
+
+    private static string CategoryAccent(int categoryId) =>
+        s_CategoryAccents[Math.Abs(categoryId) % s_CategoryAccents.Length];
 
     private static string CategorySectionId(int categoryId) =>
         categoryId == -1 ? "cat-combo" : $"cat-{categoryId}";
@@ -77,7 +141,28 @@ public partial class CUSMenu(
     private async Task ScrollToCategoryAsync(int categoryId)
     {
         m_ActiveCategoryId = categoryId;
-        await JS.InvokeVoidAsync("rmsScrollTo", CategorySectionId(categoryId));
+        m_CenterActiveChip = true;
+
+        try
+        {
+            await JS.InvokeVoidAsync("rmsMenuScrollSpy.scrollTo", CategorySectionId(categoryId));
+        }
+        catch (Exception ex)
+        {
+            m_Log.CriticalEntry("menu", ex.ToString(), CurrentPath);
+        }
+    }
+
+    private async Task ScrollCategoriesAsync(int delta)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("ttScrollContainer", "rms-cat-track", delta);
+        }
+        catch (Exception ex)
+        {
+            m_Log.CriticalEntry("menu", ex.ToString(), CurrentPath);
+        }
     }
 
     private void ShowMore(int categoryId, int total)
@@ -106,6 +191,12 @@ public partial class CUSMenu(
     {
         try
         {
+            if (!MNU_Availability.IsAvailableAt(product.AvailableFrom, product.AvailableTo, DateTime.Now.TimeOfDay))
+            {
+                ShowToast($"{product.Name} is not available right now.");
+                return;
+            }
+
             var sizeId = SelectedSizes.GetValueOrDefault(product.Id);
             var extra = sizeId > 0
                 ? SizeOptions.GetValueOrDefault(product.Id)?.FirstOrDefault(s => s.Id == sizeId)?.AdditionalPrice ?? 0m
@@ -152,5 +243,16 @@ public partial class CUSMenu(
     public void Dispose()
     {
         m_Cart.OnChange -= OnCartChanged;
+        m_ScrollSpyRef?.Dispose();
+        m_ScrollSpyRef = null;
+
+        try
+        {
+            _ = JS.InvokeVoidAsync("rmsMenuScrollSpy.dispose");
+        }
+        catch
+        {
+            // The circuit may already be gone during navigation.
+        }
     }
 }

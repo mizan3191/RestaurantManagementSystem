@@ -1,6 +1,8 @@
-@page "/MENU/ProductSizeList"
+﻿@page "/MENU/ProductSizeList"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Radzen
+@using Radzen.Blazor
 
 <_DataFormTitle Title="Product Sizes" />
 
@@ -11,28 +13,41 @@
     <div class="alert alert-danger">@ErrorMessage</div>
 }
 
-@if (SizeList.Count > 0)
-{
-    <table class="table table-sm table-striped">
-        <thead><tr><th>Product</th><th>Size</th><th>Additional Price</th><th>Active</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var size in SizeList)
-            {
-                <tr>
-                    <td>@ProductName(size.ProductId)</td>
-                    <td>@size.SizeName</td>
-                    <td>@size.AdditionalPrice.ToString("C")</td>
-                    <td>@size.IsActive</td>
-                    <td>
-                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.ProductSizeEdit}?id={size.Id}")">Edit</a>
-                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(size)">@(size.IsActive ? "Deactivate" : "Activate")</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <div><_EmptyGrid /></div>
-}
+<RadzenDataGrid Data="@SizeList"
+                TItem="Restaurant.Domain.MENU.MNU_ProductSize"
+                AllowFiltering="true"
+                AllowSorting="true"
+                AllowPaging="true"
+                PageSize="20"
+                FilterMode="FilterMode.SimpleWithMenu"
+                PagerHorizontalAlign="HorizontalAlign.Left"
+                ShowPagingSummary="true"
+                class="rz-shadow-2">
+    <Columns>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductSize"
+                              Property="ProductId" Title="Product" Width="200px">
+            <Template Context="row">@ProductName(row.ProductId)</Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductSize"
+                              Property="SizeName" Title="Size" Width="100px" />
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductSize"
+                              Property="AdditionalPrice" Title="Add. Price" Width="130px" FormatString="{0:C}" />
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductSize"
+                              Property="IsActive" Title="Active" Width="90px">
+            <Template Context="row">
+                <span class="badge @(row.IsActive ? "bg-success" : "bg-secondary")">
+                    @(row.IsActive ? "Yes" : "No")
+                </span>
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductSize"
+                              Title="Actions" Filterable="false" Sortable="false" Width="160px">
+            <Template Context="row">
+                <a class="btn btn-sm btn-edit me-1" href="@($"{Navigator.ProductSizeEdit}?id={row.Id}")">Edit</a>
+                <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(row)">
+                    @(row.IsActive ? "Deactivate" : "Activate")
+                </button>
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>

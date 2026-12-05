@@ -1,6 +1,7 @@
 @page "/MENU/ProductEdit"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Microsoft.AspNetCore.Components.Forms
 
 <_DataFormTitle Title="@(IsEdit ? "Edit Product" : "New Product")" />
 
@@ -31,11 +32,56 @@
     </div>
     <div class="row mb-2">
         <label class="col-sm-2 col-form-label">Has Size</label>
-        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.HasSize" /></div>
+        <div class="col-sm-6 d-flex align-items-center">
+            <InputCheckbox class="form-check-input" @bind-Value="Model.HasSize" />
+        </div>
     </div>
     <div class="row mb-2">
         <label class="col-sm-2 col-form-label">Active</label>
-        <div class="col-sm-6"><InputCheckbox class="form-check-input" @bind-Value="Model.IsActive" /></div>
+        <div class="col-sm-6 d-flex align-items-center">
+            <InputCheckbox class="form-check-input" @bind-Value="Model.IsActive" />
+        </div>
+    </div>
+
+    <div class="row mb-2">
+        <label class="col-sm-2 col-form-label">Serving hours</label>
+        <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div>
+                    <div class="form-text mt-0 mb-1">Available from</div>
+                    <input type="time" class="form-control" value="@AvailableFromText" @onchange="OnAvailableFromChanged" />
+                </div>
+                <span class="text-muted pt-3">to</span>
+                <div>
+                    <div class="form-text mt-0 mb-1">Available until</div>
+                    <input type="time" class="form-control" value="@AvailableToText" @onchange="OnAvailableToChanged" />
+                </div>
+            </div>
+            <div class="form-text">
+                Leave both empty for all-day availability. Example: 06:00 – 11:00 for breakfast-only
+                items, or 12:00 – 23:59 for items that start after noon.
+            </div>
+        </div>
+    </div>
+
+    @* ── Image ───────────────────────────────────────────────────────────── *@
+    <div class="row mb-3">
+        <label class="col-sm-2 col-form-label">Image</label>
+        <div class="col-sm-6">
+            @if (!string.IsNullOrWhiteSpace(PreviewUrl))
+            {
+                <div class="mb-2">
+                    <img src="@PreviewUrl"
+                         alt="Product image"
+                         style="max-height:160px;max-width:100%;border-radius:8px;border:1px solid #dee2e6;object-fit:cover;" />
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm mb-2" @onclick="RemoveImage">
+                    🗑 Remove image
+                </button>
+            }
+            <InputFile accept="image/*" OnChange="OnImageSelectedAsync" class="form-control form-control-sm" />
+            <div class="form-text">JPG, PNG, WebP — max 5 MB. Replaces existing image on save.</div>
+        </div>
     </div>
 
     @if (!string.IsNullOrWhiteSpace(ErrorMessage))

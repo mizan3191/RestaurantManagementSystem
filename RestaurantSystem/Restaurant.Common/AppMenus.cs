@@ -48,6 +48,9 @@ public static class AppMenus
     public const string DeliveryManList = "ADM.DeliveryManList";
     public const string AuditLogList = "ADM.AuditLogList";
     public const string ErrorLogList = "ADM.ErrorLogList";
+    public const string DocumentList = "ADM.DocumentList";
+    public const string StaffChat      = "CHT.StaffChat";
+    public const string CustomerChat   = "CHT.CustomerChat";
 
     private static readonly string[] s_Manager = { AppConstants.Admin, AppConstants.Manager };
     private static readonly string[] s_Counter = { AppConstants.Admin, AppConstants.Manager, AppConstants.Cashier };
@@ -55,6 +58,8 @@ public static class AppMenus
         { AppConstants.Admin, AppConstants.Manager, AppConstants.Cashier, AppConstants.Customer };
     private static readonly string[] s_Delivery =
         { AppConstants.Admin, AppConstants.Manager, AppConstants.DeliveryMan };
+    private static readonly string[] s_Staff =
+        { AppConstants.Admin, AppConstants.Manager, AppConstants.Cashier, AppConstants.DeliveryMan };
 
     public static readonly IReadOnlyList<MenuDefinition> All = new[]
     {
@@ -82,6 +87,8 @@ public static class AppMenus
             new[] { "/CUS/Checkout" }),
         new MenuDefinition(CustomerOrders, "ONLINE", "My Orders", "/CUS/MyOrders", s_Online,
             new[] { "/CUS/TrackOrder" }),
+        new MenuDefinition(CustomerChat, "ONLINE", "Support Chat", "/CHT/Chat",
+            new[] { AppConstants.Customer }),
         new MenuDefinition(MyLocation, "ONLINE", "My Location (Delivery Man)", "/DLV/MyLocation", s_Delivery),
 
         new MenuDefinition(UserMenuAccess, "ADMIN", "User Menu Access", "/ADM/UserMenuAccess", s_Manager),
@@ -94,7 +101,9 @@ public static class AppMenus
         new MenuDefinition(DeliveryManList, "ADMIN", "Delivery Men", "/DLV/DeliveryManList", s_Manager,
             new[] { "/DLV/DeliveryManEdit" }),
         new MenuDefinition(AuditLogList, "ADMIN", "Audit Log", "/ADM/AuditLogList", s_Manager),
-        new MenuDefinition(ErrorLogList, "ADMIN", "Error Logs", "/ADM/ErrorLogList", s_Manager)
+        new MenuDefinition(ErrorLogList, "ADMIN", "Error Logs", "/ADM/ErrorLogList", s_Manager),
+        new MenuDefinition(DocumentList, "ADMIN", "Landing Page Images", "/ADM/DocumentList", s_Manager),
+        new MenuDefinition(StaffChat,    "ADMIN", "Customer Support Chat", "/CHT/StaffChat", s_Staff)
     };
 
     /// <summary>Finds the menu that owns a URL, including edit/detail child pages.</summary>

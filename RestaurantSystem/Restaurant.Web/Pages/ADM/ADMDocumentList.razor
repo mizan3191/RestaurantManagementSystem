@@ -1,0 +1,155 @@
+@page "/ADM/DocumentList"
+@attribute [Authorize(Roles = "Admin,Manager")]
+@inherits SecurityPage
+@using Restaurant.Domain.ADM
+@using Microsoft.AspNetCore.Components.Forms
+
+<_DataFormTitle Title="Landing Page Documents" />
+
+<p class="text-muted">
+    Upload images for each section of the public landing page. Images are stored in the database and served dynamically.
+    Supported formats: JPG, PNG, WebP — max 5 MB per file.
+</p>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger py-2 small">@ErrorMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(SuccessMessage))
+{
+    <div class="alert alert-success py-2 small">@SuccessMessage</div>
+}
+
+<div class="row">
+
+    @* ── Upload card ──────────────────────────────────────────────────── *@
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header fw-bold">Upload New Image</div>
+            <div class="card-body">
+
+                <div class="mb-2">
+                    <label class="form-label">Section / Type</label>
+                    <select @bind="UploadType" class="form-select form-select-sm">
+                        @foreach (var key in DocumentType.All)
+                        {
+                            <option value="@key">@DocumentType.Labels[key]</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Title <span class="text-danger">*</span></label>
+                    <input @bind="UploadTitle" class="form-control form-control-sm" placeholder="e.g. Birria Tacos" />
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Display Order</label>
+                    <input @bind="UploadOrder" type="number" min="0" class="form-control form-control-sm" />
+                    <div class="form-text">Lower number = shown first. For single-slot sections this is ignored.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Image File <span class="text-danger">*</span></label>
+                    <InputFile OnChange="OnFileSelected" accept="image/*" class="form-control form-control-sm" />
+                </div>
+
+                <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="UploadAsync">
+                    @(IsBusy ? "Uploading…" : "⬆ Upload")
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* ── List card ───────────────────────────────────────────────────── *@
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                <span class="fw-bold">Uploaded Images</span>
+                <div style="width:220px">
+                    <select class="form-select form-select-sm"
+                            value="@FilterType"
+                            @onchange="async e => { FilterType = e.Value?.ToString(); await LoadAsync(); }">
+                        <option value="">— All sections —</option>
+                        @foreach (var key in DocumentType.All)
+                        {
+                            <option value="@key">@DocumentType.Labels[key]</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                @if (Documents.Count == 0)
+                {
+                    <div class="p-3"><_EmptyGrid /></div>
+                }
+                else
+                {
+                    <table class="table table-sm table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:70px">Preview</th>
+                                <th>Title</th>
+                                <th>Section</th>
+                                <th class="text-center" style="width:60px">Order</th>
+                                <th class="text-center" style="width:70px">Active</th>
+                                <th class="text-end" style="width:120px">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Documents)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="@ImageSrc(row.Id)"
+                                             alt="@row.Title"
+                                             style="width:60px;height:42px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6" />
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@row.Title</div>
+                                        <div class="text-muted small">@row.FileName</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">@DocumentTypeLabel(row.DocumentType)</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex align-items-center justify-content-center gap-1">
+                                            <button class="btn btn-outline-secondary btn-sm px-1 py-0"
+                                                    title="Move up"
+                                                    @onclick="() => MoveOrderAsync(row, -1)">▲</button>
+                                            <span class="small">@row.DisplayOrder</span>
+                                            <button class="btn btn-outline-secondary btn-sm px-1 py-0"
+                                                    title="Move down"
+                                                    @onclick="() => MoveOrderAsync(row, 1)">▼</button>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (row.IsActive)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Hidden</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm @(row.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                @onclick="() => ToggleActiveAsync(row)"
+                                                title="@(row.IsActive ? "Hide" : "Show")">
+                                            @(row.IsActive ? "Hide" : "Show")
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger ms-1"
+                                                @onclick="() => DeleteAsync(row.Id)"
+                                                title="Delete permanently">🗑</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>

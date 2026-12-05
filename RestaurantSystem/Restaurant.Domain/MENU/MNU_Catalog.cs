@@ -22,6 +22,16 @@ public class MNU_Product : IRecordedEntity
     public int CategoryId { get; set; }
     public string? ImageUrl { get; set; }
     public bool HasSize { get; set; }
+
+    public byte[]? ImageData { get; set; }
+    public string? ImageContentType { get; set; }
+
+    /// <summary>Daily serving window start. Null means the product is available from midnight.</summary>
+    public TimeSpan? AvailableFrom { get; set; }
+
+    /// <summary>Daily serving window end. Null means the product is available until midnight.</summary>
+    public TimeSpan? AvailableTo { get; set; }
+
     public bool IsActive { get; set; } = true;
     public string? RecordedBy { get; set; }
     public DateTime RecordedOn { get; set; }
@@ -90,6 +100,17 @@ public class MNU_ProductListDTO
     public decimal Price { get; set; }
     public bool HasSize { get; set; }
     public bool IsActive { get; set; }
+    public bool HasImage { get; set; }
+    public TimeSpan? AvailableFrom { get; set; }
+    public TimeSpan? AvailableTo { get; set; }
+
+    public bool HasAvailabilityWindow => AvailableFrom.HasValue || AvailableTo.HasValue;
+
+    public string AvailabilityWindowLabel =>
+        MNU_Availability.DescribeWindow(AvailableFrom, AvailableTo);
+
+    public bool IsAvailableNow =>
+        MNU_Availability.IsAvailableAt(AvailableFrom, AvailableTo, DateTime.Now.TimeOfDay);
 }
 
 public class MNU_SetMenuListDTO

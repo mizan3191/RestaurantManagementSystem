@@ -1,0 +1,130 @@
+@page "/CHT/StaffChat"
+@attribute [Authorize]
+@inherits SecurityPage
+@using Restaurant.Domain.CHT
+
+<div class="chat-shell">
+
+    @* ── Left panel: conversation list ──────────────────────────────────── *@
+    <div class="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <span class="chat-sidebar-title">💬 Customer Support</span>
+            <span class="badge bg-primary ms-auto">@Conversations.Count</span>
+        </div>
+
+        <div class="chat-conv-list">
+            @if (!Conversations.Any())
+            {
+                <div class="chat-empty-state">No conversations yet.</div>
+            }
+            @foreach (var conv in Conversations)
+            {
+                var isActive = ActiveConversation?.Id == conv.Id;
+                <div class="chat-conv-item @(isActive ? "active" : "")"
+                     @onclick="() => OpenConversationAsync(conv)">
+                    <div class="chat-conv-avatar">
+                        @conv.CustomerName[..1].ToUpper()
+                    </div>
+                    <div class="chat-conv-info">
+                        <div class="chat-conv-name">@conv.CustomerName</div>
+                        <div class="chat-conv-preview">@conv.LastMessagePreview</div>
+                    </div>
+                    <div class="chat-conv-meta">
+                        <div class="chat-conv-time">@TimeLabel(conv.LastMessageAt)</div>
+                        @if (conv.UnreadByStaff > 0)
+                        {
+                            <span class="chat-unread-badge">@conv.UnreadByStaff</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @* ── Right panel: message thread ─────────────────────────────────────── *@
+    <div class="chat-main">
+        @if (ActiveConversation is null)
+        {
+            <div class="chat-no-selection">
+                <div class="chat-no-selection-icon">💬</div>
+                <div class="chat-no-selection-text">Select a conversation to start chatting</div>
+            </div>
+        }
+        else
+        {
+            <div class="chat-main-header">
+                <div class="chat-conv-avatar">@ActiveConversation.CustomerName[..1].ToUpper()</div>
+                <div>
+                    <div class="chat-main-name">@ActiveConversation.CustomerName</div>
+                    <div class="chat-main-sub">Customer</div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages-box">
+                @foreach (var msg in Messages)
+                {
+                    var isStaff = msg.Sender == MessageSender.Staff;
+                    <div class="chat-msg-row @(isStaff ? "staff" : "customer")">
+                        <div class="chat-bubble @(isStaff ? "bubble-staff" : "bubble-customer")">
+                            <div class="chat-bubble-sender">
+                                @if (isStaff)
+                                {
+                                    <span>🧑‍💼 @msg.SenderName</span>
+                                }
+                                else
+                                {
+                                    <span>👤 @msg.SenderName</span>
+                                }
+                            </div>
+                            <div class="chat-bubble-body">@msg.Body</div>
+                            <div class="chat-bubble-meta">
+                                <span>@msg.RecordedOn.ToString("h:mm tt")</span>
+                                @if (isStaff)
+                                {
+                                    <span class="chat-status">
+                                        @(msg.Status == MessageStatus.Received ? "✓✓" : "✓")
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <div class="alert alert-danger mx-3 py-2 small">@ErrorMessage</div>
+            }
+
+            <div class="chat-input-row">
+                <textarea class="chat-input"
+                          placeholder="Type a reply… (Enter to send, Shift+Enter for new line)"
+                          rows="2"
+                          @bind="ReplyText"
+                          @bind:event="oninput"
+                          @onkeydown="HandleKeyDownAsync"
+                          disabled="@IsSending"></textarea>
+                <button class="chat-send-btn"
+                        @onclick="SendReplyAsync"
+                        disabled="@(IsSending || string.IsNullOrWhiteSpace(ReplyText))">
+                    @if (IsSending) { <span>…</span> } else { <span>➤</span> }
+                </button>
+            </div>
+        }
+    </div>
+
+</div>
+
+<script>
+    // Auto-scroll messages to bottom whenever DOM updates
+    (function () {
+        const mo = new MutationObserver(() => {
+            const box = document.getElementById('chat-messages-box');
+            if (box) box.scrollTop = box.scrollHeight;
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            const box = document.getElementById('chat-messages-box');
+            if (box) mo.observe(box, { childList: true });
+        });
+    })();
+</script>

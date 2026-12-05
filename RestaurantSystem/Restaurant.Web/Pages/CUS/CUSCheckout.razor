@@ -1,12 +1,12 @@
-@page "/CUS/Checkout"
+﻿@page "/CUS/Checkout"
 @layout LandingLayout
 @attribute [AllowAnonymous]
 @inherits SecurityPage
 
-<PageTitle>Checkout — @AppConstants.CompanyName</PageTitle>
+<PageTitle>Checkout â€” @AppConstants.CompanyName</PageTitle>
 
 <div style="margin-bottom:26px;">
-    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.18em; color:var(--tt-text-placeholder); margin-bottom:6px;">@AppConstants.CompanyName · Online Order</div>
+    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.18em; color:var(--tt-text-placeholder); margin-bottom:6px;">@AppConstants.CompanyName Â· Online Order</div>
     <h1 class="tt-title-2xl" style="font-size:36px; line-height:42px;">Your Cart &amp; Checkout</h1>
     <p class="tt-body-copy" style="margin:6px 0 0;">Review your items, confirm delivery details, and place your order.</p>
 </div>
@@ -18,7 +18,7 @@
         <p class="tt-body-copy" style="margin-bottom:22px;">Browse our menu and tap Add to cart on any item.</p>
         <a href="@Navigator.CustomerMenu" class="tt-btn-primary tt-btn-primary-lg">
             <span>Browse Menu</span>
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true">â€º</span>
         </a>
     </div>
 }
@@ -45,7 +45,7 @@ else
                                 <td class="px-4 py-4" style="color:var(--tt-text-secondary);">@line.UnitPrice.ToString("C")</td>
                                 <td class="px-4 py-4">
                                     <div class="inline-flex items-center rounded-xl border bg-white" style="border-color:var(--tt-border);">
-                                        <button type="button" class="px-3 py-1.5 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, -1))">−</button>
+                                        <button type="button" class="px-3 py-1.5 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, -1))">âˆ’</button>
                                         <span class="px-3 py-1.5 font-semibold min-w-[2rem] text-center">@line.Quantity</span>
                                         <button type="button" class="px-3 py-1.5 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, 1))">+</button>
                                     </div>
@@ -71,7 +71,7 @@ else
                     <div class="flex flex-wrap gap-3">
                         <a href="@($"{Navigator.Login}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}")" class="tt-btn-primary tt-btn-primary-lg">
                             <span>Sign in to Checkout</span>
-                            <span aria-hidden="true">›</span>
+                            <span aria-hidden="true">â€º</span>
                         </a>
                         <a href="@($"{Navigator.Register}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}")" class="tt-btn-outline" style="min-height:48px; padding:12px 18px;">
                             Create Free Account
@@ -136,7 +136,7 @@ else
                         <div class="flex flex-wrap gap-3 pt-2">
                             <button class="tt-btn-primary tt-btn-primary-lg" type="submit" disabled="@IsSaving">
                                 <span>Place delivery order</span>
-                                <span aria-hidden="true">›</span>
+                                <span aria-hidden="true">â€º</span>
                             </button>
                             <a class="tt-btn-outline" style="min-height:48px; padding:12px 18px;" href="@Navigator.CustomerMenu">Back to menu</a>
                         </div>
@@ -172,3 +172,4 @@ else
         </div>
     </div>
 }
+

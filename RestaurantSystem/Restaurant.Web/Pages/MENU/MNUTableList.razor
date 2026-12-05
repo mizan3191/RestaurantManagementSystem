@@ -1,36 +1,55 @@
-@page "/MENU/TableList"
+﻿@page "/MENU/TableList"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Radzen
+@using Radzen.Blazor
 
 <_DataFormTitle Title="Dine-In Tables" />
 
-<a class="btn btn-blueTwo btn-sm mb-3" href="@Navigator.TableEdit">New Table (full form)</a>
-
-<div class="pos-line">
-    <input class="form-control" style="max-width:160px" placeholder="Table no" @bind="NewTableNo" />
-    <input class="form-control" style="max-width:120px" type="number" placeholder="Capacity" @bind="NewCapacity" />
-    <button class="btn btn-blueTwo" @onclick="AddTableAsync">Add Table</button>
+<div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+    <a class="btn btn-blueTwo btn-sm" href="@Navigator.TableEdit">New Table (full form)</a>
+    <input class="form-control form-control-sm" style="max-width:160px" placeholder="Table no" @bind="NewTableNo" />
+    <input class="form-control form-control-sm" style="max-width:120px" type="number" placeholder="Capacity" @bind="NewCapacity" />
+    <button class="btn btn-blueTwo btn-sm" @onclick="AddTableAsync">Add Table</button>
 </div>
 
-@if (TableList.Count > 0)
-{
-    <table class="table table-sm table-striped">
-        <thead><tr><th>Table</th><th>Capacity</th><th>Occupied</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var table in TableList)
-            {
-                <tr>
-                    <td>@table.TableNo</td><td>@table.Capacity</td><td>@table.IsOccupied</td>
-                    <td>
-                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.TableEdit}?id={table.Id}")">Edit</a>
-                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleOccupiedAsync(table)">Toggle</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <div><_EmptyGrid /></div>
-}
+<RadzenDataGrid Data="@TableList"
+                TItem="Restaurant.Domain.ORD.ORD_Table"
+                AllowFiltering="true"
+                AllowSorting="true"
+                AllowPaging="true"
+                PageSize="20"
+                FilterMode="FilterMode.SimpleWithMenu"
+                PagerHorizontalAlign="HorizontalAlign.Left"
+                ShowPagingSummary="true"
+                class="rz-shadow-2">
+    <Columns>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.ORD.ORD_Table"
+                              Property="TableNo" Title="Table No" Width="130px" />
+        <RadzenDataGridColumn TItem="Restaurant.Domain.ORD.ORD_Table"
+                              Property="Capacity" Title="Capacity" Width="100px" />
+        <RadzenDataGridColumn TItem="Restaurant.Domain.ORD.ORD_Table"
+                              Property="IsOccupied" Title="Occupied" Width="110px">
+            <Template Context="row">
+                <span class="badge @(row.IsOccupied ? "bg-danger" : "bg-success")">
+                    @(row.IsOccupied ? "Occupied" : "Free")
+                </span>
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.ORD.ORD_Table"
+                              Property="IsActive" Title="Active" Width="90px">
+            <Template Context="row">
+                <span class="badge @(row.IsActive ? "bg-success" : "bg-secondary")">
+                    @(row.IsActive ? "Yes" : "No")
+                </span>
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.ORD.ORD_Table"
+                              Title="Actions" Filterable="false" Sortable="false" Width="160px">
+            <Template Context="row">
+                <a class="btn btn-sm btn-edit me-1" href="@($"{Navigator.TableEdit}?id={row.Id}")">Edit</a>
+                <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleOccupiedAsync(row)">Toggle</button>
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>

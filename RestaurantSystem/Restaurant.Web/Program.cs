@@ -94,7 +94,10 @@ app.UseAuthorization();
 await DbInitializer.SeedAsync(app.Services, app.Logger);
 
 app.MapAuthEndpoints();
+app.MapDocumentImageEndpoint();
+app.MapProductImageEndpoint();
 app.MapHub<KitchenHub>("/kitchenHub");
+app.MapHub<ChatHub>("/chatHub");
 app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 

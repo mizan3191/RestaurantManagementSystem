@@ -1,0 +1,88 @@
+@page "/CHT/Chat"
+@layout LandingLayout
+@attribute [Authorize(Roles = "Customer")]
+@inherits SecurityPage
+@using Restaurant.Domain.CHT
+
+<div class="chat-customer-shell">
+    <div class="chat-customer-card">
+
+        <div class="chat-customer-header">
+            <div class="chat-header-brand">
+                <span class="chat-header-icon">💬</span>
+                <div>
+                    <div class="chat-header-title">@Restaurant.Common.AppConstants.CompanyName Support</div>
+                    <div class="chat-header-sub">We usually reply within a few minutes</div>
+                </div>
+            </div>
+        </div>
+
+        @if (IsLoading)
+        {
+            <div class="chat-loading">Loading your conversation…</div>
+        }
+        else
+        {
+            <div class="chat-messages" id="chat-messages-box">
+                @if (!Messages.Any())
+                {
+                    <div class="chat-empty-state" style="margin:auto;">
+                        👋 Hi! How can we help you today?
+                    </div>
+                }
+                @foreach (var msg in Messages)
+                {
+                    var isCustomer = msg.Sender == MessageSender.Customer;
+                    <div class="chat-msg-row @(isCustomer ? "staff" : "customer")">
+                        <div class="chat-bubble @(isCustomer ? "bubble-staff" : "bubble-customer")">
+                            <div class="chat-bubble-body">@msg.Body</div>
+                            <div class="chat-bubble-meta">
+                                <span>@msg.RecordedOn.ToString("h:mm tt")</span>
+                                @if (isCustomer)
+                                {
+                                    <span class="chat-status">
+                                        @(msg.Status == MessageStatus.Received ? "✓✓" : "✓")
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <div class="alert alert-danger mx-3 py-2 small">@ErrorMessage</div>
+            }
+
+            <div class="chat-input-row">
+                <textarea class="chat-input"
+                          placeholder="Type your message… (Enter to send)"
+                          rows="2"
+                          @bind="MessageText"
+                          @bind:event="oninput"
+                          @onkeydown="HandleKeyDownAsync"
+                          disabled="@IsSending"></textarea>
+                <button class="chat-send-btn"
+                        @onclick="SendMessageAsync"
+                        disabled="@(IsSending || string.IsNullOrWhiteSpace(MessageText))">
+                    @if (IsSending) { <span>…</span> } else { <span>➤</span> }
+                </button>
+            </div>
+        }
+
+    </div>
+</div>
+
+<script>
+    (function () {
+        const mo = new MutationObserver(() => {
+            const box = document.getElementById('chat-messages-box');
+            if (box) box.scrollTop = box.scrollHeight;
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            const box = document.getElementById('chat-messages-box');
+            if (box) mo.observe(box, { childList: true });
+        });
+    })();
+</script>

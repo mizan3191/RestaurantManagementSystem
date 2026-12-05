@@ -19,9 +19,31 @@ public static class DbInitializer
         if (!await PrepareDatabaseAsync(db, logger))
             return;
 
+        await EnsureMenuSchemaAsync(db, logger);
         await SeedRolesAsync(sp, logger);
         await SeedAdminAsync(sp, logger);
         await SeedMenuAsync(db, logger);
+    }
+
+    /// <summary>
+    /// Adds the product serving-window columns to databases created before the
+    /// feature existed. Safe to run on every startup.
+    /// </summary>
+    private static async Task EnsureMenuSchemaAsync(RestaurantDbConModel db, ILogger logger)
+    {
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync("""
+                IF COL_LENGTH(N'[dbo].[MNU_Products]', N'AvailableFrom') IS NULL
+                    ALTER TABLE [dbo].[MNU_Products] ADD [AvailableFrom] time NULL;
+                IF COL_LENGTH(N'[dbo].[MNU_Products]', N'AvailableTo') IS NULL
+                    ALTER TABLE [dbo].[MNU_Products] ADD [AvailableTo] time NULL;
+                """);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not ensure the product serving-window columns.");
+        }
     }
 
     private static async Task<bool> PrepareDatabaseAsync(RestaurantDbConModel db, ILogger logger)

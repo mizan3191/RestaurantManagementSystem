@@ -1,6 +1,8 @@
-@page "/MENU/CategoryList"
+﻿@page "/MENU/CategoryList"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Radzen
+@using Radzen.Blazor
 
 <_DataFormTitle Title="Category List" />
 
@@ -11,28 +13,37 @@
     <div class="alert alert-danger">@ErrorMessage</div>
 }
 
-@if (CategoryList.Count > 0)
-{
-    <table class="table table-sm table-striped">
-        <thead><tr><th>Name</th><th>Display Order</th><th>Image</th><th>Active</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var item in CategoryList)
-            {
-                <tr>
-                    <td>@item.Name</td>
-                    <td>@item.DisplayOrder</td>
-                    <td>@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "-" : item.ImageUrl)</td>
-                    <td>@item.IsActive</td>
-                    <td>
-                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.CategoryEdit}?id={item.Id}")">Edit</a>
-                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(item)">@(item.IsActive ? "Deactivate" : "Activate")</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <div><_EmptyGrid /></div>
-}
+<RadzenDataGrid Data="@CategoryList"
+                TItem="Restaurant.Domain.MENU.MNU_Category"
+                AllowFiltering="true"
+                AllowSorting="true"
+                AllowPaging="true"
+                PageSize="20"
+                FilterMode="FilterMode.SimpleWithMenu"
+                PagerHorizontalAlign="HorizontalAlign.Left"
+                ShowPagingSummary="true"
+                class="rz-shadow-2">
+    <Columns>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_Category"
+                              Property="Name" Title="Name" Width="200px" />
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_Category"
+                              Property="DisplayOrder" Title="Order" Width="90px" />
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_Category"
+                              Property="IsActive" Title="Active" Width="90px">
+            <Template Context="row">
+                <span class="badge @(row.IsActive ? "bg-success" : "bg-secondary")">
+                    @(row.IsActive ? "Yes" : "No")
+                </span>
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_Category"
+                              Title="Actions" Filterable="false" Sortable="false" Width="160px">
+            <Template Context="row">
+                <a class="btn btn-sm btn-edit me-1" href="@($"{Navigator.CategoryEdit}?id={row.Id}")">Edit</a>
+                <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(row)">
+                    @(row.IsActive ? "Deactivate" : "Activate")
+                </button>
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>

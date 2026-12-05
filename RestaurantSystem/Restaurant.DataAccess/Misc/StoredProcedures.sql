@@ -41,7 +41,10 @@ BEGIN
 		ISNULL(C.Name, '') AS CategoryName,
 		P.Price,
 		P.HasSize,
-		P.IsActive
+		P.IsActive,
+		P.AvailableFrom,
+		P.AvailableTo,
+		CASE WHEN P.ImageData IS NOT NULL THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS HasImage
 	FROM [MNU_Products] P
 	LEFT JOIN [MNU_Categories] C ON C.Id = P.CategoryId
 	WHERE P.IsActive = 1

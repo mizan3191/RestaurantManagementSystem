@@ -1,0 +1,121 @@
+@using Restaurant.Domain.CHT
+@using Restaurant.Common
+
+@if (ShowWidget)
+{
+    @* ── Floating toggle button ────────────────────────────────── *@
+    <button class="cw-fab" @onclick="ToggleAsync" title="@(IsOpen ? "Close chat" : "Chat with us")">
+        @if (IsOpen)
+        {
+            <span class="cw-fab-icon">✕</span>
+        }
+        else
+        {
+            <span class="cw-fab-icon">💬</span>
+            @if (UnreadCount > 0)
+            {
+                <span class="cw-fab-badge">@UnreadCount</span>
+            }
+        }
+    </button>
+
+    @* ── Popup panel ───────────────────────────────────────────── *@
+    @if (IsOpen)
+    {
+        <div class="cw-panel">
+
+            @* Header *@
+            <div class="cw-header">
+                <div class="cw-header-left">
+                    <div class="cw-header-avatar">@AppConstants.CompanyName[..1]</div>
+                    <div>
+                        <div class="cw-header-title">@AppConstants.CompanyName Support</div>
+                        <div class="cw-header-sub">We usually reply within a few minutes</div>
+                    </div>
+                </div>
+                <button class="cw-close-btn" @onclick="ToggleAsync">✕</button>
+            </div>
+
+            @* Messages *@
+            <div class="cw-messages" id="cw-messages-box">
+                @if (IsLoading)
+                {
+                    <div class="cw-state-msg">Loading…</div>
+                }
+                else if (!Messages.Any())
+                {
+                    <div class="cw-state-msg">
+                        <div style="font-size:28px;margin-bottom:8px;">👋</div>
+                        <div>Hi! How can we help you today?</div>
+                        <div style="font-size:12px;margin-top:4px;opacity:.7;">Send a message below and our team will reply shortly.</div>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var msg in Messages)
+                    {
+                        var isMine = msg.Sender == MessageSender.Customer;
+                        <div class="cw-msg-row @(isMine ? "mine" : "theirs")">
+                            <div class="cw-bubble @(isMine ? "cw-bubble-mine" : "cw-bubble-theirs")">
+                                @if (!isMine)
+                                {
+                                    <div class="cw-bubble-name">@AppConstants.CompanyName</div>
+                                }
+                                <div>@msg.Body</div>
+                                <div class="cw-bubble-time">
+                                    @msg.RecordedOn.ToString("h:mm tt")
+                                    @if (isMine)
+                                    {
+                                        <span class="cw-tick @(msg.Status == MessageStatus.Received ? "cw-tick-read" : "")">
+                                            @(msg.Status == MessageStatus.Received ? "✓✓" : "✓")
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            @* Error *@
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <div class="cw-error">@ErrorMessage</div>
+            }
+
+            @* Input *@
+            <div class="cw-input-row">
+                <textarea class="cw-input"
+                          placeholder="Type a message…"
+                          rows="1"
+                          @bind="MessageText"
+                          @bind:event="oninput"
+                          @onkeydown="HandleKeyAsync"
+                          disabled="@IsSending"></textarea>
+                <button class="cw-send-btn"
+                        @onclick="SendAsync"
+                        disabled="@(IsSending || string.IsNullOrWhiteSpace(MessageText))">
+                    @if (IsSending) { <span>⏳</span> } else { <span>➤</span> }
+                </button>
+            </div>
+
+        </div>
+    }
+}
+
+<script>
+    (function () {
+        const scrollToBottom = () => {
+            const box = document.getElementById('cw-messages-box');
+            if (box) box.scrollTop = box.scrollHeight;
+        };
+        const mo = new MutationObserver(scrollToBottom);
+        const observe = () => {
+            const box = document.getElementById('cw-messages-box');
+            if (box) { mo.observe(box, { childList: true, subtree: true }); scrollToBottom(); }
+        };
+        // Try immediately and after short delay (Blazor may not have rendered yet)
+        observe();
+        setTimeout(observe, 300);
+    })();
+</script>

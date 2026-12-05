@@ -5,12 +5,14 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Restaurant.DataAccess.DbModel;
 using Restaurant.DataAccess.Ifaces.ADM;
+using Restaurant.DataAccess.Ifaces.CHT;
 using Restaurant.DataAccess.Ifaces.CUS;
 using Restaurant.DataAccess.Ifaces.DLV;
 using Restaurant.DataAccess.Ifaces.MENU;
 using Restaurant.DataAccess.Ifaces.ORD;
 using Restaurant.DataAccess.Ifaces.PAY;
 using Restaurant.DataAccess.Managers.ADM;
+using Restaurant.DataAccess.Managers.CHT;
 using Restaurant.DataAccess.Managers.CUS;
 using Restaurant.DataAccess.Managers.DLV;
 using Restaurant.DataAccess.Managers.MENU;
@@ -69,6 +71,8 @@ public static class DependencyInjection
         services.AddScoped<IADMErrorLog, ADMErrorLogManager>();
         services.AddScoped<IADMUserMenu, ADMUserMenuManager>();
         services.AddScoped<ICUSCustomer, CUSCustomerManager>();
+        services.AddScoped<IADMProjectDocument, ADMProjectDocumentManager>();
+        services.AddScoped<ICHTChat, CHTChatManager>();
 
         return services;
     }

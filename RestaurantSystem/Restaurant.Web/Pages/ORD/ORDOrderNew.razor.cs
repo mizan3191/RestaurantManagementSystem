@@ -114,6 +114,22 @@ public partial class ORDOrderNew(
                 return;
             }
 
+            var nowTime = DateTime.Now.TimeOfDay;
+            var unavailable = Lines
+                .Where(l => l.ProductId > 0)
+                .Select(l => Products.FirstOrDefault(p => p.Id == l.ProductId))
+                .Where(p => p is not null &&
+                            !MNU_Availability.IsAvailableAt(p.AvailableFrom, p.AvailableTo, nowTime))
+                .Select(p => p!.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (unavailable.Count > 0)
+            {
+                ErrorMessage = $"Not available right now: {string.Join(", ", unavailable)}. Remove or replace these items.";
+                return;
+            }
+
             var role = await CurrentRoleAsync();
             if (SelectedDiscountId > 0)
                 DiscountAmount = await Task.Run(() =>

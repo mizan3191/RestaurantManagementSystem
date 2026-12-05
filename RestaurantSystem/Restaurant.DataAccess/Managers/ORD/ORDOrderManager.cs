@@ -4,6 +4,7 @@ using Restaurant.DataAccess.DbModel;
 using Restaurant.DataAccess.Ifaces.ORD;
 using Restaurant.DataAccess.Managers.Common;
 using Restaurant.Domain;
+using Restaurant.Domain.MENU;
 using Restaurant.Domain.ORD;
 
 namespace Restaurant.DataAccess.Managers.ORD;
@@ -104,6 +105,14 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                 {
                     var product = _dbContext.MNU_Products.Find(item.ProductId.Value)
                                   ?? throw new InvalidOperationException("Product not found.");
+
+                    if (!MNU_Availability.IsAvailableAt(product.AvailableFrom, product.AvailableTo, now.TimeOfDay))
+                    {
+                        throw new InvalidOperationException(
+                            $"'{product.Name}' is not available right now " +
+                            $"({MNU_Availability.DescribeWindow(product.AvailableFrom, product.AvailableTo)}).");
+                    }
+
                     unitPrice = product.Price;
                     if (item.SelectedSizeId.HasValue)
                     {

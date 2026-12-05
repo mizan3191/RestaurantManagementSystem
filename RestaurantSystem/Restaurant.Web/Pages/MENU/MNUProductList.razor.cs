@@ -10,13 +10,23 @@ public partial class MNUProductList(IMNUCatalog catalog, IDbLogger logger) : Sec
     private readonly IMNUCatalog m_Catalog = catalog;
     private readonly IDbLogger m_Log = logger;
 
-    public IList<MNU_ProductListDTO> ProductList { get; set; } = new List<MNU_ProductListDTO>();
+    // All products loaded from DB
+    private IList<MNU_ProductListDTO> m_AllProducts = new List<MNU_ProductListDTO>();
 
-    public string SearchText { get; set; } = string.Empty;
+    // Groups shown in the grid: Category → products
+    public IList<CategoryGroup> Groups { get; set; } = new List<CategoryGroup>();
+
+    // Active category filter — null means "all"
+    public int? FilterCategoryId { get; set; }
+    public IList<MNU_Category> Categories { get; set; } = new List<MNU_Category>();
 
     protected override async Task OnInitializedAsync()
     {
-        try { await LoadAsync(); }
+        try
+        {
+            Categories = await Task.Run(() => m_Catalog.GetAllCategories());
+            await LoadAsync();
+        }
         catch (Exception ex)
         {
             m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
@@ -26,18 +36,32 @@ public partial class MNUProductList(IMNUCatalog catalog, IDbLogger logger) : Sec
 
     private async Task LoadAsync()
     {
-        var all = await Task.Run(() => m_Catalog.GetAllProducts());
-        ProductList = string.IsNullOrWhiteSpace(SearchText)
-            ? all
-            : all.Where(p => p.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)).ToList();
+        m_AllProducts = await Task.Run(() => m_Catalog.GetAllProducts());
+        BuildGroups();
     }
 
-    private async Task OnSearchAsync(ChangeEventArgs args)
+    private void BuildGroups()
+    {
+        var source = FilterCategoryId.HasValue
+            ? m_AllProducts.Where(p => p.CategoryId == FilterCategoryId.Value)
+            : m_AllProducts;
+
+        Groups = source
+            .GroupBy(p => new { p.CategoryId, p.CategoryName })
+            .OrderBy(g => g.Key.CategoryName)
+            .Select(g => new CategoryGroup(
+                g.Key.CategoryId,
+                g.Key.CategoryName,
+                g.OrderBy(p => p.Name).ToList()))
+            .ToList();
+    }
+
+    private async Task OnCategoryFilterChangedAsync(ChangeEventArgs e)
     {
         try
         {
-            SearchText = args.Value?.ToString() ?? string.Empty;
-            await LoadAsync();
+            FilterCategoryId = int.TryParse(e.Value?.ToString(), out var id) && id > 0 ? id : null;
+            BuildGroups();
         }
         catch (Exception ex)
         {
@@ -45,4 +69,6 @@ public partial class MNUProductList(IMNUCatalog catalog, IDbLogger logger) : Sec
             throw;
         }
     }
+
+    public sealed record CategoryGroup(int CategoryId, string CategoryName, IList<MNU_ProductListDTO> Products);
 }

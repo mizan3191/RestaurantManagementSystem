@@ -1,4 +1,4 @@
-@page "/DLV/DeliveryManList"
+﻿@page "/DLV/DeliveryManList"
 @attribute [Authorize]
 @inherits SecurityPage
 
@@ -24,7 +24,7 @@
                     <td>@rider.VehicleType</td>
                     <td>@rider.IsAvailable</td>
                     <td>
-                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.DeliveryManEdit}?id={rider.Id}")">Edit</a>
+                        <a class="btn btn-sm btn-edit" href="@($"{Navigator.DeliveryManEdit}?id={rider.Id}")">Edit</a>
                         <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleAsync(rider.Id)">@(rider.IsAvailable ? "Unavailable" : "Available")</button>
                     </td>
                 </tr>

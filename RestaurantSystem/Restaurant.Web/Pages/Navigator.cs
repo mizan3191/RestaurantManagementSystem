@@ -55,6 +55,12 @@ public static class Navigator
     #endregion DLV
 
     #region ADM
-    public const string AuditLogList = "/ADM/AuditLogList";
+    public const string AuditLogList     = "/ADM/AuditLogList";
+    public const string DocumentList     = "/ADM/DocumentList";
     #endregion ADM
+
+    #region CHT
+    public const string CustomerChat = "/CHT/Chat";
+    public const string StaffChat    = "/CHT/StaffChat";
+    #endregion CHT
 }

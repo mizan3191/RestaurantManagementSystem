@@ -1,6 +1,8 @@
-@page "/MENU/AddonList"
+﻿@page "/MENU/AddonList"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Radzen
+@using Radzen.Blazor
 
 <_DataFormTitle Title="Addons" />
 
@@ -11,27 +13,37 @@
     <div class="alert alert-danger">@ErrorMessage</div>
 }
 
-@if (AddonList.Count > 0)
-{
-    <table class="table table-sm table-striped">
-        <thead><tr><th>Name</th><th>Price</th><th>Active</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var addon in AddonList)
-            {
-                <tr>
-                    <td>@addon.Name</td>
-                    <td>@addon.Price.ToString("C")</td>
-                    <td>@addon.IsActive</td>
-                    <td>
-                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.AddonEdit}?id={addon.Id}")">Edit</a>
-                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(addon)">@(addon.IsActive ? "Deactivate" : "Activate")</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <div><_EmptyGrid /></div>
-}
+<RadzenDataGrid Data="@AddonList"
+                TItem="Restaurant.Domain.MENU.MNU_Addon"
+                AllowFiltering="true"
+                AllowSorting="true"
+                AllowPaging="true"
+                PageSize="20"
+                FilterMode="FilterMode.SimpleWithMenu"
+                PagerHorizontalAlign="HorizontalAlign.Left"
+                ShowPagingSummary="true"
+                class="rz-shadow-2">
+    <Columns>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_Addon"
+                              Property="Name" Title="Name" />
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_Addon"
+                              Property="Price" Title="Price" Width="120px" FormatString="{0:C}" />
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_Addon"
+                              Property="IsActive" Title="Active" Width="90px">
+            <Template Context="row">
+                <span class="badge @(row.IsActive ? "bg-success" : "bg-secondary")">
+                    @(row.IsActive ? "Yes" : "No")
+                </span>
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_Addon"
+                              Title="Actions" Filterable="false" Sortable="false" Width="160px">
+            <Template Context="row">
+                <a class="btn btn-sm btn-edit me-1" href="@($"{Navigator.AddonEdit}?id={row.Id}")">Edit</a>
+                <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(row)">
+                    @(row.IsActive ? "Deactivate" : "Activate")
+                </button>
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>

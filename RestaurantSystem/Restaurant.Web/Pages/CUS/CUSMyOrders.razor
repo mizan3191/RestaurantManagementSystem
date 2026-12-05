@@ -1,9 +1,9 @@
-@page "/CUS/MyOrders"
+﻿@page "/CUS/MyOrders"
 @layout LandingLayout
 @attribute [Authorize]
 @inherits SecurityPage
 
-<PageTitle>My Orders — @AppConstants.CompanyName</PageTitle>
+<PageTitle>My Orders â€” @AppConstants.CompanyName</PageTitle>
 
 <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
     <div>
@@ -13,7 +13,7 @@
     </div>
     <a class="tt-btn-primary tt-btn-primary-lg" href="@Navigator.CustomerMenu">
         <span>+ New Order</span>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">â€º</span>
     </a>
 </div>
 
@@ -74,3 +74,4 @@
         _ => "bg-slate-100 text-slate-700"
     };
 }
+

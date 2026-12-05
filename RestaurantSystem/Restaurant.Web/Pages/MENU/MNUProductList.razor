@@ -1,37 +1,121 @@
-@page "/MENU/ProductList"
+﻿@page "/MENU/ProductList"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Radzen
+@using Radzen.Blazor
 
 <_DataFormTitle Title="Product List" />
 
-<a class="btn btn-blueTwo btn-sm mb-3" href="@Navigator.ProductEdit">New Product</a>
+<div class="d-flex gap-2 align-items-center mb-3 flex-wrap">
+    <a class="btn btn-blueTwo btn-sm" href="@Navigator.ProductEdit">New Product</a>
 
-<div class="mb-3">
-    <input class="form-control" placeholder="Search products..." @oninput="OnSearchAsync" />
+    <select class="form-select form-select-sm" style="max-width:220px"
+            value="@(FilterCategoryId?.ToString() ?? "")"
+            @onchange="OnCategoryFilterChangedAsync">
+        <option value="">— All Categories —</option>
+        @foreach (var cat in Categories)
+        {
+            <option value="@cat.Id">@cat.Name</option>
+        }
+    </select>
+
+    @if (FilterCategoryId.HasValue)
+    {
+        <span class="badge bg-primary">
+            @(Categories.FirstOrDefault(c => c.Id == FilterCategoryId)?.Name ?? "")
+            &nbsp;<button type="button" class="btn-close btn-close-white btn-sm"
+                          style="font-size:0.6rem"
+                          @onclick="() => { FilterCategoryId = null; BuildGroups(); }"></button>
+        </span>
+    }
 </div>
 
-@if (ProductList.Count > 0)
+@if (!Groups.Any())
 {
-    <table class="table table-sm table-striped">
-        <thead>
-            <tr><th>Name</th><th>Category</th><th>Price</th><th>Has Size</th><th>Active</th><th></th></tr>
-        </thead>
-        <tbody>
-            @foreach (var product in ProductList)
-            {
-                <tr>
-                    <td>@product.Name</td>
-                    <td>@product.CategoryName</td>
-                    <td>@product.Price.ToString("C")</td>
-                    <td>@product.HasSize</td>
-                    <td>@product.IsActive</td>
-                    <td><a href="@($"{Navigator.ProductEdit}?id={product.Id}")">Edit</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <_EmptyGrid />
 }
 else
 {
-    <div><_EmptyGrid /></div>
+    @foreach (var group in Groups)
+    {
+        <div class="mb-4">
+            <h6 class="fw-bold text-secondary mb-2 border-bottom pb-1">
+                📂 @group.CategoryName
+                <span class="badge bg-secondary ms-1" style="font-size:0.7rem">@group.Products.Count</span>
+            </h6>
+
+            <RadzenDataGrid Data="@group.Products"
+                            TItem="Restaurant.Domain.MENU.MNU_ProductListDTO"
+                            AllowFiltering="true"
+                            AllowSorting="true"
+                            AllowPaging="@(group.Products.Count > 10)"
+                            PageSize="10"
+                            FilterMode="FilterMode.SimpleWithMenu"
+                            PagerHorizontalAlign="HorizontalAlign.Left"
+                            ShowPagingSummary="@(group.Products.Count > 10)"
+                            class="rz-shadow-1 mb-2">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductListDTO"
+                                          Title="Image" Filterable="false" Sortable="false" Width="70px">
+                        <Template Context="row">
+                            @if (row.HasImage)
+                            {
+                                <img src="/api/product-image/@row.Id"
+                                     alt="@row.Name"
+                                     style="width:48px;height:36px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6;" />
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductListDTO"
+                                          Property="Name" Title="Name" />
+                    <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductListDTO"
+                                          Property="Price" Title="Price" Width="120px" FormatString="{0:C}" />
+                    <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductListDTO"
+                                          Property="HasSize" Title="Has Size" Width="100px">
+                        <Template Context="row">
+                            @if (row.HasSize)
+                            {
+                                <span class="badge bg-info text-dark">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductListDTO"
+                                          Property="IsActive" Title="Active" Width="90px">
+                        <Template Context="row">
+                            <span class="badge @(row.IsActive ? "bg-success" : "bg-secondary")">
+                                @(row.IsActive ? "Yes" : "No")
+                            </span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductListDTO"
+                                          Title="Serving hours" Filterable="false" Width="180px">
+                        <Template Context="row">
+                            @if (row.HasAvailabilityWindow)
+                            {
+                                <span class="badge bg-warning text-dark">@row.AvailabilityWindowLabel</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">All day</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Restaurant.Domain.MENU.MNU_ProductListDTO"
+                                          Title="Actions" Filterable="false" Sortable="false" Width="80px">
+                        <Template Context="row">
+                            <a class="btn btn-sm btn-edit" href="@($"{Navigator.ProductEdit}?id={row.Id}")">Edit</a>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </div>
+    }
 }

@@ -1,4 +1,4 @@
-@page "/PAY/DiscountList"
+﻿@page "/PAY/DiscountList"
 @attribute [Authorize]
 @inherits SecurityPage
 
@@ -27,7 +27,7 @@
                     <td>@(discount.ApplicableRole ?? "-")</td>
                     <td>@discount.IsActive</td>
                     <td>
-                        <a class="btn btn-sm btn-grayOne" href="@($"{Navigator.DiscountEdit}?id={discount.Id}")">Edit</a>
+                        <a class="btn btn-sm btn-edit" href="@($"{Navigator.DiscountEdit}?id={discount.Id}")">Edit</a>
                         <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleActiveAsync(discount)">@(discount.IsActive ? "Deactivate" : "Activate")</button>
                     </td>
                 </tr>

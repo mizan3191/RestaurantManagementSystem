@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 using Restaurant.Common;
+using Restaurant.DataAccess.Ifaces.ADM;
 using Restaurant.DataAccess.Ifaces.MENU;
+using Restaurant.Domain.ADM;
 using Restaurant.Domain.MENU;
 using Restaurant.Web.Models;
 
@@ -11,11 +13,13 @@ public partial class Index(
     IMNUCatalog catalog,
     CustomerCart cart,
     IDbLogger logger,
+    IADMProjectDocument projectDocs,
     AuthenticationStateProvider authState) : SecurityPage
 {
     private readonly IMNUCatalog m_Catalog = catalog;
     private readonly CustomerCart m_Cart = cart;
     private readonly IDbLogger m_Log = logger;
+    private readonly IADMProjectDocument m_ProjectDocs = projectDocs;
     private readonly AuthenticationStateProvider m_AuthState = authState;
 
     private int m_SelectedLocationIndex;
@@ -30,13 +34,24 @@ public partial class Index(
     private int m_GiftAmount = 50;
     private string? m_ToastMessage;
 
-    private const string HeroImage = "/images/landing/hero-bg.jpg";
-    private const string CateringBgImage = "https://images.unsplash.com/photo-1666025959946-f53c44d972d4?auto=format&fit=crop&w=1800&q=85";
-    private const string CateringCardImage = "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=1200&q=85";
-    private const string FoodTruckBgImage = "https://images.unsplash.com/photo-1464219222984-216ebffaaf85?auto=format&fit=crop&w=1800&q=85";
-    private const string FoodTruckCardImage = "https://images.unsplash.com/photo-1636552551853-e1e621817222?auto=format&fit=crop&w=1200&q=85";
+    // ── Image URLs: resolved from DB, fall back to hardcoded defaults ──────
+    private const string FallbackHeroImage        = "/images/landing/hero-bg.jpg";
+    private const string FallbackCateringBg       = "https://images.unsplash.com/photo-1666025959946-f53c44d972d4?auto=format&fit=crop&w=1800&q=85";
+    private const string FallbackCateringCard     = "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=1200&q=85";
+    private const string FallbackFoodTruckBg      = "https://images.unsplash.com/photo-1464219222984-216ebffaaf85?auto=format&fit=crop&w=1800&q=85";
+    private const string FallbackFoodTruckCard    = "https://images.unsplash.com/photo-1636552551853-e1e621817222?auto=format&fit=crop&w=1200&q=85";
 
-    public IReadOnlyList<GalleryPhoto> FoodGallery { get; } =
+    public string HeroImage        { get; private set; } = FallbackHeroImage;
+    public string CateringBgImage  { get; private set; } = FallbackCateringBg;
+    public string CateringCardImage{ get; private set; } = FallbackCateringCard;
+    public string FoodTruckBgImage { get; private set; } = FallbackFoodTruckBg;
+    public string FoodTruckCardImage{ get; private set; } = FallbackFoodTruckCard;
+
+    // These are populated at init from DB; fall back to Unsplash when empty.
+    public IReadOnlyList<GalleryPhoto> FoodGallery { get; private set; } = Array.Empty<GalleryPhoto>();
+    public IReadOnlyList<GalleryPhoto> LocationGallery { get; private set; } = Array.Empty<GalleryPhoto>();
+
+    private static readonly IReadOnlyList<GalleryPhoto> FallbackFoodGallery =
     [
         new("Crispy Birria Tacos & Consomme", "/images/landing/gift-cards.jpg"),
         new("Signature Street Tacos", "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=1000&q=80"),
@@ -49,7 +64,7 @@ public partial class Index(
         new("House Salsa & Chips", "https://images.unsplash.com/photo-1636552551853-e1e621817222?auto=format&fit=crop&w=1000&q=80")
     ];
 
-    public IReadOnlyList<GalleryPhoto> LocationGallery { get; } =
+    private static readonly IReadOnlyList<GalleryPhoto> FallbackLocationGallery =
     [
         new("Netrakona Flagship Dining", "https://images.unsplash.com/photo-1555242301-090c3211ae73?auto=format&fit=crop&w=1000&q=80"),
         new("Vibrant Fiesta Counter", "https://images.unsplash.com/photo-1666025959946-f53c44d972d4?auto=format&fit=crop&w=1000&q=80"),
@@ -60,6 +75,18 @@ public partial class Index(
         new("Fresh Salsa Bar", "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=1000&q=80"),
         new("Chef's Tasting Counter", "https://images.unsplash.com/photo-1555242301-090c3211ae73?auto=format&fit=crop&w=1000&q=80"),
         new("Weekend Celebration", "https://images.unsplash.com/photo-1666025959946-f53c44d972d4?auto=format&fit=crop&w=1000&q=80")
+    ];
+
+    private static readonly string[] FallbackFeaturedImageUrls =
+    [
+        "https://images.unsplash.com/photo-1666025959946-f53c44d972d4?auto=format&fit=crop&w=900&q=80",
+        "/images/landing/gift-cards.jpg",
+        "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1464219222984-216ebffaaf85?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1636552551853-e1e621817222?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1555242301-090c3211ae73?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1464219222984-216ebffaaf85?auto=format&fit=crop&w=900&q=80"
     ];
 
     public List<FeaturedCardItem> FeaturedItems { get; } = new();
@@ -95,18 +122,59 @@ public partial class Index(
     {
         try
         {
-            var fallbackItems = new FeaturedCardItem[]
+            // ── Load images from DB, fall back to hardcoded defaults ──────────
+            var allDocs = await Task.Run(() => m_ProjectDocs.GetAllDocuments());
+
+            string DbImageUrl(string type, int index = 0)
             {
-                new(null, "Party Platter", "https://images.unsplash.com/photo-1666025959946-f53c44d972d4?auto=format&fit=crop&w=900&q=80"),
-                new(null, "Birria Tacos", "/images/landing/gift-cards.jpg"),
-                new(null, "Bang Bang Shrimp Tacos", "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=900&q=80"),
-                new(null, "Southwest Chicken Tacos", "https://images.unsplash.com/photo-1464219222984-216ebffaaf85?auto=format&fit=crop&w=900&q=80"),
-                new(null, "Loaded Queso Nachos", "https://images.unsplash.com/photo-1636552551853-e1e621817222?auto=format&fit=crop&w=900&q=80"),
-                new(null, "The Taco Trio", "https://images.unsplash.com/photo-1555242301-090c3211ae73?auto=format&fit=crop&w=900&q=80"),
-                new(null, "Caribbean Carne Tacos", "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=900&q=80"),
-                new(null, "Sugar Cinnamon Churros", "https://images.unsplash.com/photo-1464219222984-216ebffaaf85?auto=format&fit=crop&w=900&q=80")
+                var match = allDocs
+                    .Where(d => d.DocumentType == type && d.IsActive)
+                    .OrderBy(d => d.DisplayOrder)
+                    .Skip(index)
+                    .FirstOrDefault();
+                return match is not null ? $"/api/document-image/{match.Id}" : string.Empty;
+            }
+
+            HeroImage         = DbImageUrl(DocumentType.Hero)        is { Length: > 0 } h  ? h  : FallbackHeroImage;
+            CateringBgImage   = DbImageUrl(DocumentType.CateringBg)  is { Length: > 0 } cb ? cb : FallbackCateringBg;
+            CateringCardImage = DbImageUrl(DocumentType.CateringCard) is { Length: > 0 } cc ? cc : FallbackCateringCard;
+            FoodTruckBgImage  = DbImageUrl(DocumentType.FoodTruckBg)  is { Length: > 0 } fb ? fb : FallbackFoodTruckBg;
+            FoodTruckCardImage= DbImageUrl(DocumentType.FoodTruckCard) is { Length: > 0 } fc ? fc : FallbackFoodTruckCard;
+
+            var dbFoodGallery = allDocs
+                .Where(d => d.DocumentType == DocumentType.FoodGallery && d.IsActive)
+                .OrderBy(d => d.DisplayOrder)
+                .Select(d => new GalleryPhoto(d.Title, $"/api/document-image/{d.Id}"))
+                .ToList();
+            FoodGallery = dbFoodGallery.Count > 0 ? dbFoodGallery : FallbackFoodGallery;
+
+            var dbLocationGallery = allDocs
+                .Where(d => d.DocumentType == DocumentType.LocationGallery && d.IsActive)
+                .OrderBy(d => d.DisplayOrder)
+                .Select(d => new GalleryPhoto(d.Title, $"/api/document-image/{d.Id}"))
+                .ToList();
+            LocationGallery = dbLocationGallery.Count > 0 ? dbLocationGallery : FallbackLocationGallery;
+
+            var dbFeaturedImages = allDocs
+                .Where(d => d.DocumentType == DocumentType.FeaturedItem && d.IsActive)
+                .OrderBy(d => d.DisplayOrder)
+                .Select(d => (Title: d.Title, Url: $"/api/document-image/{d.Id}"))
+                .ToList();
+
+            // Build fallback featured image list mixing DB images with Unsplash defaults
+            var fallbackFeaturedItems = new (string Name, string Url)[]
+            {
+                ("Party Platter",            dbFeaturedImages.Count > 0 ? dbFeaturedImages[0 % dbFeaturedImages.Count].Url : FallbackFeaturedImageUrls[0]),
+                ("Birria Tacos",             dbFeaturedImages.Count > 0 ? dbFeaturedImages[1 % dbFeaturedImages.Count].Url : FallbackFeaturedImageUrls[1]),
+                ("Bang Bang Shrimp Tacos",   dbFeaturedImages.Count > 0 ? dbFeaturedImages[2 % dbFeaturedImages.Count].Url : FallbackFeaturedImageUrls[2]),
+                ("Southwest Chicken Tacos",  dbFeaturedImages.Count > 0 ? dbFeaturedImages[3 % dbFeaturedImages.Count].Url : FallbackFeaturedImageUrls[3]),
+                ("Loaded Queso Nachos",      dbFeaturedImages.Count > 0 ? dbFeaturedImages[4 % dbFeaturedImages.Count].Url : FallbackFeaturedImageUrls[4]),
+                ("The Taco Trio",            dbFeaturedImages.Count > 0 ? dbFeaturedImages[5 % dbFeaturedImages.Count].Url : FallbackFeaturedImageUrls[5]),
+                ("Caribbean Carne Tacos",    dbFeaturedImages.Count > 0 ? dbFeaturedImages[6 % dbFeaturedImages.Count].Url : FallbackFeaturedImageUrls[6]),
+                ("Sugar Cinnamon Churros",   dbFeaturedImages.Count > 0 ? dbFeaturedImages[7 % dbFeaturedImages.Count].Url : FallbackFeaturedImageUrls[7])
             };
 
+            // ── Load featured products from DB ────────────────────────────────
             var dbProducts = (await Task.Run(() => m_Catalog.GetAllProducts()))
                 .Where(p => p.IsActive)
                 .Take(8)
@@ -115,16 +183,16 @@ public partial class Index(
             for (var i = 0; i < dbProducts.Count; i++)
             {
                 var p = dbProducts[i];
-                var img = fallbackItems[i % fallbackItems.Length].ImageUrl;
+                var img = fallbackFeaturedItems[i % fallbackFeaturedItems.Length].Url;
                 FeaturedItems.Add(new FeaturedCardItem(p, p.Name, img));
             }
 
-            foreach (var fallback in fallbackItems)
+            foreach (var fallback in fallbackFeaturedItems)
             {
                 if (FeaturedItems.Count >= 8) break;
                 if (FeaturedItems.Any(x => string.Equals(x.Name, fallback.Name, StringComparison.OrdinalIgnoreCase)))
                     continue;
-                FeaturedItems.Add(fallback);
+                FeaturedItems.Add(new FeaturedCardItem(null, fallback.Name, fallback.Url));
             }
         }
         catch (Exception ex)
@@ -143,6 +211,15 @@ public partial class Index(
     {
         if (item.Product is not null)
         {
+            if (!MNU_Availability.IsAvailableAt(
+                    item.Product.AvailableFrom, item.Product.AvailableTo, DateTime.Now.TimeOfDay))
+            {
+                m_ToastMessage = $"{item.Name} is not available right now.";
+                StateHasChanged();
+                _ = ClearToastLaterAsync();
+                return Task.CompletedTask;
+            }
+
             m_Cart.AddProduct(item.Product, 1, null, 0m);
             m_ToastMessage = $"Added {item.Name} to cart";
             StateHasChanged();

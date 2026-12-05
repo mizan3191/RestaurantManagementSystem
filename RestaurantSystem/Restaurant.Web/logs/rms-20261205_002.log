@@ -1,0 +1,130 @@
+2026-12-05 11:12:03.810 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-12-05 11:12:23.914 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-12-05 11:12:31.205 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-12-05 11:12:32.324 +06:00 [WRN] Unhandled exception rendering component: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+Microsoft.JSInterop.JSException: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+   at Microsoft.JSInterop.JSRuntime.InvokeAsync[TValue](Int64 targetInstanceId, String identifier, JSCallType callType, Object[] args)
+   at Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(IJSRuntime jsRuntime, String identifier, Object[] args)
+   at Restaurant.Web.Shared.LandingLayout.OnAfterRenderAsync(Boolean firstRender) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Shared\LandingLayout.razor:line 396
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+2026-12-05 11:12:32.345 +06:00 [ERR] Unhandled exception in circuit 'AQ3-pvtwBTJlSNU5qvs27ARqy-fxVlGT1w2FTJpbvLE'.
+Microsoft.JSInterop.JSException: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+   at Microsoft.JSInterop.JSRuntime.InvokeAsync[TValue](Int64 targetInstanceId, String identifier, JSCallType callType, Object[] args)
+   at Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(IJSRuntime jsRuntime, String identifier, Object[] args)
+   at Restaurant.Web.Shared.LandingLayout.OnAfterRenderAsync(Boolean firstRender) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Shared\LandingLayout.razor:line 396
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+2026-12-05 11:13:37.477 +06:00 [WRN] Unhandled exception rendering component: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+Microsoft.JSInterop.JSException: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+   at Microsoft.JSInterop.JSRuntime.InvokeAsync[TValue](Int64 targetInstanceId, String identifier, JSCallType callType, Object[] args)
+   at Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(IJSRuntime jsRuntime, String identifier, Object[] args)
+   at Restaurant.Web.Shared.LandingLayout.OnAfterRenderAsync(Boolean firstRender) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Shared\LandingLayout.razor:line 396
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+2026-12-05 11:13:37.488 +06:00 [ERR] Unhandled exception in circuit '4oE9F2r1N7EK-CE6s_bySyPM2vl7k2OeIaSmVNlqgc4'.
+Microsoft.JSInterop.JSException: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+   at Microsoft.JSInterop.JSRuntime.InvokeAsync[TValue](Int64 targetInstanceId, String identifier, JSCallType callType, Object[] args)
+   at Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(IJSRuntime jsRuntime, String identifier, Object[] args)
+   at Restaurant.Web.Shared.LandingLayout.OnAfterRenderAsync(Boolean firstRender) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Shared\LandingLayout.razor:line 396
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+2026-12-05 11:14:28.877 +06:00 [WRN] Unhandled exception rendering component: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+Microsoft.JSInterop.JSException: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+   at Microsoft.JSInterop.JSRuntime.InvokeAsync[TValue](Int64 targetInstanceId, String identifier, JSCallType callType, Object[] args)
+   at Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(IJSRuntime jsRuntime, String identifier, Object[] args)
+   at Restaurant.Web.Shared.LandingLayout.OnAfterRenderAsync(Boolean firstRender) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Shared\LandingLayout.razor:line 396
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+2026-12-05 11:14:28.877 +06:00 [ERR] Unhandled exception in circuit 'ReQ-qEVy9dbfC7sMNiKIP-AoMY997xcsaDCYFXX_4Tg'.
+Microsoft.JSInterop.JSException: The value 'ttInitNavScroll' is not a function.
+Error: The value 'ttInitNavScroll' is not a function.
+    at http://localhost:5075/_framework/blazor.server.js:1:500
+    at h.resolveInvocationHandler (http://localhost:5075/_framework/blazor.server.js:1:1418)
+    at S (http://localhost:5075/_framework/blazor.server.js:1:6437)
+    at w.processJSCall (http://localhost:5075/_framework/blazor.server.js:1:4430)
+    at w.beginInvokeJSFromDotNet (http://localhost:5075/_framework/blazor.server.js:1:4115)
+    at Xt._invokeClientMethod (http://localhost:5075/_framework/blazor.server.js:1:67169)
+    at Xt._processIncomingData (http://localhost:5075/_framework/blazor.server.js:1:64534)
+    at Xt.connection.onreceive (http://localhost:5075/_framework/blazor.server.js:1:58185)
+    at i.onmessage (http://localhost:5075/_framework/blazor.server.js:1:82243)
+   at Microsoft.JSInterop.JSRuntime.InvokeAsync[TValue](Int64 targetInstanceId, String identifier, JSCallType callType, Object[] args)
+   at Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(IJSRuntime jsRuntime, String identifier, Object[] args)
+   at Restaurant.Web.Shared.LandingLayout.OnAfterRenderAsync(Boolean firstRender) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Shared\LandingLayout.razor:line 396
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+2026-12-05 11:27:38.502 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.

@@ -45,7 +45,11 @@
             <option value="0">-- product --</option>
             @foreach (var product in Products)
             {
-                <option value="@product.Id">@product.Name</option>
+                var productAvailable = MNU_Availability.IsAvailableAt(
+                    product.AvailableFrom, product.AvailableTo, DateTime.Now.TimeOfDay);
+                <option value="@product.Id" disabled="@(!productAvailable)">
+                    @product.Name@(productAvailable ? "" : $" — unavailable ({product.AvailabilityWindowLabel})")
+                </option>
             }
         </select>
         <select class="form-select" style="max-width:200px" @bind="line.SetMenuId">

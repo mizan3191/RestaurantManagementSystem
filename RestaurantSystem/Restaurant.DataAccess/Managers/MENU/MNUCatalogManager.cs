@@ -87,7 +87,30 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
     {
         try
         {
-            return GetListData<MNU_ProductListDTO>("EXEC GetAllProducts");
+            using var _dbContext = NewContext();
+
+            // Projected with EF instead of the legacy stored procedure so the
+            // serving window columns are always available (and new databases
+            // do not depend on a manually deployed procedure).
+            return (from p in _dbContext.MNU_Products.AsNoTracking()
+                    join c in _dbContext.MNU_Categories.AsNoTracking()
+                        on p.CategoryId equals c.Id into categories
+                    from c in categories.DefaultIfEmpty()
+                    where p.IsActive
+                    orderby c == null ? 0 : c.DisplayOrder, p.Name
+                    select new MNU_ProductListDTO
+                    {
+                        Id = p.Id,
+                        Name = p.Name,
+                        CategoryId = p.CategoryId,
+                        CategoryName = c == null ? string.Empty : c.Name,
+                        Price = p.Price,
+                        HasSize = p.HasSize,
+                        IsActive = p.IsActive,
+                        HasImage = p.ImageData != null,
+                        AvailableFrom = p.AvailableFrom,
+                        AvailableTo = p.AvailableTo
+                    }).ToList();
         }
         catch (Exception ex)
         {
