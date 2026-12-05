@@ -37,7 +37,13 @@ public partial class ORDOrderDetail(
         {
             await LoadAsync();
             DeliveryMen = await Task.Run(() => m_Delivery.GetAllDeliveryMen());
-            if (Order is not null) NewStatus = Order.OrderStatus;
+            if (Order is not null)
+            {
+                NewStatus = Order.OrderStatus;
+                // Pre-fill the payment box with the outstanding balance so the
+                // common case (pay in full) is one click, not a manual entry.
+                PaymentAmount = Order.BalanceDue;
+            }
         }
         catch (Exception ex)
         {
@@ -113,11 +119,23 @@ public partial class ORDOrderDetail(
             await Task.Run(() => m_Finance.RecordPayment(Id, PaymentAmount, PaymentMethod, null, user));
             Message = "Payment recorded.";
             await LoadAsync();
+            if (Order is not null) PaymentAmount = Order.BalanceDue;
         }
         catch (Exception ex)
         {
             m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             Message = ex.Message;
         }
+    }
+
+    /// <summary>Pre-fills the payment box with whatever is still outstanding.</summary>
+    private void FillFullAmount()
+    {
+        if (Order is null) return;
+
+        PaymentAmount = Order.BalanceDue;
+
+        if (PaymentAmount <= 0)
+            Message = "⚠ This order is already fully paid.";
     }
 }

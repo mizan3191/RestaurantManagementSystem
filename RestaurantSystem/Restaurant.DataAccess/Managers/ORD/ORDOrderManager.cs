@@ -63,15 +63,148 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
         }
     }
 
+    /// <summary>
+    /// Loads a single order with its items and status history, and resolves the
+    /// display names the detail page needs (catalogue item names, table label,
+    /// customer name/phone, rider name) so the UI never has to show raw ids.
+    /// </summary>
     public ORD_Order? GetOrder(int orderId)
     {
         try
         {
             using var _dbContext = NewContext();
-            return _dbContext.ORD_Orders
+
+            var order = _dbContext.ORD_Orders
                 .Include(o => o.Items)
                 .Include(o => o.StatusHistories)
                 .FirstOrDefault(o => o.Id == orderId);
+
+            if (order is null) return null;
+
+            // ── Catalogue names for every line item ──────────────────────
+            var productIds = order.Items
+                .Where(i => i.ProductId.HasValue)
+                .Select(i => i.ProductId!.Value)
+                .Distinct()
+                .ToList();
+
+            var setMenuIds = order.Items
+                .Where(i => i.SetMenuId.HasValue)
+                .Select(i => i.SetMenuId!.Value)
+                .Distinct()
+                .ToList();
+
+            var productNames = productIds.Count == 0
+                ? new Dictionary<int, string>()
+                : _dbContext.MNU_Products.AsNoTracking()
+                    .Where(p => productIds.Contains(p.Id))
+                    .ToDictionary(p => p.Id, p => p.Name);
+
+            var setMenuNames = setMenuIds.Count == 0
+                ? new Dictionary<int, string>()
+                : _dbContext.MNU_SetMenus.AsNoTracking()
+                    .Where(s => setMenuIds.Contains(s.Id))
+                    .ToDictionary(s => s.Id, s => s.Name);
+
+            // Sizes and add-ons are stored on the item; resolve their labels in one pass.
+            var sizeIds = order.Items
+                .Where(i => i.SelectedSizeId.HasValue)
+                .Select(i => i.SelectedSizeId!.Value)
+                .Distinct()
+                .ToList();
+
+            var sizeNames = sizeIds.Count == 0
+                ? new Dictionary<int, string>()
+                : _dbContext.MNU_ProductSizes.AsNoTracking()
+                    .Where(s => sizeIds.Contains(s.Id))
+                    .ToDictionary(s => s.Id, s => s.SizeName);
+
+            var addonIds = new List<int>();
+            foreach (var item in order.Items)
+            {
+                foreach (var id in ParseAddonIds(item.SelectedAddonsJson))
+                    addonIds.Add(id);
+            }
+            addonIds = addonIds.Distinct().ToList();
+
+            var addonNames = addonIds.Count == 0
+                ? new Dictionary<int, string>()
+                : _dbContext.MNU_Addons.AsNoTracking()
+                    .Where(a => addonIds.Contains(a.Id))
+                    .ToDictionary(a => a.Id, a => a.Name);
+
+            foreach (var item in order.Items)
+            {
+                item.ItemName =
+                    (item.ProductId.HasValue && productNames.TryGetValue(item.ProductId.Value, out var pName)
+                        ? pName
+                        : item.SetMenuId.HasValue && setMenuNames.TryGetValue(item.SetMenuId.Value, out var sName)
+                            ? sName
+                            : item.ProductId?.ToString() ?? item.SetMenuId?.ToString() ?? "-");
+
+                if (item.SelectedSizeId.HasValue &&
+                    sizeNames.TryGetValue(item.SelectedSizeId.Value, out var szName))
+                    item.SizeName = szName;
+
+                var names = ParseAddonIds(item.SelectedAddonsJson)
+                    .Where(addonIds.Contains)
+                    .Select(id => addonNames.TryGetValue(id, out var n) ? n : id.ToString())
+                    .ToList();
+                if (names.Count > 0) item.AddonNames = string.Join(", ", names);
+            }
+
+            // ── Table, customer and rider labels ─────────────────────────
+            if (order.TableId.HasValue)
+            {
+                var table = _dbContext.ORD_Tables.AsNoTracking()
+                    .FirstOrDefault(t => t.Id == order.TableId.Value);
+                if (table is not null)
+                {
+                    order.TableName = table.TableNo;
+                    order.TableCapacity = table.Capacity;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(order.CustomerId))
+            {
+                var customer = _dbContext.Users.AsNoTracking()
+                    .FirstOrDefault(u => u.Id == order.CustomerId);
+                if (customer is not null)
+                {
+                    order.CustomerName = customer.UserName;
+
+                    var profile = _dbContext.CUS_CustomerProfiles.AsNoTracking()
+                        .FirstOrDefault(p => p.UserId == customer.Id);
+                    if (profile is not null)
+                    {
+                        order.CustomerPhone = profile.Phone;
+                        // Fall back to the live profile address only when the
+                        // order did not freeze one at the time of sale.
+                        order.DeliveryAddress ??= profile.Address;
+                        order.DeliveryLandmark ??= profile.Landmark;
+                    }
+                }
+            }
+
+            if (order.DeliveryManId.HasValue)
+            {
+                // DLV_DeliveryMen stores the rider's user id, so join through it.
+                var rider = (from d in _dbContext.DLV_DeliveryMen.AsNoTracking()
+                             join u in _dbContext.Users.AsNoTracking() on d.UserId equals u.Id into riders
+                             from u in riders.DefaultIfEmpty()
+                             where d.Id == order.DeliveryManId.Value
+                             select new { d.UserId, UserName = u != null ? u.UserName : null }).FirstOrDefault();
+
+                if (rider is not null)
+                    order.DeliveryManName = rider.UserName ?? rider.UserId;
+            }
+
+            // ── Amount already collected ────────────────────────────────
+            order.AmountPaid = _dbContext.PAY_Payments.AsNoTracking()
+                .Where(p => p.OrderId == orderId)
+                .Sum(p => (decimal?)p.Amount) ?? 0m;
+
+            return order;
         }
         catch (Exception ex)
         {
@@ -79,6 +212,14 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
             throw;
         }
     }
+
+    /// <summary>
+    /// Reads the add-on id list off an item. The column holds a JSON array of
+    /// ids, but older rows were written as a comma separated string, so both
+    /// shapes are accepted here.
+    /// </summary>
+    private static IEnumerable<int> ParseAddonIds(string? json) =>
+        ORD_Fulfillment.ParseAddonIds(json);
 
     public int CreateOrder(ORD_Order order, IList<ORD_OrderItem> items, string userName,
         decimal? discountAmount = null, decimal? taxRate = null)

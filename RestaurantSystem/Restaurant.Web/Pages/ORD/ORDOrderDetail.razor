@@ -2,110 +2,513 @@
 @attribute [Authorize]
 @inherits SecurityPage
 
-<_DataFormTitle Title="@($"Order {Order?.OrderNumber ?? ""}")" />
-
-<div class="pos-line no-print">
-    <a class="btn btn-blueTwo btn-sm" href="@($"{Navigator.Invoice}?id={Id}")">🖨️ Print Invoice</a>
-    <a class="btn btn-sliverOne btn-sm" href="@Navigator.OrderList">All Orders</a>
-</div>
-
 @if (Order is null)
 {
+    <_DataFormTitle Title="Order" Subtitle="Order not found" />
     <div><_EmptyGrid /></div>
 }
 else
 {
-    <div class="row mb-3">
-        <div class="col-md-4"><strong>Type:</strong> @Order.OrderType</div>
-        <div class="col-md-4"><strong>Status:</strong> @Order.OrderStatus</div>
-        <div class="col-md-4"><strong>Payment:</strong> @Order.PaymentStatus</div>
+    @* ══ HERO HEADER ═══════════════════════════════════════════════════ *@
+    <div class="ord-hero">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type ord-hero__type--@TypeSlug">@TypeIcon @Order.OrderType</span>
+                <h1 class="ord-hero__title">@Order.OrderNumber</h1>
+                <p class="ord-hero__meta">
+                    <span>🕒 Placed @Order.RecordedOn.ToString("MMM dd, yyyy · h:mm tt")</span>
+                    @if (!string.IsNullOrWhiteSpace(Order.RecordedBy))
+                    {
+                        <span>👤 By @Order.RecordedBy</span>
+                    }
+                    @if (Order.PlacedOnline)
+                    {
+                        <span class="ord-hero__online">🌐 Online order</span>
+                    }
+                </p>
+            </div>
+
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Status</span>
+                    <span class="ord-status ord-status--@StatusSlug">@Order.OrderStatus</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Payment</span>
+                    <span class="ord-pay ord-pay--@PaySlug">@Order.PaymentStatus</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Total</span>
+                    <span class="ord-hero__total">@Order.TotalAmount.ToString("C")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ord-hero__actions no-print">
+            <a class="ord-btn ord-btn--primary" href="@($"{Navigator.Invoice}?id={Id}")">
+                <span>🖨️</span> Print Invoice
+            </a>
+            <a class="ord-btn ord-btn--ghost" href="@Navigator.OrderList">
+                <span>←</span> All Orders
+            </a>
+        </div>
     </div>
 
+    @* ══ PREPAYMENT WARNING ═══════════════════════════════════════════ *@
     @if (Order.PrepaymentRequired && Order.PaymentStatus == PaymentStatus.Unpaid
          && Order.OrderStatus == OrderStatus.Pending)
     {
-        <div class="alert alert-warning d-flex align-items-center gap-2 mb-3">
-            <span style="font-size:18px;">⚠️</span>
-            <div>
+        <div class="ord-warn">
+            <span class="ord-warn__icon">⚠️</span>
+            <div class="ord-warn__body">
                 <strong>Self-pickup — payment required before confirming.</strong>
-                Record payment below, then set status to Confirmed.
+                <span>Record the payment below, then move the order to Confirmed.</span>
             </div>
         </div>
     }
 
-    <table class="table table-sm table-striped">
-        <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Line Total</th><th>Kitchen Note</th></tr></thead>
-        <tbody>
-            @foreach (var item in Order.Items)
-            {
-                <tr>
-                    <td>@(item.ProductId?.ToString() ?? item.SetMenuId?.ToString() ?? "-")</td>
-                    <td>@item.Quantity</td><td>@item.UnitPrice.ToString("C")</td>
-                    <td>@item.LineTotal.ToString("C")</td><td>@item.KitchenNote</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
-    <div class="pos-summary">
-        <div>Sub Total: @Order.SubTotal.ToString("C")</div>
-        <div>Discount: @Order.DiscountAmount.ToString("C")</div>
-        <div>Tax: @Order.TaxAmount.ToString("C")</div>
-        <div><strong>Total: @Order.TotalAmount.ToString("C")</strong></div>
-    </div>
-
-    <div class="pos-line mt-3">
-        <label>Update status</label>
-        <select class="form-select" style="max-width:200px" @bind="NewStatus">
-            @foreach (var status in Enum.GetValues<OrderStatus>())
-            {
-                <option value="@status">@status</option>
-            }
-        </select>
-        <button class="btn btn-blueTwo" @onclick="UpdateStatusAsync">Update</button>
-    </div>
-
-    @if (Order.OrderType == OrderType.Delivery)
-    {
-        <div class="pos-line mt-2">
-            <label>Assign delivery man</label>
-            <select class="form-select" style="max-width:220px" @bind="DeliveryManId">
-                <option value="0">-- select --</option>
-                @foreach (var man in DeliveryMen)
-                {
-                    <option value="@man.Id">@man.DisplayName</option>
-                }
-            </select>
-            <button class="btn btn-grayOne" @onclick="AssignAsync">Assign</button>
-        </div>
-    }
-
-    <div class="pos-line mt-2">
-        <label>Payment</label>
-        <input class="form-control" style="max-width:140px" type="number" @bind="PaymentAmount" />
-        <select class="form-select" style="max-width:160px" @bind="PaymentMethod">
-            @foreach (var method in Enum.GetValues<PaymentMethod>())
-            {
-                <option value="@method">@method</option>
-            }
-        </select>
-        <button class="btn btn-brownTwo" @onclick="RecordPaymentAsync">Record Payment</button>
-    </div>
-
     @if (!string.IsNullOrWhiteSpace(Message))
     {
-        <div class="alert alert-info mt-2">@Message</div>
+        <div class="ord-toast ord-toast--@ToastKind">@Message</div>
     }
 
-    <h4 class="mt-4">Status History</h4>
-    <table class="table table-sm">
-        <thead><tr><th>From</th><th>To</th><th>Changed By</th><th>At</th><th>Reason</th></tr></thead>
-        <tbody>
-            @foreach (var history in Order.StatusHistories.OrderByDescending(h => h.ChangedAt))
+    <div class="ord-grid">
+        @* ── LEFT COLUMN ──────────────────────────────────────────────── *@
+        <div class="ord-col ord-col--main">
+
+            @* ── Fulfilment details ───────────────────────────────────── *@
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--blue">🧾</span>
+                    <h2 class="ord-card__title">Order Information</h2>
+                </div>
+
+                <div class="ord-facts">
+                    @if (Order.OrderType == OrderType.DineIn)
+                    {
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">🪑</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Table</span>
+                                <span class="ord-fact__value">@(Order.TableName ?? "—")</span>
+                            </div>
+                        </div>
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">👥</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Capacity</span>
+                                <span class="ord-fact__value">@(Order.TableCapacity?.ToString() ?? "—") seats</span>
+                            </div>
+                        </div>
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">📡</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Channel</span>
+                                <span class="ord-fact__value">@(Order.PlacedOnline ? "Online" : "Counter / POS")</span>
+                            </div>
+                        </div>
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">🧮</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Items</span>
+                                <span class="ord-fact__value">
+                                    @Order.Items.Sum(i => i.Quantity) across @Order.Items.Count
+                                    @(Order.Items.Count == 1 ? "line" : "lines")
+                                </span>
+                            </div>
+                        </div>
+                    }
+                    else if (Order.OrderType == OrderType.Delivery)
+                    {
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">👤</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Customer</span>
+                                <span class="ord-fact__value">@(Order.CustomerName ?? "—")</span>
+                            </div>
+                        </div>
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">📞</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Phone</span>
+                                <span class="ord-fact__value">@(Order.DeliveryPhone ?? Order.CustomerPhone ?? "—")</span>
+                            </div>
+                        </div>
+                        <div class="ord-fact ord-fact--wide">
+                            <span class="ord-fact__icon">📍</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Delivery address</span>
+                                <span class="ord-fact__value">
+                                    @if (!string.IsNullOrWhiteSpace(Order.DeliveryAddress))
+                                    {
+                                        @Order.DeliveryAddress
+                                    }
+                                    else
+                                    {
+                                        <em class="ord-fact__empty">No address captured</em>
+                                    }
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(Order.DeliveryLandmark))
+                                {
+                                    <span class="ord-fact__sub">Landmark: @Order.DeliveryLandmark</span>
+                                }
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Order.DeliveryManName))
+                        {
+                            <div class="ord-fact">
+                                <span class="ord-fact__icon">🛵</span>
+                                <div class="ord-fact__body">
+                                    <span class="ord-fact__label">Delivery man</span>
+                                    <span class="ord-fact__value">@Order.DeliveryManName</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">🛍️</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Order type</span>
+                                <span class="ord-fact__value">Self pickup</span>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Order.CustomerName))
+                        {
+                            <div class="ord-fact">
+                                <span class="ord-fact__icon">👤</span>
+                                <div class="ord-fact__body">
+                                    <span class="ord-fact__label">Customer</span>
+                                    <span class="ord-fact__value">@Order.CustomerName</span>
+                                </div>
+                            </div>
+                        }
+                        @if (Order.PickupTime.HasValue)
+                        {
+                            <div class="ord-fact">
+                                <span class="ord-fact__icon">🕐</span>
+                                <div class="ord-fact__body">
+                                    <span class="ord-fact__label">Pickup slot</span>
+                                    <span class="ord-fact__value">@Order.PickupTime.Value.ToString("MMM dd, h:mm tt")</span>
+                                </div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Order.PickupCode))
+                        {
+                            <div class="ord-fact">
+                                <span class="ord-fact__icon">🔑</span>
+                                <div class="ord-fact__body">
+                                    <span class="ord-fact__label">Pickup code</span>
+                                    <span class="ord-fact__value ord-fact__value--mono">@Order.PickupCode</span>
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    @if (Order.ReadyAt.HasValue)
+                    {
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">✅</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Ready at</span>
+                                <span class="ord-fact__value">@Order.ReadyAt.Value.ToString("MMM dd, h:mm tt")</span>
+                            </div>
+                        </div>
+                    }
+                    @if (Order.PickupDeadline.HasValue)
+                    {
+                        <div class="ord-fact">
+                            <span class="ord-fact__icon">⏳</span>
+                            <div class="ord-fact__body">
+                                <span class="ord-fact__label">Pickup deadline</span>
+                                <span class="ord-fact__value">@Order.PickupDeadline.Value.ToString("MMM dd, h:mm tt")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Order.Notes))
+                {
+                    <div class="ord-note">
+                        <span class="ord-note__icon">💬</span>
+                        <div>
+                            <span class="ord-note__label">Order note</span>
+                            <p class="ord-note__text">@Order.Notes</p>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            @* ── Items ─────────────────────────────────────────────────── *@
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--amber">🍽️</span>
+                    <h2 class="ord-card__title">Order Items</h2>
+                    <span class="ord-card__count">@Order.Items.Count @(Order.Items.Count == 1 ? "item" : "items")</span>
+                </div>
+
+                <div class="ord-items">
+                    <table class="ord-items__table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th class="ord-items__num">Qty</th>
+                                <th class="ord-items__num">Unit Price</th>
+                                <th class="ord-items__num">Line Total</th>
+                                <th>Kitchen Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Order.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="ord-item">
+                                            <span class="ord-item__icon">🍴</span>
+                                            <div class="ord-item__body">
+                                                <span class="ord-item__name">@item.ItemName</span>
+                                                @if (!string.IsNullOrWhiteSpace(item.SizeName))
+                                                {
+                                                    <span class="ord-item__tag">Size: @item.SizeName</span>
+                                                }
+                                                @if (!string.IsNullOrWhiteSpace(item.AddonNames))
+                                                {
+                                                    <span class="ord-item__tag">+ @item.AddonNames</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="ord-items__num">@item.Quantity</td>
+                                    <td class="ord-items__num">@item.UnitPrice.ToString("C")</td>
+                                    <td class="ord-items__num ord-items__num--strong">@item.LineTotal.ToString("C")</td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.KitchenNote))
+                                        {
+                                            <span class="ord-kitchen">@item.KitchenNote</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="ord-item__none">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            @* ── Status history ─────────────────────────────────────────── *@
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--violet">🕘</span>
+                    <h2 class="ord-card__title">Status History</h2>
+                    <span class="ord-card__count">@Order.StatusHistories.Count @(Order.StatusHistories.Count == 1 ? "entry" : "entries")</span>
+                </div>
+
+                @if (Order.StatusHistories.Count == 0)
+                {
+                    <div class="ord-empty">No status changes recorded yet.</div>
+                }
+                else
+                {
+                    <ol class="ord-timeline">
+                        @foreach (var history in Order.StatusHistories.OrderByDescending(h => h.ChangedAt))
+                        {
+                            <li class="ord-timeline__item">
+                                <span class="ord-timeline__dot ord-timeline__dot--@SlugOf(history.ToStatus.ToString())"></span>
+                                <div class="ord-timeline__body">
+                                    <div class="ord-timeline__row">
+                                        <span class="ord-timeline__from">@history.FromStatus</span>
+                                        <span class="ord-timeline__arrow">→</span>
+                                        <span class="ord-status ord-status--@SlugOf(history.ToStatus.ToString())">@history.ToStatus</span>
+                                    </div>
+                                    <div class="ord-timeline__meta">
+                                        <span>👤 @(history.ChangedBy ?? "System")</span>
+                                        <span>🕒 @history.ChangedAt.ToString("MMM dd, yyyy · h:mm tt")</span>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(history.Reason))
+                                    {
+                                        <p class="ord-timeline__reason">@history.Reason</p>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        </div>
+
+        @* ── RIGHT COLUMN ─────────────────────────────────────────────── *@
+        <div class="ord-col ord-col--side">
+
+            @* ── Totals ────────────────────────────────────────────────── *@
+            <section class="ord-card ord-card--totals">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--green">💰</span>
+                    <h2 class="ord-card__title">Payment Summary</h2>
+                </div>
+
+                <div class="ord-totals">
+                    <div class="ord-totals__row">
+                        <span>Sub Total</span>
+                        <span>@Order.SubTotal.ToString("C")</span>
+                    </div>
+                    <div class="ord-totals__row">
+                        <span>Discount</span>
+                        <span class="@(Order.DiscountAmount > 0 ? "ord-totals__neg" : "")">−@Order.DiscountAmount.ToString("C")</span>
+                    </div>
+                    <div class="ord-totals__row">
+                        <span>Tax</span>
+                        <span>@Order.TaxAmount.ToString("C")</span>
+                    </div>
+                    <div class="ord-totals__row">
+                        <span>Paid</span>
+                        <span class="@(Order.AmountPaid > 0 ? "ord-totals__paid" : "")">
+                            @(Order.AmountPaid > 0 ? $"-{Order.AmountPaid.ToString("C")}" : Order.AmountPaid.ToString("C"))
+                        </span>
+                    </div>
+                    <div class="ord-totals__row ord-totals__row--grand">
+                        <span>Total</span>
+                        <span>@Order.TotalAmount.ToString("C")</span>
+                    </div>
+                    @if (Order.BalanceDue > 0)
+                    {
+                        <div class="ord-totals__row ord-totals__row--due">
+                            <span>Balance Due</span>
+                            <span>@Order.BalanceDue.ToString("C")</span>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            @* ── Status action ─────────────────────────────────────────── *@
+            <section class="ord-card ord-card--action">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--blue">🔄</span>
+                    <h2 class="ord-card__title">Update Status</h2>
+                </div>
+
+                <label class="ord-field">
+                    <span class="ord-field__label">Move order to</span>
+                    <select class="ord-select" @bind="NewStatus">
+                        @foreach (var status in Enum.GetValues<OrderStatus>())
+                        {
+                            <option value="@status">@status</option>
+                        }
+                    </select>
+                </label>
+                <button class="ord-btn ord-btn--primary ord-btn--block" @onclick="UpdateStatusAsync">
+                    <span>✓</span> Update Status
+                </button>
+            </section>
+
+            @* ── Rider action ──────────────────────────────────────────── *@
+            @if (Order.OrderType == OrderType.Delivery)
             {
-                <tr><td>@history.FromStatus</td><td>@history.ToStatus</td><td>@history.ChangedBy</td>
-                    <td>@history.ChangedAt.ToString("MMM-dd-yyyy HH:mm")</td><td>@history.Reason</td></tr>
+                <section class="ord-card ord-card--action">
+                    <div class="ord-card__head">
+                        <span class="ord-card__icon ord-card__icon--teal">🛵</span>
+                        <h2 class="ord-card__title">Delivery Man</h2>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Order.DeliveryManName))
+                    {
+                        <div class="ord-current">
+                            <span class="ord-current__label">Currently assigned</span>
+                            <span class="ord-current__value">🛵 @Order.DeliveryManName</span>
+                        </div>
+                    }
+
+                    <label class="ord-field">
+                        <span class="ord-field__label">@(Order.DeliveryManId.HasValue ? "Reassign to" : "Assign to")</span>
+                        <select class="ord-select" @bind="DeliveryManId">
+                            <option value="0">— select delivery man —</option>
+                            @foreach (var man in DeliveryMen)
+                            {
+                                <option value="@man.Id">
+                                    @man.DisplayName@(string.IsNullOrWhiteSpace(man.VehicleType) ? "" : $" · {man.VehicleType}")
+                                </option>
+                            }
+                        </select>
+                    </label>
+                    <button class="ord-btn ord-btn--teal ord-btn--block"
+                            @onclick="AssignAsync"
+                            disabled="@(DeliveryManId <= 0 || !CanAssign)">
+                        <span>🛵</span> @(Order.DeliveryManId.HasValue ? "Reassign Delivery Man" : "Assign Delivery Man")
+                    </button>
+                    @if (!CanAssign)
+                    {
+                        <p class="ord-hint ord-hint--warn">⚠ This order is @Order.OrderStatus — reopen it before assigning.</p>
+                    }
+                </section>
             }
-        </tbody>
-    </table>
+
+            @* ── Payment action ────────────────────────────────────────── *@
+            <section class="ord-card ord-card--action">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--amber">💳</span>
+                    <h2 class="ord-card__title">Record Payment</h2>
+                </div>
+
+                <div class="ord-field-row">
+                    <label class="ord-field">
+                        <span class="ord-field__label">Amount</span>
+                        <input class="ord-input" type="number" step="0.01" min="0" @bind="PaymentAmount" />
+                    </label>
+                    <label class="ord-field">
+                        <span class="ord-field__label">Method</span>
+                        <select class="ord-select" @bind="PaymentMethod">
+                            @foreach (var method in Enum.GetValues<PaymentMethod>())
+                            {
+                                <option value="@method">@method</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+                <button class="ord-btn ord-btn--amber ord-btn--block" @onclick="RecordPaymentAsync">
+                    <span>💳</span> Record Payment
+                </button>
+                <button class="ord-btn ord-btn--ghost ord-btn--block" @onclick="FillFullAmount">
+                    <span>⚡</span> Use full balance due
+                </button>
+            </section>
+        </div>
+    </div>
+}
+
+@code {
+    private string TypeIcon => Order?.OrderType switch
+    {
+        OrderType.DineIn => "🍽️",
+        OrderType.Parcel => "🛍️",
+        OrderType.Delivery => "🛵",
+        _ => "📦"
+    };
+
+    private string TypeSlug => Order?.OrderType switch
+    {
+        OrderType.DineIn => "dinein",
+        OrderType.Parcel => "parcel",
+        OrderType.Delivery => "delivery",
+        _ => "other"
+    };
+
+    private string StatusSlug => SlugOf(Order?.OrderStatus.ToString() ?? "");
+
+    private string PaySlug => SlugOf(Order?.PaymentStatus.ToString() ?? "");
+
+    private string ToastKind => Message?.StartsWith("⚠") == true ? "warn" : "ok";
+
+    /// <summary>An order can only take a rider while it is still in flight.</summary>
+    private bool CanAssign => Order is not null
+        && DLV_Dispatch.CanBeAssigned(Order.OrderType.ToString(), Order.OrderStatus.ToString());
+
+    /// <summary>Turns an enum name into a css-safe slug (OutForDelivery → outfordelivery).</summary>
+    private static string SlugOf(string value) =>
+        new string((value ?? string.Empty).ToLowerInvariant()
+            .Where(char.IsLetterOrDigit)
+            .ToArray());
 }

@@ -79,4 +79,24 @@ public static class ORD_Fulfillment
 
     public static string HoldWindowText =>
         $"We hold ready pickup orders for {PickupHoldHours} hours.";
+
+    /// <summary>
+    /// Reads the add-on id list off an order item. The column holds a JSON array
+    /// of ids, but older rows were written as a comma separated string, so both
+    /// shapes are accepted here.
+    /// </summary>
+    public static IReadOnlyList<int> ParseAddonIds(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return Array.Empty<int>();
+
+        var raw = json.Trim();
+        if (raw.StartsWith('[')) raw = raw.Trim('[', ']');
+
+        var result = new List<int>();
+        foreach (var part in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (int.TryParse(part, out var id) && id > 0) result.Add(id);
+        }
+        return result;
+    }
 }
