@@ -1,0 +1,379 @@
+2026-12-05 19:44:39.659 +06:00 [INF] User profile is available. Using 'C:\Users\USER\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-05 19:44:40.433 +06:00 [ERR] Database setup failed — check the connection string and migration history.
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(SqlConnectionOverrides overrides, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerDatabaseCreator.<>c__DisplayClass20_0.<<ExistsAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerDatabaseCreator.<>c__DisplayClass20_0.<<ExistsAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Migrations.HistoryRepository.ExistsAsync(CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Migrations.HistoryRepository.GetAppliedMigrationsAsync(CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.GetAppliedMigrationsAsync(DatabaseFacade databaseFacade, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.GetPendingMigrationsAsync(DatabaseFacade databaseFacade, CancellationToken cancellationToken)
+   at Restaurant.Web.Data.DbInitializer.PrepareDatabaseAsync(RestaurantDbConModel db, ILogger logger) in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Auth\DbInitializer.cs:line 72
+2026-12-05 19:44:40.747 +06:00 [INF] Now listening on: http://localhost:5199
+2026-12-05 19:44:40.747 +06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-05 19:44:40.748 +06:00 [INF] Hosting environment: Development
+2026-12-05 19:44:40.748 +06:00 [INF] Content root path: E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem
+2026-12-05 19:44:44.947 +06:00 [INF] Request starting HTTP/1.1 POST http://localhost:5199/_blazor/negotiate?negotiateVersion=1 - null 0
+2026-12-05 19:44:45.014 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-12-05 19:44:45.027 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.031 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.039 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.040 +06:00 [INF] Request finished HTTP/1.1 POST http://localhost:5199/_blazor/negotiate?negotiateVersion=1 - 200 316 application/json 97.1261ms
+2026-12-05 19:44:45.045 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/_blazor?id=KglXr7SOOFs131wHJ-qGHA - null null
+2026-12-05 19:44:45.056 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.056 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.133 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/DLV/DeliveryBoard - null null
+2026-12-05 19:44:45.139 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.145 +06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-05 19:44:45.148 +06:00 [INF] AuthenticationScheme: Identity.Application was challenged.
+2026-12-05 19:44:45.149 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/DLV/DeliveryBoard - 302 0 null 16.0263ms
+2026-12-05 19:44:45.151 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/Security/Login?ReturnUrl=%2FDLV%2FDeliveryBoard - null null
+2026-12-05 19:44:45.152 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.152 +06:00 [INF] Executing endpoint '/Security/Login (/Security/Login)'
+2026-12-05 19:44:45.289 +06:00 [INF] Executed endpoint '/Security/Login (/Security/Login)'
+2026-12-05 19:44:45.305 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/css/bootstrap/bootstrap.min.css - null null
+2026-12-05 19:44:45.318 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.318 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.319 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/Security/Login?ReturnUrl=%2FDLV%2FDeliveryBoard - 200 null text/html; charset=utf-8 167.4547ms
+2026-12-05 19:44:45.319 +06:00 [INF] Request starting HTTP/1.1 POST http://localhost:5199/_blazor/disconnect - multipart/form-data; boundary=----WebKitFormBoundary69xeycXrLD1LhFEV 359
+2026-12-05 19:44:45.320 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.320 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.327 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/_content/Radzen.Blazor/css/material-base.css - null null
+2026-12-05 19:44:45.327 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/css/site.css - null null
+2026-12-05 19:44:45.328 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.328 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.328 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.330 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.332 +06:00 [INF] The file _content/Radzen.Blazor/css/material-base.css was not modified
+2026-12-05 19:44:45.333 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.333 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/_content/Radzen.Blazor/css/material-base.css - 304 null text/css 5.5503ms
+2026-12-05 19:44:45.336 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.344 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/css/landing.css - null null
+2026-12-05 19:44:45.344 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/_content/Radzen.Blazor/Radzen.Blazor.js - null null
+2026-12-05 19:44:45.345 +06:00 [INF] Sending file. Request path: 'css/site.css'. Physical path: 'E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\obj\Debug\net10.0\compressed\crh0f916q3-{0}-8fcnvqoucv-8fcnvqoucv.gz'
+2026-12-05 19:44:45.345 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.345 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/css/site.css - 200 65812 text/css 17.5156ms
+2026-12-05 19:44:45.345 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/Restaurant.Web.styles.css - null null
+2026-12-05 19:44:45.345 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/_blazor?id=KglXr7SOOFs131wHJ-qGHA - 101 null null 300.5ms
+2026-12-05 19:44:45.346 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.346 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.346 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.347 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.347 +06:00 [INF] Sending file. Request path: 'css/bootstrap/bootstrap.min.css'. Physical path: 'E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\obj\Debug\net10.0\compressed\p5rl2co667-{0}-bpk8xqwxhs-bpk8xqwxhs.gz'
+2026-12-05 19:44:45.347 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.347 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/css/bootstrap/bootstrap.min.css - 200 162773 text/css 42.4798ms
+2026-12-05 19:44:45.351 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.351 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/js/site.js - null null
+2026-12-05 19:44:45.351 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.351 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.351 +06:00 [INF] The file _content/Radzen.Blazor/Radzen.Blazor.js was not modified
+2026-12-05 19:44:45.351 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.351 +06:00 [INF] Sending file. Request path: 'Restaurant.Web.styles.css'. Physical path: 'E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\obj\Debug\net10.0\compressed\qjsd41sw2x-{0}-4gykdlykhi-4gykdlykhi.gz'
+2026-12-05 19:44:45.352 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.352 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/Restaurant.Web.styles.css - 200 3006 text/css 6.447ms
+2026-12-05 19:44:45.351 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.352 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/_content/Radzen.Blazor/Radzen.Blazor.js - 304 null text/javascript 7.8153ms
+2026-12-05 19:44:45.352 +06:00 [INF] Sending file. Request path: 'css/landing.css'. Physical path: 'E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\obj\Debug\net10.0\compressed\kswdqc898g-{0}-32xyajatiz-32xyajatiz.gz'
+2026-12-05 19:44:45.352 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.353 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/css/landing.css - 200 54311 text/css 8.7781ms
+2026-12-05 19:44:45.353 +06:00 [INF] Sending file. Request path: 'js/site.js'. Physical path: 'E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\obj\Debug\net10.0\compressed\j0clu9vfg7-{0}-7mqjc9cngs-7mqjc9cngs.gz'
+2026-12-05 19:44:45.353 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.353 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/js/site.js - 200 9868 text/javascript 2.4169ms
+2026-12-05 19:44:45.354 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.354 +06:00 [INF] Request finished HTTP/1.1 POST http://localhost:5199/_blazor/disconnect - 400 0 null 35.4821ms
+2026-12-05 19:44:45.362 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/_framework/blazor.server.js - null null
+2026-12-05 19:44:45.365 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.365 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.365 +06:00 [INF] The file _framework/blazor.server.js was not modified
+2026-12-05 19:44:45.366 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.366 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/_framework/blazor.server.js - 304 null text/javascript 4.0035ms
+2026-12-05 19:44:45.393 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/css/open-iconic/font/css/open-iconic-bootstrap.min.css - null null
+2026-12-05 19:44:45.393 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.394 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.399 +06:00 [INF] Sending file. Request path: 'css/open-iconic/font/css/open-iconic-bootstrap.min.css'. Physical path: 'E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\obj\Debug\net10.0\compressed\3m606fm0jt-{0}-cmapd0fi15-cmapd0fi15.gz'
+2026-12-05 19:44:45.399 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.399 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/css/open-iconic/font/css/open-iconic-bootstrap.min.css - 200 9428 text/css 6.8602ms
+2026-12-05 19:44:45.433 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/_blazor/initializers - null null
+2026-12-05 19:44:45.433 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.434 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.437 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/favicon.png - null null
+2026-12-05 19:44:45.437 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.437 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.438 +06:00 [INF] The file favicon.png was not modified
+2026-12-05 19:44:45.438 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.438 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/favicon.png - 304 null image/png 1.0786ms
+2026-12-05 19:44:45.443 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.443 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/_blazor/initializers - 200 null application/json; charset=utf-8 10.2014ms
+2026-12-05 19:44:45.446 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.v1vy2to33n.lib.module.js - null null
+2026-12-05 19:44:45.475 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.475 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.477 +06:00 [INF] Sending file. Request path: '_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.v1vy2to33n.lib.module.js'. Physical path: 'E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\obj\Debug\net10.0\compressed\4npf1kyuts-{0}-v1vy2to33n-v1vy2to33n.gz'
+2026-12-05 19:44:45.477 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.477 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload.v1vy2to33n.lib.module.js - 200 18908 text/javascript 31.6921ms
+2026-12-05 19:44:45.481 +06:00 [INF] Request starting HTTP/1.1 POST http://localhost:5199/_blazor/negotiate?negotiateVersion=1 - null 0
+2026-12-05 19:44:45.482 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.482 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.482 +06:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:45.482 +06:00 [INF] Request finished HTTP/1.1 POST http://localhost:5199/_blazor/negotiate?negotiateVersion=1 - 200 316 application/json 0.8465ms
+2026-12-05 19:44:45.486 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/_blazor?id=KXieh3CEXLl7OP2185Y-DQ - null null
+2026-12-05 19:44:45.486 +06:00 [INF] Identity.Application was not authenticated. Failure message: Unprotect ticket failed
+2026-12-05 19:44:45.486 +06:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-12-05 19:44:48.777 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/ - null null
+2026-12-05 19:44:48.778 +06:00 [INF] Executing endpoint '/ (/)'
+2026-12-05 19:44:49.099 +06:00 [ERR] An error occurred using the connection to database '' on server ''.
+2026-12-05 19:44:49.103 +06:00 [ERR] An exception occurred while iterating over the results of a query for context type 'Restaurant.DataAccess.DbModel.RestaurantDbConModel'.
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+2026-12-05 19:44:49.318 +06:00 [ERR] An error occurred using the connection to database '' on server ''.
+2026-12-05 19:44:49.320 +06:00 [ERR] An exception occurred in the database while saving changes for context type 'Restaurant.DataAccess.DbModel.RestaurantDbConModel'.
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.Execute(IEnumerable`1 commandBatches, IRelationalConnection connection)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChanges(IList`1 entries)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(IList`1 entriesToSave)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(StateManager stateManager, Boolean acceptAllChangesOnSuccess)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.<>c.<SaveChanges>b__114_0(DbContext _, ValueTuple`2 t)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(Boolean acceptAllChangesOnSuccess)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChanges(Boolean acceptAllChangesOnSuccess)
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.Execute(IEnumerable`1 commandBatches, IRelationalConnection connection)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChanges(IList`1 entries)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(IList`1 entriesToSave)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(StateManager stateManager, Boolean acceptAllChangesOnSuccess)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.<>c.<SaveChanges>b__114_0(DbContext _, ValueTuple`2 t)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(Boolean acceptAllChangesOnSuccess)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChanges(Boolean acceptAllChangesOnSuccess)
+2026-12-05 19:44:49.326 +06:00 [INF] Executed endpoint '/ (/)'
+2026-12-05 19:44:49.326 +06:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at Restaurant.DataAccess.Managers.ADM.ADMProjectDocumentManager.GetAllDocuments() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.DataAccess\Managers\ADM\ADMProjectDocumentManager.cs:line 22
+   at Restaurant.Web.Pages.Index.<OnInitializedAsync>b__64_10() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\Index.razor.cs:line 126
+   at System.Threading.Tasks.Task`1.InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Restaurant.Web.Pages.Index.OnInitializedAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\Index.razor.cs:line 126
+   at Restaurant.Web.Pages.Index.OnInitializedAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\Index.razor.cs:line 201
+   at Microsoft.AspNetCore.Components.ComponentBase.RunInitAndSetParametersAsync()
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+   at Microsoft.AspNetCore.Components.Endpoints.EndpointHtmlRenderer.<WaitForNonStreamingPendingTasks>g__Execute|58_0()
+   at Microsoft.AspNetCore.Components.Endpoints.EndpointHtmlRenderer.WaitForResultReady(Boolean waitForQuiescence, PrerenderedComponentHtmlContent result)
+   at Microsoft.AspNetCore.Components.Endpoints.EndpointHtmlRenderer.RenderEndpointComponent(HttpContext httpContext, Type rootComponentType, ParameterView parameters, Boolean waitForQuiescence)
+   at Microsoft.AspNetCore.Components.Endpoints.RazorComponentEndpointInvoker.RenderComponentCore(HttpContext context)
+   at Microsoft.AspNetCore.Components.Endpoints.RazorComponentEndpointInvoker.RenderComponentCore(HttpContext context)
+   at Microsoft.AspNetCore.Components.Rendering.RendererSynchronizationContext.<>c.<<InvokeAsync>b__10_0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Builder.ServerRazorComponentsEndpointConventionBuilderExtensions.<>c__DisplayClass1_1.<<AddInteractiveServerRenderMode>b__1>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+2026-12-05 19:44:49.340 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/ - 500 null text/plain; charset=utf-8 562.9558ms
+2026-12-05 19:44:54.928 +06:00 [INF] Request starting HTTP/1.1 GET http://localhost:5199/ - null null
+2026-12-05 19:44:54.928 +06:00 [INF] Executing endpoint '/ (/)'
+2026-12-05 19:44:54.940 +06:00 [ERR] An error occurred using the connection to database '' on server ''.
+2026-12-05 19:44:54.940 +06:00 [ERR] An exception occurred while iterating over the results of a query for context type 'Restaurant.DataAccess.DbModel.RestaurantDbConModel'.
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+2026-12-05 19:44:54.946 +06:00 [ERR] An error occurred using the connection to database '' on server ''.
+2026-12-05 19:44:54.946 +06:00 [ERR] An exception occurred in the database while saving changes for context type 'Restaurant.DataAccess.DbModel.RestaurantDbConModel'.
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.Execute(IEnumerable`1 commandBatches, IRelationalConnection connection)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChanges(IList`1 entries)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(IList`1 entriesToSave)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(StateManager stateManager, Boolean acceptAllChangesOnSuccess)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.<>c.<SaveChanges>b__114_0(DbContext _, ValueTuple`2 t)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(Boolean acceptAllChangesOnSuccess)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChanges(Boolean acceptAllChangesOnSuccess)
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.Execute(IEnumerable`1 commandBatches, IRelationalConnection connection)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChanges(IList`1 entries)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(IList`1 entriesToSave)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(StateManager stateManager, Boolean acceptAllChangesOnSuccess)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.<>c.<SaveChanges>b__114_0(DbContext _, ValueTuple`2 t)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChanges(Boolean acceptAllChangesOnSuccess)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChanges(Boolean acceptAllChangesOnSuccess)
+2026-12-05 19:44:54.947 +06:00 [INF] Executed endpoint '/ (/)'
+2026-12-05 19:44:54.947 +06:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at Microsoft.Data.SqlClient.SqlConnection.PermissionDemand()
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open()
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerConnection.OpenDbConnection(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.Open(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at Restaurant.DataAccess.Managers.ADM.ADMProjectDocumentManager.GetAllDocuments() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.DataAccess\Managers\ADM\ADMProjectDocumentManager.cs:line 22
+   at Restaurant.Web.Pages.Index.<OnInitializedAsync>b__64_10() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\Index.razor.cs:line 126
+   at System.Threading.Tasks.Task`1.InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Restaurant.Web.Pages.Index.OnInitializedAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\Index.razor.cs:line 126
+   at Restaurant.Web.Pages.Index.OnInitializedAsync() in E:\Our Products\ReadyProducts\RestaurantManagementSystem\RestaurantSystem\Restaurant.Web\Pages\Index.razor.cs:line 201
+   at Microsoft.AspNetCore.Components.ComponentBase.RunInitAndSetParametersAsync()
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+   at Microsoft.AspNetCore.Components.RenderTree.Renderer.GetErrorHandledTask(Task taskToHandle, ComponentState owningComponentState)
+   at Microsoft.AspNetCore.Components.Endpoints.EndpointHtmlRenderer.<WaitForNonStreamingPendingTasks>g__Execute|58_0()
+   at Microsoft.AspNetCore.Components.Endpoints.EndpointHtmlRenderer.WaitForResultReady(Boolean waitForQuiescence, PrerenderedComponentHtmlContent result)
+   at Microsoft.AspNetCore.Components.Endpoints.EndpointHtmlRenderer.RenderEndpointComponent(HttpContext httpContext, Type rootComponentType, ParameterView parameters, Boolean waitForQuiescence)
+   at Microsoft.AspNetCore.Components.Endpoints.RazorComponentEndpointInvoker.RenderComponentCore(HttpContext context)
+   at Microsoft.AspNetCore.Components.Endpoints.RazorComponentEndpointInvoker.RenderComponentCore(HttpContext context)
+   at Microsoft.AspNetCore.Components.Rendering.RendererSynchronizationContext.<>c.<<InvokeAsync>b__10_0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Builder.ServerRazorComponentsEndpointConventionBuilderExtensions.<>c__DisplayClass1_1.<<AddInteractiveServerRenderMode>b__1>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+2026-12-05 19:44:54.949 +06:00 [INF] Request finished HTTP/1.1 GET http://localhost:5199/ - 500 null text/plain; charset=utf-8 21.821ms

@@ -79,7 +79,20 @@ public partial class ORDOrderDetail(
         try
         {
             if (DeliveryManId <= 0) { Message = "Select a delivery man."; return; }
+
+            // Guard here as well as in the manager: an order that is finished or cancelled
+            // must not be silently pushed back to OutForDelivery.
+            if (Order is not null &&
+                !DLV_Dispatch.CanBeAssigned(Order.OrderType.ToString(), Order.OrderStatus.ToString()))
+            {
+                Message = $"⚠ Cannot assign: this order is {Order.OrderStatus}. Reopen it first.";
+                return;
+            }
+
             var user = await CurrentUserNameAsync();
+
+            // AssignDeliveryMan already advances Ready → OutForDelivery and writes the single
+            // status-history row. Do not call UpdateOrderStatus here or the history duplicates.
             await Task.Run(() => m_Orders.AssignDeliveryMan(Id, DeliveryManId, user));
             Message = "Delivery man assigned.";
             await LoadAsync();

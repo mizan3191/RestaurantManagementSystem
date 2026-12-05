@@ -1,0 +1,8 @@
+2026-12-05 19:35:24.757 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-12-05 19:35:32.721 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-12-05 19:45:05.654 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-12-05 19:45:10.789 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-12-05 19:46:43.344 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-12-05 19:46:47.438 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-12-05 19:48:38.020 +06:00 [WRN] Seed admin uses the built-in development password. Set SeedAdmin__Password before deployment.
+2026-12-05 19:51:17.955 +06:00 [WRN] Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.

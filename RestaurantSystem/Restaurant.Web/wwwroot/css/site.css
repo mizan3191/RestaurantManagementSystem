@@ -1599,4 +1599,192 @@ a:hover { color: #4338ca; }
     cursor: pointer; white-space: nowrap;
     transition: background .15s;
 }
-.dvb-update-btn:hover { background: #1d4ed8; }
+.dvb-update-btn:hover:not(:disabled) { background: #1d4ed8; }
+.dvb-update-btn:disabled { background: #bfdbfe; cursor: not-allowed; }
+
+/* ── Delivery men panel ─────────────────────────────────────────── */
+.dvb-toggle {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; color: #475569; cursor: pointer;
+    padding: 6px 12px; border: 1.5px solid #e2e8f0;
+    border-radius: 10px; background: #fff; margin-left: auto;
+}
+.dvb-toggle input { accent-color: #15803d; margin: 0; cursor: pointer; }
+.dvb-toggle:hover { border-color: #cbd5e1; }
+
+.dvb-manage-link {
+    font-size: 12px; font-weight: 700; color: #2563eb;
+    text-decoration: none; white-space: nowrap;
+    padding: 6px 4px;
+}
+.dvb-manage-link:hover { text-decoration: underline; }
+
+.dvb-riders {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    padding: 18px 20px;
+}
+.dvb-rider {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 13px; border-radius: 14px;
+    border: 1.5px solid #e2e8f0; background: #fff;
+    transition: box-shadow .15s;
+}
+.dvb-rider:hover { box-shadow: 0 3px 12px rgba(0,0,0,.06); }
+.dvb-rider--idle { border-color: #bbf7d0; background: linear-gradient(135deg,#f0fdf4,#fff); }
+.dvb-rider--busy { background: #fafafa; }
+
+.dvb-rider-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; letter-spacing: .03em;
+    background: #1e293b; color: #fff; flex-shrink: 0;
+}
+.dvb-rider--idle .dvb-rider-avatar { background: #15803d; }
+.dvb-rider--busy .dvb-rider-avatar { background: #94a3b8; }
+
+.dvb-rider-body { min-width: 0; flex: 1; }
+.dvb-rider-name {
+    font-size: 13.5px; font-weight: 700; color: #1e293b;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dvb-rider-meta { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+
+/* ── Reassign / unassign controls ───────────────────────────────── */
+.dvb-reassign { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.dvb-mini-btn {
+    padding: 6px 10px;
+    background: #eff6ff; color: #1d4ed8;
+    border: 1px solid #bfdbfe; border-radius: 8px;
+    font-size: 11.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+    transition: background .15s;
+}
+.dvb-mini-btn:hover:not(:disabled) { background: #dbeafe; }
+.dvb-mini-btn:disabled { opacity: .45; cursor: not-allowed; }
+.dvb-mini-btn--ghost {
+    background: #fff; color: #b45309; border-color: #fde68a;
+}
+.dvb-mini-btn--ghost:hover:not(:disabled) { background: #fffbeb; }
+
+.dvb-muted-cell { color: #94a3b8; font-size: 12.5px; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   ACTIVE DELIVERIES TABLE — icon-led dispatch design
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Blue gradient section header */
+.dvb-section-head--blue {
+    background: linear-gradient(120deg, #1d4ed8 0%, #2f6fe4 45%, #3b82f6 100%);
+    border-bottom: none;
+    position: relative;
+    overflow: hidden;
+}
+.dvb-section-head--blue::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(circle at 82% 20%, rgba(255,255,255,.16), transparent 42%),
+        radial-gradient(circle at 60% 120%, rgba(255,255,255,.10), transparent 46%);
+    pointer-events: none;
+}
+.dvb-section-head--blue > * { position: relative; z-index: 1; }
+.dvb-section-head--blue .dvb-section-title { color: #fff; }
+.dvb-section-head--blue .dvb-section-sub   { color: rgba(255,255,255,.82); }
+.dvb-section-icon--blue {
+    background: rgba(255,255,255,.18) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255,255,255,.25);
+}
+.dvb-filter-select--blue {
+    border-color: rgba(255,255,255,.4);
+    background: rgba(255,255,255,.96);
+    color: #1e293b;
+}
+.dvb-filter-select--blue:focus { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.28); }
+
+/* Column sizing — Order Details gets the extra room */
+.dvb-table--dispatch { min-width: 980px; table-layout: fixed; }
+.dvb-table--dispatch .dvb-col-order { width: 21%; min-width: 186px; }
+.dvb-table--dispatch .dvb-col-action { width: 88px; text-align: right; }
+.dvb-table--dispatch th.dvb-col-action { text-align: right; }
+.dvb-table--dispatch tbody td { padding: 12px 8px; }
+.dvb-table--dispatch tbody td:nth-child(2) { width: 11%; }
+.dvb-table--dispatch tbody td:nth-child(3) { width: 10%; }
+.dvb-table--dispatch tbody td:nth-child(4) { width: 11%; }
+.dvb-table--dispatch tbody td:nth-child(5) { width: 13%; }
+.dvb-table--dispatch tbody td:nth-child(6) { width: 18%; min-width: 178px; }
+.dvb-table--dispatch tbody td:nth-child(7) { width: 13%; min-width: 140px; }
+
+/* Order Details cell */
+.dvb-order-cell { display: flex; align-items: center; gap: 10px; }
+.dvb-order-cell .dvb-order-num  {
+    font-size: 13px; font-weight: 800; color: #0f172a;
+    letter-spacing: -.015em; white-space: nowrap;
+}
+.dvb-order-cell .dvb-order-meta { font-size: 11px; color: #94a3b8; margin-top: 3px; white-space: nowrap; }
+
+/* Generic icon + content cell */
+.dvb-cell { display: flex; align-items: center; gap: 7px; }
+.dvb-cell-icon {
+    width: 27px; height: 27px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; line-height: 1;
+}
+.dvb-cell-icon--order  { background: #dbeafe; }
+.dvb-cell-icon--user   { background: #ede9fe; }
+.dvb-cell-icon--money  { background: #dcfce7; }
+.dvb-cell-icon--pay    { background: #fef3c7; }
+.dvb-cell-icon--status { background: #e0e7ff; }
+.dvb-cell-icon--rider  { background: #ccfbf1; }
+
+.dvb-money { font-weight: 800; color: #0f172a; font-size: 13px; }
+
+/* Delivery man cell — select on top, actions underneath */
+.dvb-rider-cell { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.dvb-rider-cell .dvb-cell { width: 100%; }
+.dvb-select--inline { flex: 1; min-width: 104px; max-width: 100%; font-size: 12px; padding: 7px 6px; }
+.dvb-rider-actions { display: flex; gap: 4px; padding-left: 32px; flex-wrap: wrap; }
+.dvb-status-hint {
+    font-size: 10.5px; font-weight: 600; color: #94a3b8;
+    letter-spacing: .01em; white-space: nowrap;
+}
+
+/* Icon inside buttons */
+.dvb-btn-ico { font-size: 10px; line-height: 1; margin-right: 1px; }
+.dvb-mini-btn { display: inline-flex; align-items: center; gap: 3px; padding: 5px 7px; font-size: 10.5px; }
+.dvb-update-btn { display: inline-flex; align-items: center; gap: 3px; padding: 6px 9px; font-size: 12px; }
+
+/* Table footer strip */
+.dvb-table-foot {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 20px;
+    background: linear-gradient(90deg, #eff6ff, #f8fafc);
+    border-top: 1px solid #e2e8f0;
+    font-size: 12.5px; color: #1e40af;
+}
+.dvb-table-foot strong { font-weight: 800; }
+.dvb-foot-ico {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #dbeafe; font-size: 12px; flex-shrink: 0;
+}
+.dvb-foot-ico--rider { margin-left: auto; background: transparent; font-size: 26px; width: auto; height: auto; }
+
+/* Scrollbar hint for the wide table */
+.dvb-table-wrap { overflow-x: auto; }
+.dvb-table-wrap::-webkit-scrollbar { height: 8px; }
+.dvb-table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+.dvb-table-wrap::-webkit-scrollbar-track { background: #f1f5f9; }
+
+/* Right-edge fade so a scrolled-off column never looks accidentally clipped */
+.dvb-section--dispatch { position: relative; }
+.dvb-section--dispatch::after {
+    content: "";
+    position: absolute; top: 0; right: 0; bottom: 0; width: 34px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.92));
+    pointer-events: none;
+    opacity: 0; transition: opacity .18s ease;
+}
+.dvb-section--dispatch.dvb-has-overflow::after { opacity: 1; }

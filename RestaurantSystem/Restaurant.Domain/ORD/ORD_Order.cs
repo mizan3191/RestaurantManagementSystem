@@ -107,4 +107,14 @@ public class ORD_OrderListDTO
     public DateTime? ReadyAt { get; set; }
     public DateTime? PickupDeadline { get; set; }
     public bool PrepaymentRequired { get; set; }
+
+    /// <summary>Rider currently holding the order, if any (Delivery Board only).</summary>
+    public int? DeliveryManId { get; set; }
+
+    /// <summary>Rider display name, resolved when the list is loaded.</summary>
+    public string? DeliveryManName { get; set; }
+
+    public string? DeliveryAddress { get; set; }
+    public string? DeliveryPhone { get; set; }
+    public string? DeliveryLandmark { get; set; }
 }

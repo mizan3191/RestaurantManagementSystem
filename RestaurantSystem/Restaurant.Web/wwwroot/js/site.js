@@ -250,3 +250,30 @@ window.ttCartStorage = {
         }
     }
 };
+
+// Shows a soft fade on the right edge of the delivery board's dispatch table while
+// there are still columns off-screen, so a scrolled-off column never looks clipped.
+window.rmsDispatchOverflow = {
+    sync: function () {
+        document.querySelectorAll('.dvb-section--dispatch').forEach(function (section) {
+            const wrap = section.querySelector('.dvb-table-wrap');
+            if (!wrap) { section.classList.remove('dvb-has-overflow'); return; }
+            const more = wrap.scrollWidth - wrap.clientWidth;
+            section.classList.toggle('dvb-has-overflow', more > 4);
+        });
+    },
+    init: function () {
+        this.sync();
+        // Delegated so it survives the board's 10-second auto-refresh re-render.
+        if (!this._bound) {
+            this._bound = true;
+            document.addEventListener('scroll', function (e) {
+                if (e.target && e.target.classList &&
+                    e.target.classList.contains('dvb-table-wrap')) {
+                    window.rmsDispatchOverflow.sync();
+                }
+            }, true);
+            window.addEventListener('resize', function () { window.rmsDispatchOverflow.sync(); });
+        }
+    }
+};

@@ -277,20 +277,117 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
             using var _dbContext = NewContext();
             var order = _dbContext.ORD_Orders.Find(orderId)
                         ?? throw new InvalidOperationException("Order not found.");
+
+            if (order.OrderType != OrderType.Delivery)
+                throw new InvalidOperationException("Only delivery orders can be assigned to a delivery man.");
+
+            if (order.OrderStatus is OrderStatus.Cancelled or OrderStatus.Completed or OrderStatus.Delivered)
+                throw new InvalidOperationException(
+                    $"Cannot assign a {order.OrderStatus} order. Reopen it first.");
+
+            var man = _dbContext.DLV_DeliveryMen.Find(deliveryManId)
+                      ?? throw new InvalidOperationException("Delivery man not found.");
+
+            if (!man.IsActive)
+                throw new InvalidOperationException("This delivery man is inactive.");
+
+            if (order.DeliveryManId == deliveryManId)
+                return true; // already assigned to this rider — nothing to write
+
             var oldStatus = order.OrderStatus;
+            var changedAt = DateTime.Now;
+            var isReassignment = order.DeliveryManId.HasValue;
+
             order.DeliveryManId = deliveryManId;
-            order.OrderStatus = OrderStatus.OutForDelivery;
+
+            // Assigning a Ready order dispatches it. Any other status is kept as-is so the
+            // dispatcher does not accidentally skip the kitchen workflow.
+            var newStatus = oldStatus == OrderStatus.Ready ? OrderStatus.OutForDelivery : oldStatus;
+            order.OrderStatus = newStatus;
+
+            // Single history row — the caller must NOT call UpdateOrderStatus afterwards.
+            _dbContext.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
+            {
+                OrderId = orderId,
+                FromStatus = oldStatus,
+                ToStatus = newStatus,
+                ChangedBy = userName,
+                ChangedAt = changedAt,
+                Reason = isReassignment ? "Delivery man reassigned" : "Delivery man assigned",
+                RecordedBy = userName,
+                RecordedOn = changedAt
+            });
+
+            _dbContext.ADM_AuditLogs.Add(new Domain.ADM.ADM_AuditLog
+            {
+                EntityName = nameof(ORD_Order),
+                EntityId = orderId.ToString(),
+                Action = isReassignment ? "DeliveryManReassigned" : "DeliveryManAssigned",
+                OldValues = isReassignment ? order.DeliveryManId?.ToString() : null,
+                NewValues = deliveryManId.ToString(),
+                UserId = userName,
+                Timestamp = changedAt,
+                RecordedOn = changedAt,
+                RecordedBy = userName
+            });
+
+            _dbContext.SaveChanges();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
+    }
+
+    public bool UnassignDeliveryMan(int orderId, string userName, string? reason = null)
+    {
+        try
+        {
+            using var _dbContext = NewContext();
+            var order = _dbContext.ORD_Orders.Find(orderId)
+                        ?? throw new InvalidOperationException("Order not found.");
+
+            if (!order.DeliveryManId.HasValue)
+                return false;
+
+            if (order.OrderStatus == OrderStatus.Delivered)
+                throw new InvalidOperationException("A delivered order cannot be unassigned.");
+
+            var previousManId = order.DeliveryManId.Value;
+            var oldStatus = order.OrderStatus;
+            var changedAt = DateTime.Now;
+
+            order.DeliveryManId = null;
+
+            // Hand the order back to the dispatch pool so it reappears on the Delivery Board.
+            var newStatus = oldStatus == OrderStatus.OutForDelivery ? OrderStatus.Ready : oldStatus;
+            order.OrderStatus = newStatus;
 
             _dbContext.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
             {
                 OrderId = orderId,
                 FromStatus = oldStatus,
-                ToStatus = OrderStatus.OutForDelivery,
+                ToStatus = newStatus,
                 ChangedBy = userName,
-                ChangedAt = DateTime.Now,
-                Reason = "Delivery man assigned",
+                ChangedAt = changedAt,
+                Reason = reason ?? "Delivery man unassigned",
                 RecordedBy = userName,
-                RecordedOn = DateTime.Now
+                RecordedOn = changedAt
+            });
+
+            _dbContext.ADM_AuditLogs.Add(new Domain.ADM.ADM_AuditLog
+            {
+                EntityName = nameof(ORD_Order),
+                EntityId = orderId.ToString(),
+                Action = "DeliveryManUnassigned",
+                OldValues = previousManId.ToString(),
+                NewValues = null,
+                UserId = userName,
+                Timestamp = changedAt,
+                RecordedOn = changedAt,
+                RecordedBy = userName
             });
 
             _dbContext.SaveChanges();
