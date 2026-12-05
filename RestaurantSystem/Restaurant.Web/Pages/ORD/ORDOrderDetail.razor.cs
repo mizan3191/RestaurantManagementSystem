@@ -52,6 +52,16 @@ public partial class ORDOrderDetail(
     {
         try
         {
+            // Block confirming a self-pickup order that has not been paid
+            if (NewStatus == OrderStatus.Confirmed
+                && Order is not null
+                && Order.PrepaymentRequired
+                && Order.PaymentStatus == PaymentStatus.Unpaid)
+            {
+                Message = "⚠ Cannot confirm: this self-pickup order has not been paid. Record payment first.";
+                return;
+            }
+
             var user = await CurrentUserNameAsync();
             await Task.Run(() => m_Orders.UpdateOrderStatus(Id, NewStatus, user));
             Message = "Status updated.";

@@ -47,7 +47,11 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                                         && u != null
                                         && (o.RecordedBy == u.UserName || o.CreatedByUserId == u.UserName),
                         TotalAmount = o.TotalAmount,
-                        RecordedOn = o.RecordedOn
+                        RecordedOn = o.RecordedOn,
+                        PickupTime = o.PickupTime,
+                        ReadyAt = o.ReadyAt,
+                        PickupDeadline = o.PickupDeadline,
+                        PrepaymentRequired = o.PrepaymentRequired
                     })
                 .OrderByDescending(o => o.RecordedOn)
                 .ToList();
@@ -82,12 +86,34 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
         try
         {
             using var _dbContext = NewContext();
+            var now = DateTime.Now;
+
             if (order.OrderType == OrderType.DineIn && !order.TableId.HasValue)
                 throw new InvalidOperationException("Dine-In orders require a table.");
             if (order.OrderType == OrderType.Delivery && string.IsNullOrWhiteSpace(order.CustomerId))
                 throw new InvalidOperationException("Delivery orders require a customer.");
 
-            var now = DateTime.Now;
+            // Online self-pickup: the customer must book a slot and pay in advance.
+            if (order.OrderType == OrderType.Parcel && order.PlacedOnline)
+            {
+                if (!order.PickupTime.HasValue)
+                    throw new InvalidOperationException("Please choose a pickup time.");
+
+                var earliest = now.AddMinutes(ORD_Fulfillment.MinimumPickupLeadMinutes);
+                var latest = now.AddDays(ORD_Fulfillment.MaxPickupDaysAhead);
+                if (order.PickupTime.Value < earliest || order.PickupTime.Value > latest)
+                    throw new InvalidOperationException(
+                        $"Pickup time must be between {earliest:MMM dd, h:mm tt} and {latest:MMM dd, h:mm tt}.");
+
+                order.PickupCode ??= ORD_Fulfillment.NewPickupCode();
+                order.PrepaymentRequired = true;
+            }
+
+            // Online delivery: a full address is mandatory before the order can be placed.
+            if (order.OrderType == OrderType.Delivery && order.PlacedOnline
+                && string.IsNullOrWhiteSpace(order.DeliveryAddress))
+                throw new InvalidOperationException("Delivery address is required.");
+
             order.OrderNumber = GetNextOrderNumber();
             order.OrderStatus = OrderStatus.Pending;
             order.PaymentStatus = PaymentStatus.Unpaid;
@@ -198,7 +224,17 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
             var order = _dbContext.ORD_Orders.Find(orderId)
                         ?? throw new InvalidOperationException("Order not found.");
             var oldStatus = order.OrderStatus;
+            var changedAt = DateTime.Now;
             order.OrderStatus = newStatus;
+
+            if (newStatus == OrderStatus.Ready)
+            {
+                order.ReadyAt ??= changedAt;
+
+                // Start the pickup hold window the moment the food is ready.
+                if (order.OrderType == OrderType.Parcel)
+                    order.PickupDeadline ??= ORD_Fulfillment.PickupDeadlineFrom(order.ReadyAt.Value);
+            }
 
             _dbContext.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
             {
@@ -206,10 +242,10 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                 FromStatus = oldStatus,
                 ToStatus = newStatus,
                 ChangedBy = userName,
-                ChangedAt = DateTime.Now,
+                ChangedAt = changedAt,
                 Reason = reason,
                 RecordedBy = userName,
-                RecordedOn = DateTime.Now
+                RecordedOn = changedAt
             });
 
             _dbContext.ADM_AuditLogs.Add(new Domain.ADM.ADM_AuditLog
@@ -220,8 +256,8 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                 OldValues = oldStatus.ToString(),
                 NewValues = newStatus.ToString(),
                 UserId = userName,
-                Timestamp = DateTime.Now,
-                RecordedOn = DateTime.Now,
+                Timestamp = changedAt,
+                RecordedOn = changedAt,
                 RecordedBy = userName
             });
             _dbContext.SaveChanges();

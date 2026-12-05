@@ -29,35 +29,48 @@ public partial class CUSCheckout(
     private readonly IHubContext<KitchenHub> m_KitchenHub = kitchenHub;
     private readonly IDbLogger m_Log = logger;
 
+    // ── Contact / address ─────────────────────────────────────────────────
     public string Phone { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
     public string? Landmark { get; set; }
     public string? Notes { get; set; }
+
+    // ── Fulfilment mode ───────────────────────────────────────────────────
+    public bool IsPickup { get; set; } = false;
+    public DateTime PickupTime { get; set; } = ORD_Fulfillment.EarliestPickupAt(DateTime.Now);
+
+    // ── Payment method ────────────────────────────────────────────────────
+    /// "Card" or "Mobile" — for self-pickup (COD not allowed)
+    public string PickupPaymentMethod { get; set; } = "Card";
+    /// "COD" or "Online" — for delivery
+    public string DeliveryPaymentMethod { get; set; } = "COD";
+
+    /// Customer must tick this for self-pickup before placing the order
+    public bool PickupPaymentAcknowledged { get; set; }
+
+    // ── State ────────────────────────────────────────────────────────────
     public string ErrorMessage { get; set; } = string.Empty;
     public bool IsSaving { get; set; }
     public bool IsAuthenticated { get; private set; }
-
     public CustomerCart Cart => m_Cart;
 
+    // ── Staff fields ─────────────────────────────────────────────────────
     public bool CanManageCash { get; private set; }
     public bool CanUnlimitedDiscount { get; private set; }
-
-    public decimal SubTotal => m_Cart.Total;
     public decimal TaxPercent { get; set; } = 5m;
     public decimal DiscountAmount { get; set; }
     public decimal CashReceived { get; set; }
 
-    public decimal MaxDiscountAmount => !CanManageCash
-        ? 0m
-        : CanUnlimitedDiscount
-            ? SubTotal
-            : Math.Round(SubTotal * AppConstants.DefaultCashierDiscountPercent / 100m, 2);
-
-    public decimal EffectiveDiscount => Math.Min(Math.Max(0m, DiscountAmount), MaxDiscountAmount);
-    public decimal TaxAmount => (SubTotal - EffectiveDiscount) * TaxPercent / 100m;
-    public decimal TotalAmount => SubTotal - EffectiveDiscount + TaxAmount;
-    public decimal ChangeAmount => Math.Max(0m, CashReceived - TotalAmount);
-    public decimal DueAmount => Math.Max(0m, TotalAmount - CashReceived);
+    // ── Computed totals ───────────────────────────────────────────────────
+    public decimal SubTotal => m_Cart.Total;
+    public decimal MaxDiscountAmount => !CanManageCash ? 0m
+        : CanUnlimitedDiscount ? SubTotal
+        : Math.Round(SubTotal * AppConstants.DefaultCashierDiscountPercent / 100m, 2);
+    public decimal EffectiveDiscount  => Math.Min(Math.Max(0m, DiscountAmount), MaxDiscountAmount);
+    public decimal TaxAmount          => (SubTotal - EffectiveDiscount) * TaxPercent / 100m;
+    public decimal TotalAmount        => SubTotal - EffectiveDiscount + TaxAmount;
+    public decimal ChangeAmount       => Math.Max(0m, CashReceived - TotalAmount);
+    public decimal DueAmount          => Math.Max(0m, TotalAmount - CashReceived);
 
     protected override async Task OnInitializedAsync()
     {
@@ -77,17 +90,17 @@ public partial class CUSCheckout(
 
             if (!CanManageCash)
             {
-                TaxPercent = 5m;
+                TaxPercent     = 5m;
                 DiscountAmount = 0m;
-                CashReceived = 0m;
+                CashReceived   = 0m;
             }
 
-            var userId = await CurrentUserIdAsync();
+            var userId  = await CurrentUserIdAsync();
             var profile = await Task.Run(() => m_Customers.GetProfile(userId));
             if (profile is not null)
             {
-                Phone = profile.Phone;
-                Address = profile.Address;
+                Phone    = profile.Phone;
+                Address  = profile.Address;
                 Landmark = profile.Landmark;
             }
         }
@@ -126,64 +139,109 @@ public partial class CUSCheckout(
         {
             if (!IsAuthenticated)
             {
-                m_Navigation.NavigateTo($"{Navigator.Login}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}", forceLoad: true);
+                m_Navigation.NavigateTo(
+                    $"{Navigator.Login}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}",
+                    forceLoad: true);
                 return;
             }
 
             IsSaving = true;
             ErrorMessage = string.Empty;
 
-            if (m_Cart.Lines.Count == 0) { ErrorMessage = "Your cart is empty."; return; }
-            if (string.IsNullOrWhiteSpace(Phone)) { ErrorMessage = "Phone is required."; return; }
-            if (string.IsNullOrWhiteSpace(Address)) { ErrorMessage = "Delivery address is required."; return; }
+            // ── Validation ────────────────────────────────────────────────
+            if (m_Cart.Lines.Count == 0)
+            { ErrorMessage = "Your cart is empty."; return; }
 
-            if (TaxPercent < 0m || TaxPercent > 100m)
+            if (string.IsNullOrWhiteSpace(Phone))
+            { ErrorMessage = "Phone number is required."; return; }
+
+            if (!IsPickup && string.IsNullOrWhiteSpace(Address))
+            { ErrorMessage = "Delivery address is required for home delivery."; return; }
+
+            if (IsPickup)
+            {
+                var earliest = ORD_Fulfillment.EarliestPickupAt(DateTime.Now);
+                if (PickupTime < earliest)
+                {
+                    ErrorMessage = $"Pickup time must be at least {ORD_Fulfillment.MinimumPickupLeadMinutes} minutes from now. Earliest: {earliest:h:mm tt}.";
+                    return;
+                }
+                if (PickupTime > DateTime.Now.AddDays(ORD_Fulfillment.MaxPickupDaysAhead))
+                {
+                    ErrorMessage = $"Pickup time cannot be more than {ORD_Fulfillment.MaxPickupDaysAhead} days ahead.";
+                    return;
+                }
+
+                // Staff cash path: cash must cover the total
+                if (CanManageCash && CashReceived < TotalAmount)
+                { ErrorMessage = "Self-pickup requires full prepayment. Enter the full cash amount received."; return; }
+
+                // Customer online path: must select a payment method and acknowledge
+                if (!CanManageCash)
+                {
+                    if (string.IsNullOrWhiteSpace(PickupPaymentMethod))
+                    { ErrorMessage = "Please select a payment method for self-pickup."; return; }
+
+                    if (!PickupPaymentAcknowledged)
+                    { ErrorMessage = "Please confirm that you understand payment is required before collecting your order."; return; }
+                }
+            }
+
+            if (TaxPercent is < 0m or > 100m)
             { ErrorMessage = "Tax must be between 0% and 100%."; return; }
             if (DiscountAmount < 0m || DiscountAmount > MaxDiscountAmount)
             { ErrorMessage = $"Discount cannot exceed {MaxDiscountAmount:C}."; return; }
             if (CashReceived < 0m)
             { ErrorMessage = "Cash received cannot be negative."; return; }
 
-            var discount = CanManageCash ? EffectiveDiscount : 0m;
-            var taxRate = (CanManageCash ? TaxPercent : 5m) / 100m;
-            var cash = CanManageCash ? CashReceived : 0m;
-
-            var userId = await CurrentUserIdAsync();
+            // ── Build order ───────────────────────────────────────────────
+            var userId   = await CurrentUserIdAsync();
             var userName = await CurrentUserNameAsync();
 
             await Task.Run(() => m_Customers.SaveProfile(new CUS_CustomerProfile
             {
-                UserId = userId,
-                Phone = Phone,
-                Address = Address,
-                Landmark = Landmark,
-                IsActive = true,
+                UserId    = userId,
+                Phone     = Phone,
+                Address   = Address,
+                Landmark  = Landmark,
+                IsActive  = true,
                 RecordedBy = userName,
                 RecordedOn = DateTime.Now
             }));
 
             var order = new ORD_Order
             {
-                OrderType = OrderType.Delivery,
-                CustomerId = userId,
-                Notes = Notes,
-                IsActive = true
+                OrderType          = IsPickup ? OrderType.Parcel : OrderType.Delivery,
+                CustomerId         = userId,
+                Notes              = Notes,
+                IsActive           = true,
+                PlacedOnline       = true,
+                PrepaymentRequired = IsPickup,
+                PickupTime         = IsPickup ? PickupTime : null,
+                DeliveryAddress    = IsPickup ? null : Address,
+                DeliveryPhone      = Phone,
+                DeliveryLandmark   = IsPickup ? null : Landmark,
             };
 
             var items = m_Cart.Lines.Select(line => new ORD_OrderItem
             {
-                ProductId = line.ProductId > 0 ? line.ProductId : null,
-                SetMenuId = line.SetMenuId > 0 ? line.SetMenuId : null,
-                Quantity = line.Quantity,
-                SelectedSizeId = line.SelectedSizeId,
-                ItemDiscountAmount = 0m,
-                KitchenNote = null,
-                IsActive = true
+                ProductId            = line.ProductId > 0 ? line.ProductId : null,
+                SetMenuId            = line.SetMenuId > 0 ? line.SetMenuId : null,
+                Quantity             = line.Quantity,
+                SelectedSizeId       = line.SelectedSizeId,
+                ItemDiscountAmount   = 0m,
+                IsActive             = true
             }).ToList();
 
-            var orderId = await Task.Run(() =>
-                m_Orders.CreateOrder(order, items, userName, discountAmount: discount, taxRate: taxRate));
+            var discount = CanManageCash ? EffectiveDiscount : 0m;
+            var taxRate  = (CanManageCash ? TaxPercent : 5m) / 100m;
+            var cash     = CanManageCash ? CashReceived : 0m;
 
+            var orderId = await Task.Run(() =>
+                m_Orders.CreateOrder(order, items, userName,
+                    discountAmount: discount, taxRate: taxRate));
+
+            // Record payment for staff cash, or mark as online-pending for pickup
             if (cash > 0m)
             {
                 var payAmount = Math.Min(cash, TotalAmount);
@@ -191,12 +249,20 @@ public partial class CUSCheckout(
                     await Task.Run(() =>
                         m_Finance.RecordPayment(orderId, payAmount, PaymentMethod.Cash, null, userName));
             }
+            else if (IsPickup && PickupPaymentMethod == "Mobile")
+            {
+                // Online mobile payment path — record as pending Online payment
+                await Task.Run(() =>
+                    m_Finance.RecordPayment(orderId, TotalAmount, PaymentMethod.Online, "mobile-pending", userName));
+            }
 
             var created = await Task.Run(() => m_Orders.GetOrder(orderId));
 
             await m_KitchenHub.Clients.All.SendAsync("NewOrderAlert",
                 created?.OrderNumber ?? string.Empty,
-                $"New online delivery order {created?.OrderNumber} received.");
+                IsPickup
+                    ? $"New self-pickup order {created?.OrderNumber} — pickup at {PickupTime:h:mm tt}."
+                    : $"New delivery order {created?.OrderNumber}.");
 
             m_Cart.Clear();
             m_Navigation.NavigateTo($"{Navigator.CustomerTrack}?id={orderId}");
@@ -204,7 +270,7 @@ public partial class CUSCheckout(
         catch (Exception ex)
         {
             m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
-            ErrorMessage = ex.Message;
+            ErrorMessage = "Could not place your order. Please try again.";
         }
         finally
         {

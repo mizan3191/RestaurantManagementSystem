@@ -21,6 +21,18 @@ else
         <div class="col-md-4"><strong>Payment:</strong> @Order.PaymentStatus</div>
     </div>
 
+    @if (Order.PrepaymentRequired && Order.PaymentStatus == PaymentStatus.Unpaid
+         && Order.OrderStatus == OrderStatus.Pending)
+    {
+        <div class="alert alert-warning d-flex align-items-center gap-2 mb-3">
+            <span style="font-size:18px;">⚠️</span>
+            <div>
+                <strong>Self-pickup — payment required before confirming.</strong>
+                Record payment below, then set status to Confirmed.
+            </div>
+        </div>
+    }
+
     <table class="table table-sm table-striped">
         <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Line Total</th><th>Kitchen Note</th></tr></thead>
         <tbody>

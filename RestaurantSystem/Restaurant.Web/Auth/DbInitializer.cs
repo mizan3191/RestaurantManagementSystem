@@ -19,17 +19,17 @@ public static class DbInitializer
         if (!await PrepareDatabaseAsync(db, logger))
             return;
 
-        await EnsureMenuSchemaAsync(db, logger);
+        await EnsureAppSchemaAsync(db, logger);
         await SeedRolesAsync(sp, logger);
         await SeedAdminAsync(sp, logger);
         await SeedMenuAsync(db, logger);
     }
 
     /// <summary>
-    /// Adds the product serving-window columns to databases created before the
-    /// feature existed. Safe to run on every startup.
+    /// Adds columns that were introduced after the database was first created.
+    /// Every statement is guarded, so this is safe to run on every startup.
     /// </summary>
-    private static async Task EnsureMenuSchemaAsync(RestaurantDbConModel db, ILogger logger)
+    private static async Task EnsureAppSchemaAsync(RestaurantDbConModel db, ILogger logger)
     {
         try
         {
@@ -38,11 +38,30 @@ public static class DbInitializer
                     ALTER TABLE [dbo].[MNU_Products] ADD [AvailableFrom] time NULL;
                 IF COL_LENGTH(N'[dbo].[MNU_Products]', N'AvailableTo') IS NULL
                     ALTER TABLE [dbo].[MNU_Products] ADD [AvailableTo] time NULL;
+
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'PickupTime') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [PickupTime] datetime2 NULL;
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'PickupCode') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [PickupCode] nvarchar(12) NULL;
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'DeliveryAddress') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [DeliveryAddress] nvarchar(400) NULL;
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'DeliveryPhone') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [DeliveryPhone] nvarchar(40) NULL;
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'DeliveryLandmark') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [DeliveryLandmark] nvarchar(200) NULL;
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'ReadyAt') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [ReadyAt] datetime2 NULL;
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'PickupDeadline') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [PickupDeadline] datetime2 NULL;
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'PrepaymentRequired') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [PrepaymentRequired] bit NOT NULL DEFAULT 0;
+                IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'PlacedOnline') IS NULL
+                    ALTER TABLE [dbo].[ORD_Orders] ADD [PlacedOnline] bit NOT NULL DEFAULT 0;
                 """);
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Could not ensure the product serving-window columns.");
+            logger.LogWarning(ex, "Could not ensure the application upgrade columns.");
         }
     }
 

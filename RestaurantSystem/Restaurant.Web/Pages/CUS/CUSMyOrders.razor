@@ -3,7 +3,7 @@
 @attribute [Authorize]
 @inherits SecurityPage
 
-<PageTitle>My Orders â€” @AppConstants.CompanyName</PageTitle>
+<PageTitle>My Orders — @AppConstants.CompanyName</PageTitle>
 
 <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
     <div>
@@ -13,7 +13,7 @@
     </div>
     <a class="tt-btn-primary tt-btn-primary-lg" href="@Navigator.CustomerMenu">
         <span>+ New Order</span>
-        <span aria-hidden="true">â€º</span>
+        <span aria-hidden="true">›</span>
     </a>
 </div>
 
@@ -23,55 +23,128 @@
 }
 
 <div class="tt-surface-card p-0 overflow-hidden">
-<RadzenDataGrid Data="@Orders" TItem="ORD_OrderListDTO" AllowPaging="true" PageSize="10" AllowSorting="true" class="rz-datagrid-premium" Style="border:none">
-    <Columns>
-        <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderNumber" Title="Order" Width="170px">
-            <Template Context="o"><span class="font-semibold" style="color:var(--tt-text-primary);">@o.OrderNumber</span></Template>
-        </RadzenDataGridColumn>
-        <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="RecordedOn" Title="Placed" Width="170px">
-            <Template Context="o">@o.RecordedOn.ToString("MMM dd, yyyy HH:mm")</Template>
-        </RadzenDataGridColumn>
-        <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderStatus" Title="Status" Width="150px">
-            <Template Context="o">
-                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold @StatusPill(o.OrderStatus)">@o.OrderStatus</span>
-            </Template>
-        </RadzenDataGridColumn>
-        <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="PaymentStatus" Title="Payment" Width="120px" />
-        <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="TotalAmount" Title="Total" Width="120px">
-            <Template Context="o"><span class="font-semibold">@o.TotalAmount.ToString("C")</span></Template>
-        </RadzenDataGridColumn>
-        <RadzenDataGridColumn TItem="ORD_OrderListDTO" Title="" Sortable="false" Filterable="false" Width="190px">
-            <Template Context="order">
-                <div class="flex gap-2">
-                    <a class="tt-btn-outline" style="min-height:34px; padding:4px 12px; font-size:13px;" href="@($"{Navigator.CustomerTrack}?id={order.Id}")">Track</a>
-                    @if (order.OrderStatus is not ("Delivered" or "Completed" or "Cancelled" or "OutForDelivery"))
+    <RadzenDataGrid Data="@Orders" TItem="ORD_OrderListDTO"
+                    AllowPaging="true" PageSize="10"
+                    AllowSorting="true"
+                    class="rz-datagrid-premium" Style="border:none">
+        <Columns>
+
+            <RadzenDataGridColumn TItem="ORD_OrderListDTO"
+                                  Property="OrderNumber" Title="Order #" Width="160px">
+                <Template Context="o">
+                    <span class="font-semibold" style="color:var(--tt-text-primary);">@o.OrderNumber</span>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="ORD_OrderListDTO"
+                                  Property="RecordedOn" Title="Placed" Width="160px">
+                <Template Context="o">
+                    @o.RecordedOn.ToString("MMM dd, yyyy HH:mm")
+                </Template>
+            </RadzenDataGridColumn>
+
+            @* ── Order type (Delivery / Self Pickup) ── *@
+            <RadzenDataGridColumn TItem="ORD_OrderListDTO"
+                                  Property="OrderType" Title="Type" Width="140px">
+                <Template Context="o">
+                    @if (o.OrderType == "Parcel")
                     {
-                        <button type="button" class="inline-flex items-center rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 border-0" @onclick="@(() => CancelAsync(order.Id))">Cancel</button>
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e;">
+                            🏃 Self Pickup
+                        </span>
                     }
-                </div>
-            </Template>
-        </RadzenDataGridColumn>
-    </Columns>
-    <EmptyTemplate>
-        <div class="p-10 text-center" style="color:var(--tt-text-placeholder);">
-            You have no orders yet. <a href="@Navigator.CustomerMenu" style="color:var(--tt-brand-dark); font-weight:600; text-decoration:underline;">Order online now</a>.
-        </div>
-    </EmptyTemplate>
-</RadzenDataGrid>
+                    else if (o.OrderType == "Delivery")
+                    {
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#dbeafe;color:#1e40af;">
+                            🛵 Delivery
+                        </span>
+                    }
+                    else
+                    {
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#f1f5f9;color:#475569;">
+                            🍽 @o.OrderType
+                        </span>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="ORD_OrderListDTO"
+                                  Property="OrderStatus" Title="Status" Width="140px">
+                <Template Context="o">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold @StatusPill(o.OrderStatus)">
+                        @o.OrderStatus
+                    </span>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="ORD_OrderListDTO"
+                                  Property="PaymentStatus" Title="Payment" Width="110px">
+                <Template Context="o">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold @PaymentPill(o.PaymentStatus)">
+                        @o.PaymentStatus
+                    </span>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="ORD_OrderListDTO"
+                                  Property="TotalAmount" Title="Total" Width="110px">
+                <Template Context="o">
+                    <span class="font-semibold">@o.TotalAmount.ToString("C")</span>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="ORD_OrderListDTO"
+                                  Title="Actions" Sortable="false" Filterable="false" Width="170px">
+                <Template Context="order">
+                    <div class="flex gap-2 flex-wrap">
+                        <a class="tt-btn-outline" style="min-height:30px;padding:4px 10px;font-size:12px;"
+                           href="@($"{Navigator.CustomerTrack}?id={order.Id}")">Track</a>
+
+                        @* Cancel only when still Pending — once confirmed by staff, cannot cancel *@
+                        @if (order.OrderStatus == "Pending")
+                        {
+                            <button type="button"
+                                    style="display:inline-flex;align-items:center;border-radius:8px;background:#fef2f2;padding:4px 10px;font-size:12px;font-weight:600;color:#dc2626;border:1px solid #fecaca;cursor:pointer;"
+                                    @onclick="@(() => CancelAsync(order.Id))">
+                                Cancel
+                            </button>
+                        }
+                    </div>
+                </Template>
+            </RadzenDataGridColumn>
+
+        </Columns>
+        <EmptyTemplate>
+            <div class="p-10 text-center" style="color:var(--tt-text-placeholder);">
+                You have no orders yet.
+                <a href="@Navigator.CustomerMenu" style="color:var(--tt-brand-dark);font-weight:600;text-decoration:underline;">
+                    Order online now
+                </a>.
+            </div>
+        </EmptyTemplate>
+    </RadzenDataGrid>
 </div>
 
 @code {
     private static string StatusPill(string status) => status switch
     {
-        "Pending" => "bg-amber-100 text-amber-800",
-        "Confirmed" => "bg-blue-100 text-blue-800",
-        "Preparing" => "bg-cyan-100 text-cyan-800",
-        "Ready" => "bg-emerald-100 text-emerald-800",
+        "Pending"        => "bg-amber-100 text-amber-800",
+        "Confirmed"      => "bg-blue-100 text-blue-800",
+        "Preparing"      => "bg-cyan-100 text-cyan-800",
+        "Ready"          => "bg-emerald-100 text-emerald-800",
         "OutForDelivery" => "bg-violet-100 text-violet-800",
-        "Delivered" => "bg-green-100 text-green-800",
-        "Completed" => "bg-slate-100 text-slate-700",
-        "Cancelled" => "bg-red-100 text-red-700",
-        _ => "bg-slate-100 text-slate-700"
+        "Delivered"      => "bg-green-100 text-green-800",
+        "Completed"      => "bg-slate-100 text-slate-700",
+        "Cancelled"      => "bg-red-100 text-red-700",
+        _                => "bg-slate-100 text-slate-700"
+    };
+
+    private static string PaymentPill(string status) => status switch
+    {
+        "Paid"     => "bg-green-100 text-green-800",
+        "Partial"  => "bg-yellow-100 text-yellow-800",
+        "Unpaid"   => "bg-red-100 text-red-700",
+        "Refunded" => "bg-slate-100 text-slate-700",
+        _          => "bg-slate-100 text-slate-700"
     };
 }
-

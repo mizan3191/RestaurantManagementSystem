@@ -1,37 +1,181 @@
 @page "/DLV/DeliveryBoard"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Restaurant.Domain
 
-<_DataFormTitle Title="Delivery Board" />
+<_DataFormTitle Title="Delivery Board" Subtitle="Assign ready orders to delivery men and update delivery status." />
 
-<div class="pos-line">
-    <label>Delivery man</label>
-    <select class="form-select" style="max-width:240px" @onchange="OnManChangedAsync">
-        <option value="0">-- select --</option>
-        @foreach (var man in DeliveryMen)
-        {
-            <option value="@man.Id">@man.DisplayName</option>
-        }
-    </select>
+@if (!string.IsNullOrWhiteSpace(SuccessMessage))
+{
+    <div class="alert alert-success py-2 mb-3">✅ @SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger py-2 mb-3">⚠ @ErrorMessage</div>
+}
+
+@* ══ SECTION 1: Ready for delivery ══════════════════════════════════════ *@
+<div class="dvb-section">
+    <div class="dvb-section-head">
+        <div class="dvb-section-icon" style="background:#dcfce7;color:#15803d;">🍽️</div>
+        <div>
+            <div class="dvb-section-title">Ready for Delivery</div>
+            <div class="dvb-section-sub">Delivery orders that are ready — assign a delivery man to dispatch.</div>
+        </div>
+        <span class="dvb-count-badge" style="background:#dcfce7;color:#15803d;">@ReadyOrders.Count</span>
+    </div>
+
+    @if (ReadyOrders.Count == 0)
+    {
+        <div class="dvb-empty">
+            <span style="font-size:36px;">✅</span>
+            <span>No orders waiting for dispatch right now.</span>
+        </div>
+    }
+    else
+    {
+        <div class="dvb-cards">
+            @foreach (var order in ReadyOrders)
+            {
+                <div class="dvb-order-card dvb-order-card--ready">
+                    <div class="dvb-order-top">
+                        <div>
+                            <div class="dvb-order-num">@order.OrderNumber</div>
+                            <div class="dvb-order-meta">@order.RecordedOn.ToString("h:mm tt · MMM dd")</div>
+                        </div>
+                        <div class="dvb-order-total">@order.TotalAmount.ToString("C")</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(order.CustomerName))
+                    {
+                        <div class="dvb-order-customer">👤 @order.CustomerName</div>
+                    }
+                    <div class="dvb-assign-row">
+                        <select class="dvb-select"
+                                value="@SelectedDeliveryMan.GetValueOrDefault(order.Id)"
+                                @onchange="@(e => { int.TryParse(e.Value?.ToString(), out var v); SelectedDeliveryMan[order.Id] = v; })">
+                            <option value="0">— Select delivery man —</option>
+                            @foreach (var man in DeliveryMen.Where(m => m.IsAvailable))
+                            {
+                                <option value="@man.Id">@man.DisplayName</option>
+                            }
+                        </select>
+                        <button class="dvb-assign-btn"
+                                @onclick="@(() => AssignAsync(order.Id))"
+                                disabled="@(SelectedDeliveryMan.GetValueOrDefault(order.Id) <= 0)">
+                            Assign & Dispatch →
+                        </button>
+                    </div>
+                    @if (!DeliveryMen.Any(m => m.IsAvailable))
+                    {
+                        <div class="dvb-no-man-note">No available delivery men right now.</div>
+                    }
+                </div>
+            }
+        </div>
+    }
 </div>
 
-@if (AssignedOrders.Count > 0)
-{
-    <table class="table table-sm table-striped">
-        <thead><tr><th>Order No</th><th>Status</th><th>Customer</th><th>Total</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var order in AssignedOrders)
+@* ══ SECTION 2: Active deliveries ═══════════════════════════════════════ *@
+<div class="dvb-section mt-4">
+    <div class="dvb-section-head">
+        <div class="dvb-section-icon" style="background:#dbeafe;color:#1d4ed8;">🛵</div>
+        <div>
+            <div class="dvb-section-title">Active Deliveries</div>
+            <div class="dvb-section-sub">Track assigned orders and update delivery status.</div>
+        </div>
+        <select class="dvb-filter-select"
+                value="@FilterDeliveryManId"
+                @onchange="OnFilterManChangedAsync">
+            <option value="0">— All delivery men —</option>
+            @foreach (var man in DeliveryMen)
             {
-                <tr>
-                    <td>@order.OrderNumber</td><td>@order.OrderStatus</td>
-                    <td>@(order.CustomerName ?? "-")</td><td>@order.TotalAmount.ToString("C")</td>
-                    <td><a href="@($"{Navigator.OrderDetail}?id={order.Id}")">Detail</a></td>
-                </tr>
+                <option value="@man.Id">@man.DisplayName</option>
             }
-        </tbody>
-    </table>
-}
-else
-{
-    <div><_EmptyGrid /></div>
+        </select>
+    </div>
+
+    @if (FilterDeliveryManId == 0)
+    {
+        <div class="dvb-empty">
+            <span style="font-size:32px;">👆</span>
+            <span>Select a delivery man above to see their active orders.</span>
+        </div>
+    }
+    else if (AssignedOrders.Count == 0)
+    {
+        <div class="dvb-empty">
+            <span style="font-size:36px;">📭</span>
+            <span>No active orders for this delivery man.</span>
+        </div>
+    }
+    else
+    {
+        <div class="dvb-table-wrap">
+            <table class="dvb-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Current Status</th>
+                        <th>Update Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in AssignedOrders)
+                    {
+                        <tr>
+                            <td>
+                                <div class="dvb-order-num" style="font-size:14px;">@order.OrderNumber</div>
+                                <div class="dvb-order-meta">@order.RecordedOn.ToString("MMM dd, h:mm tt")</div>
+                            </td>
+                            <td style="color:#374151;">@(order.CustomerName ?? "—")</td>
+                            <td style="font-weight:700;color:#1e293b;">@order.TotalAmount.ToString("C")</td>
+                            <td>
+                                <span class="dvb-pay-badge @PayBadge(order.PaymentStatus)">@order.PaymentStatus</span>
+                            </td>
+                            <td>
+                                <span class="dvb-status-badge @StatusBadge(order.OrderStatus)">@order.OrderStatus</span>
+                            </td>
+                            <td>
+                                <select class="dvb-select" style="min-width:160px;"
+                                        value="@SelectedStatus.GetValueOrDefault(order.Id)"
+                                        @onchange="@(e => { if (Enum.TryParse<OrderStatus>(e.Value?.ToString(), out var s)) SelectedStatus[order.Id] = s; })">
+                                    @foreach (var s in DLVDeliveryBoard.AllowedStatusChanges)
+                                    {
+                                        <option value="@s">@s</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <button class="dvb-update-btn" @onclick="@(() => UpdateStatusAsync(order.Id))">
+                                    Update
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private static string StatusBadge(string s) => s switch
+    {
+        "OutForDelivery" => "dvb-badge--violet",
+        "Delivered"      => "dvb-badge--green",
+        "Completed"      => "dvb-badge--slate",
+        "Cancelled"      => "dvb-badge--red",
+        _                => "dvb-badge--blue"
+    };
+
+    private static string PayBadge(string s) => s switch
+    {
+        "Paid"    => "dvb-badge--green",
+        "Partial" => "dvb-badge--amber",
+        _         => "dvb-badge--red"
+    };
 }

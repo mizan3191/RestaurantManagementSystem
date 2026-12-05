@@ -32,6 +32,19 @@ public class ORD_Order : IRecordedEntity
     public string? Notes { get; set; }
     public string? CreatedByUserId { get; set; }
 
+    // Fulfilment snapshot. Parcel orders are self-pickup; Delivery orders use
+    // the address/phone fields below so the receipt remains stable even if the
+    // customer updates their saved profile later.
+    public DateTime? PickupTime { get; set; }
+    public string? PickupCode { get; set; }
+    public string? DeliveryAddress { get; set; }
+    public string? DeliveryPhone { get; set; }
+    public string? DeliveryLandmark { get; set; }
+    public DateTime? ReadyAt { get; set; }
+    public DateTime? PickupDeadline { get; set; }
+    public bool PrepaymentRequired { get; set; }
+    public bool PlacedOnline { get; set; }
+
     public bool IsActive { get; set; } = true;
     public string? RecordedBy { get; set; }
     public DateTime RecordedOn { get; set; }
@@ -90,4 +103,8 @@ public class ORD_OrderListDTO
     public bool IsOnlineOrder { get; set; }
     public decimal TotalAmount { get; set; }
     public DateTime RecordedOn { get; set; }
+    public DateTime? PickupTime { get; set; }
+    public DateTime? ReadyAt { get; set; }
+    public DateTime? PickupDeadline { get; set; }
+    public bool PrepaymentRequired { get; set; }
 }

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Restaurant.DataAccess.DbModel;
 using Restaurant.DataAccess.Ifaces.DLV;
 using Restaurant.DataAccess.Managers.Common;
+using Restaurant.Domain;
 using Restaurant.Domain.DLV;
 using Restaurant.Domain.ORD;
 
@@ -117,22 +118,57 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
             using var _dbContext = NewContext();
             return (from o in _dbContext.ORD_Orders.AsNoTracking()
                     where o.DeliveryManId == deliveryManId
+                       && o.OrderStatus != OrderStatus.Delivered
+                       && o.OrderStatus != OrderStatus.Completed
+                       && o.OrderStatus != OrderStatus.Cancelled
                     join t in _dbContext.ORD_Tables.AsNoTracking() on o.TableId equals t.Id into tables
                     from t in tables.DefaultIfEmpty()
                     join u in _dbContext.Users.AsNoTracking() on o.CustomerId equals u.Id into customers
                     from u in customers.DefaultIfEmpty()
                     select new ORD_OrderListDTO
                     {
-                        Id = o.Id,
-                        OrderNumber = o.OrderNumber,
-                        OrderType = o.OrderType.ToString(),
-                        OrderStatus = o.OrderStatus.ToString(),
+                        Id            = o.Id,
+                        OrderNumber   = o.OrderNumber,
+                        OrderType     = o.OrderType.ToString(),
+                        OrderStatus   = o.OrderStatus.ToString(),
                         PaymentStatus = o.PaymentStatus.ToString(),
-                        TableNo = t != null ? t.TableNo : null,
-                        CustomerName = u != null ? u.UserName : null,
-                        TotalAmount = o.TotalAmount,
-                        RecordedOn = o.RecordedOn
+                        TableNo       = t != null ? t.TableNo : null,
+                        CustomerName  = u != null ? u.UserName : null,
+                        TotalAmount   = o.TotalAmount,
+                        RecordedOn    = o.RecordedOn
                     }).OrderByDescending(o => o.RecordedOn).ToList();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
+    }
+
+    public IList<ORD_OrderListDTO> GetReadyForDeliveryOrders()
+    {
+        try
+        {
+            using var _dbContext = NewContext();
+            return (from o in _dbContext.ORD_Orders.AsNoTracking()
+                    where o.OrderType == OrderType.Delivery
+                       && o.OrderStatus == OrderStatus.Ready
+                       && o.DeliveryManId == null
+                       && o.IsActive
+                    join u in _dbContext.Users.AsNoTracking() on o.CustomerId equals u.Id into customers
+                    from u in customers.DefaultIfEmpty()
+                    select new ORD_OrderListDTO
+                    {
+                        Id            = o.Id,
+                        OrderNumber   = o.OrderNumber,
+                        OrderType     = o.OrderType.ToString(),
+                        OrderStatus   = o.OrderStatus.ToString(),
+                        PaymentStatus = o.PaymentStatus.ToString(),
+                        CustomerName  = u != null ? (u.FullName ?? u.UserName) : null,
+                        IsOnlineOrder = o.PlacedOnline,
+                        TotalAmount   = o.TotalAmount,
+                        RecordedOn    = o.RecordedOn
+                    }).OrderBy(o => o.RecordedOn).ToList();
         }
         catch (Exception ex)
         {

@@ -3,173 +3,450 @@
 @attribute [AllowAnonymous]
 @inherits SecurityPage
 
-<PageTitle>Checkout â€” @AppConstants.CompanyName</PageTitle>
-
-<div style="margin-bottom:26px;">
-    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.18em; color:var(--tt-text-placeholder); margin-bottom:6px;">@AppConstants.CompanyName Â· Online Order</div>
-    <h1 class="tt-title-2xl" style="font-size:36px; line-height:42px;">Your Cart &amp; Checkout</h1>
-    <p class="tt-body-copy" style="margin:6px 0 0;">Review your items, confirm delivery details, and place your order.</p>
-</div>
+<PageTitle>Checkout — @AppConstants.CompanyName</PageTitle>
 
 @if (Cart.Lines.Count == 0)
 {
-    <div class="tt-surface-muted" style="text-align:center; padding:48px 24px;">
+    <div style="text-align:center; padding:72px 24px;">
+        <div style="font-size:56px; margin-bottom:16px;">🛒</div>
         <h2 class="tt-title-2xl" style="margin-bottom:10px;">Your cart is empty</h2>
-        <p class="tt-body-copy" style="margin-bottom:22px;">Browse our menu and tap Add to cart on any item.</p>
+        <p class="tt-body-copy" style="margin-bottom:24px; color:var(--tt-text-secondary);">Browse our menu and add items to get started.</p>
         <a href="@Navigator.CustomerMenu" class="tt-btn-primary tt-btn-primary-lg">
-            <span>Browse Menu</span>
-            <span aria-hidden="true">â€º</span>
+            <span>Browse Menu</span><span aria-hidden="true">›</span>
         </a>
     </div>
 }
 else
 {
-    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
-        <div class="space-y-6">
-            <div class="tt-surface-card p-0 overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead style="background:var(--tt-bg-tertiary); color:var(--tt-text-placeholder);" class="uppercase text-[11px] tracking-wider">
-                        <tr>
-                            <th class="text-left px-5 py-3.5">Item</th>
-                            <th class="text-left px-4 py-3.5">Price</th>
-                            <th class="text-left px-4 py-3.5">Qty</th>
-                            <th class="text-right px-4 py-3.5">Total</th>
-                            <th class="px-4 py-3.5"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach (var line in Cart.Lines)
-                        {
+    <div style="margin-bottom:28px;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.18em; color:var(--tt-text-placeholder); margin-bottom:6px;">@AppConstants.CompanyName · Checkout</div>
+        <h1 class="tt-title-2xl" style="font-size:34px; line-height:40px;">Complete Your Order</h1>
+    </div>
+
+    <div class="cko-layout">
+
+        @* ══ LEFT COLUMN ══════════════════════════════════════════════════════ *@
+        <div class="cko-left">
+
+            @* ── Cart items ──────────────────────────────────────────────── *@
+            <div class="cko-card">
+                <div class="cko-section-head">
+                    <span class="cko-step-badge">1</span>
+                    <span class="cko-section-title">Your Items</span>
+                    <span class="cko-item-count">@Cart.ItemCount item@(Cart.ItemCount == 1 ? "" : "s")</span>
+                </div>
+                <div class="cko-cart-table-wrap">
+                    <table class="cko-cart-table">
+                        <thead>
                             <tr>
-                                <td class="px-5 py-4 font-semibold" style="color:var(--tt-text-primary);">@line.Name</td>
-                                <td class="px-4 py-4" style="color:var(--tt-text-secondary);">@line.UnitPrice.ToString("C")</td>
-                                <td class="px-4 py-4">
-                                    <div class="inline-flex items-center rounded-xl border bg-white" style="border-color:var(--tt-border);">
-                                        <button type="button" class="px-3 py-1.5 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, -1))">âˆ’</button>
-                                        <span class="px-3 py-1.5 font-semibold min-w-[2rem] text-center">@line.Quantity</span>
-                                        <button type="button" class="px-3 py-1.5 hover:bg-slate-50" @onclick="@(() => ChangeQty(line, 1))">+</button>
-                                    </div>
-                                </td>
-                                <td class="px-4 py-4 text-right font-semibold" style="color:var(--tt-text-primary);">@line.LineTotal.ToString("C")</td>
-                                <td class="px-4 py-4 text-right">
-                                    <button type="button" class="text-red-600 hover:text-red-700 font-semibold" style="background:transparent; border:0;" @onclick="@(() => Remove(line))">Remove</button>
-                                </td>
+                                <th>Item</th>
+                                <th style="width:90px; text-align:center;">Qty</th>
+                                <th style="width:90px; text-align:right;">Price</th>
+                                <th style="width:70px; text-align:right;">Total</th>
+                                <th style="width:50px;"></th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (var line in Cart.Lines)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="cko-item-name">@line.Name</div>
+                                        @if (line.SelectedSizeId.HasValue)
+                                        {
+                                            <div class="cko-item-meta">Size selected</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="cko-qty-ctrl">
+                                            <button type="button" class="cko-qty-btn" @onclick="@(() => ChangeQty(line, -1))">−</button>
+                                            <span class="cko-qty-val">@line.Quantity</span>
+                                            <button type="button" class="cko-qty-btn" @onclick="@(() => ChangeQty(line, 1))">+</button>
+                                        </div>
+                                    </td>
+                                    <td style="text-align:right; color:var(--tt-text-secondary); font-size:14px;">@line.UnitPrice.ToString("C")</td>
+                                    <td style="text-align:right; font-weight:700; color:var(--tt-text-primary);">@line.LineTotal.ToString("C")</td>
+                                    <td style="text-align:right;">
+                                        <button type="button" class="cko-remove-btn" @onclick="@(() => Remove(line))" title="Remove">✕</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="cko-add-more-row">
+                    <a href="@Navigator.CustomerMenu" class="cko-add-more-link">+ Add more items</a>
+                </div>
             </div>
 
             @if (!IsAuthenticated)
             {
-                <div class="tt-surface-muted">
-                    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.14em; color:var(--tt-brand-dark); margin-bottom:6px;">Almost Done</div>
-                    <h2 class="tt-title-2xl" style="font-size:24px; line-height:30px; margin-bottom:8px;">Sign in or create an account to place your order</h2>
-                    <p class="tt-body-copy" style="margin:0 0 20px;">
-                        Your cart is safely saved. Sign in or register in seconds so we can send your live order updates and delivery tracking link.
-                    </p>
-                    <div class="flex flex-wrap gap-3">
+                @* ── Sign-in gate ────────────────────────────────────────── *@
+                <div class="cko-card cko-auth-gate">
+                    <div class="cko-auth-icon">🔐</div>
+                    <h3 class="cko-auth-title">Sign in to place your order</h3>
+                    <p class="cko-auth-body">Your cart is saved. Sign in or register to continue — takes under 30 seconds.</p>
+                    <div class="cko-auth-actions">
                         <a href="@($"{Navigator.Login}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}")" class="tt-btn-primary tt-btn-primary-lg">
-                            <span>Sign in to Checkout</span>
-                            <span aria-hidden="true">â€º</span>
+                            <span>Sign in</span><span aria-hidden="true">›</span>
                         </a>
-                        <a href="@($"{Navigator.Register}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}")" class="tt-btn-outline" style="min-height:48px; padding:12px 18px;">
-                            Create Free Account
-                        </a>
-                        <a href="@Navigator.CustomerMenu" class="tt-btn-outline" style="min-height:48px; padding:12px 18px;">
-                            Add More Items
+                        <a href="@($"{Navigator.Register}?returnUrl={Uri.EscapeDataString(Navigator.CustomerCheckout)}")" class="tt-btn-outline" style="min-height:48px; padding:12px 20px; font-weight:700;">
+                            Create account
                         </a>
                     </div>
                 </div>
             }
             else
             {
-                <div class="tt-surface-card">
-                    <h2 class="tt-title-2xl" style="font-size:22px; line-height:28px; margin-bottom:18px;">Delivery details</h2>
-                    <EditForm Model="@this" OnValidSubmit="PlaceOrderAsync" class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-semibold mb-1.5" style="color:var(--tt-text-primary);">Phone</label>
-                                <InputText class="form-control" @bind-Value="Phone" />
-                            </div>
-                            <div>
-                                <label class="block text-sm font-semibold mb-1.5" style="color:var(--tt-text-primary);">Landmark <span style="color:var(--tt-text-placeholder); font-weight:400;">(optional)</span></label>
-                                <InputText class="form-control" @bind-Value="Landmark" />
-                            </div>
+                <EditForm Model="@this" OnValidSubmit="PlaceOrderAsync">
+
+                    @* ── Fulfilment selector ─────────────────────────────── *@
+                    <div class="cko-card">
+                        <div class="cko-section-head">
+                            <span class="cko-step-badge">2</span>
+                            <span class="cko-section-title">How do you want it?</span>
                         </div>
-                        <div>
-                            <label class="block text-sm font-semibold mb-1.5" style="color:var(--tt-text-primary);">Delivery address</label>
-                            <InputText class="form-control" @bind-Value="Address" />
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold mb-1.5" style="color:var(--tt-text-primary);">Notes <span style="color:var(--tt-text-placeholder); font-weight:400;">(optional)</span></label>
-                            <InputText class="form-control" @bind-Value="Notes" />
+                        <div class="cko-method-grid">
+
+                            @* Delivery card *@
+                            <button type="button"
+                                    class="cko-method-card @(!IsPickup ? "cko-method-card--active" : "")"
+                                    @onclick="@(() => IsPickup = false)">
+                                <div class="cko-method-icon">🛵</div>
+                                <div class="cko-method-label">Home Delivery</div>
+                                <div class="cko-method-desc">We deliver to your address.<br/>Pay now or cash on delivery.</div>
+                                @if (!IsPickup)
+                                {
+                                    <div class="cko-method-check">✓</div>
+                                }
+                            </button>
+
+                            @* Self pickup card *@
+                            <button type="button"
+                                    class="cko-method-card @(IsPickup ? "cko-method-card--active" : "")"
+                                    @onclick="@(() => IsPickup = true)">
+                                <div class="cko-method-icon">🏃</div>
+                                <div class="cko-method-label">Self Pickup</div>
+                                <div class="cko-method-desc">Pick up from our counter.<br/>Full prepayment required.</div>
+                                @if (IsPickup)
+                                {
+                                    <div class="cko-method-check">✓</div>
+                                }
+                            </button>
+
                         </div>
 
+                        @* Policy notice *@
+                        <div class="cko-policy-notice @(IsPickup ? "cko-policy-notice--amber" : "cko-policy-notice--blue")">
+                            @if (IsPickup)
+                            {
+                                <span>⚠️</span>
+                                <span><strong>Prepayment required.</strong> Cash on pickup is not accepted. Your order will be held for <strong>@ORD_Fulfillment.PickupHoldHours hours</strong> after it is ready. After that it may be released.</span>
+                            }
+                            else
+                            {
+                                <span>🏠</span>
+                                <span>Your order will be delivered to your address. Cash on delivery is available.</span>
+                            }
+                        </div>
+                    </div>
+
+                    @* ── Contact & address ───────────────────────────────── *@
+                    <div class="cko-card">
+                        <div class="cko-section-head">
+                            <span class="cko-step-badge">3</span>
+                            <span class="cko-section-title">@(IsPickup ? "Contact Details" : "Delivery Details")</span>
+                        </div>
+                        <div class="cko-fields-grid">
+                            <div class="cko-field">
+                                <label class="cko-label">Phone number <span class="cko-required">*</span></label>
+                                <InputText class="cko-input" @bind-Value="Phone" placeholder="+880 17XX-XXXXXX" />
+                            </div>
+                            @if (!IsPickup)
+                            {
+                                <div class="cko-field cko-field--full">
+                                    <label class="cko-label">Delivery address <span class="cko-required">*</span></label>
+                                    <InputText class="cko-input" @bind-Value="Address" placeholder="House, Road, Area, City…" />
+                                </div>
+                                <div class="cko-field">
+                                    <label class="cko-label">Landmark <span class="cko-optional">(optional)</span></label>
+                                    <InputText class="cko-input" @bind-Value="Landmark" placeholder="e.g. near mosque, red building" />
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    @* ── Pickup time (self-pickup only) ──────────────────── *@
+                    @if (IsPickup)
+                    {
+                        <div class="cko-card">
+                            <div class="cko-section-head">
+                                <span class="cko-step-badge">4</span>
+                                <span class="cko-section-title">Pickup Time</span>
+                            </div>
+                            <p class="cko-hint-text">Select when you plan to arrive. Earliest slot: <strong>@ORD_Fulfillment.EarliestPickupAt(DateTime.Now).ToString("h:mm tt")</strong> (allow @ORD_Fulfillment.MinimumPickupLeadMinutes min kitchen time). We will hold your order for <strong>@ORD_Fulfillment.PickupHoldHours hours</strong> after it is ready.</p>
+                            <div class="cko-fields-grid">
+                                <div class="cko-field">
+                                    <label class="cko-label">Preferred pickup time <span class="cko-required">*</span></label>
+                                    <InputDate class="cko-input" Type="InputDateType.DateTimeLocal"
+                                               @bind-Value="PickupTime"
+                                               min="@ORD_Fulfillment.EarliestPickupAt(DateTime.Now).ToString("yyyy-MM-ddTHH:mm")"
+                                               max="@DateTime.Now.AddDays(ORD_Fulfillment.MaxPickupDaysAhead).ToString("yyyy-MM-ddTHH:mm")" />
+                                </div>
+                            </div>
+                            <div class="cko-timeline-strip">
+                                <div class="cko-timeline-item cko-timeline-item--done">
+                                    <div class="cko-tl-dot"></div>
+                                    <div>
+                                        <div class="cko-tl-label">Order placed</div>
+                                        <div class="cko-tl-time">Now</div>
+                                    </div>
+                                </div>
+                                <div class="cko-timeline-item">
+                                    <div class="cko-tl-dot"></div>
+                                    <div>
+                                        <div class="cko-tl-label">Kitchen prepares</div>
+                                        <div class="cko-tl-time">~@ORD_Fulfillment.MinimumPickupLeadMinutes min</div>
+                                    </div>
+                                </div>
+                                <div class="cko-timeline-item">
+                                    <div class="cko-tl-dot"></div>
+                                    <div>
+                                        <div class="cko-tl-label">Food ready → collect by</div>
+                                        <div class="cko-tl-time">+@ORD_Fulfillment.PickupHoldHours hrs after ready</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @* ── Payment (self-pickup: online only) ──────────────── *@
+                    <div class="cko-card">
+                        <div class="cko-section-head">
+                            <span class="cko-step-badge">@(IsPickup ? "5" : "4")</span>
+                            <span class="cko-section-title">Payment</span>
+                        </div>
+
+                        @if (IsPickup)
+                        {
+                            @* Pickup — prepayment, no cash option *@
+                            <div class="cko-payment-methods">
+                                <label class="cko-pm-option @(PickupPaymentMethod == "Card" ? "cko-pm-option--active" : "")">
+                                    <input type="radio" name="pm" value="Card"
+                                           checked="@(PickupPaymentMethod == "Card")"
+                                           @onchange="@(() => PickupPaymentMethod = "Card")" />
+                                    <span class="cko-pm-icon">💳</span>
+                                    <span class="cko-pm-label">Card / Online</span>
+                                </label>
+                                <label class="cko-pm-option @(PickupPaymentMethod == "Mobile" ? "cko-pm-option--active" : "")">
+                                    <input type="radio" name="pm" value="Mobile"
+                                           checked="@(PickupPaymentMethod == "Mobile")"
+                                           @onchange="@(() => PickupPaymentMethod = "Mobile")" />
+                                    <span class="cko-pm-icon">📱</span>
+                                    <span class="cko-pm-label">bKash / Nagad</span>
+                                </label>
+                            </div>
+                            <div class="cko-pm-notice">Cash on pickup is <strong>not available</strong>. Payment is processed before the order is confirmed.</div>
+                            <div class="cko-pm-total-row">
+                                <span>Amount to pay now</span>
+                                <span class="cko-pm-total-val">@TotalAmount.ToString("C")</span>
+                            </div>
+                            @if (!CanManageCash)
+                            {
+                                <label class="cko-ack-label">
+                                    <input type="checkbox"
+                                           class="cko-ack-check"
+                                           checked="@PickupPaymentAcknowledged"
+                                           @onchange="@(e => PickupPaymentAcknowledged = (bool)(e.Value ?? false))" />
+                                    <span>
+                                        I understand that <strong>payment of @TotalAmount.ToString("C") is required</strong> before I collect my order.
+                                        Cash on pickup is <strong>not accepted</strong>.
+                                        My order will be held for <strong>@ORD_Fulfillment.PickupHoldHours hours</strong> after it is ready.
+                                    </span>
+                                </label>
+                            }
+                        }
+                        else
+                        {
+                            @* Delivery — online or cash on delivery *@
+                            <div class="cko-payment-methods">
+                                <label class="cko-pm-option @(DeliveryPaymentMethod == "COD" ? "cko-pm-option--active" : "")">
+                                    <input type="radio" name="pm" value="COD"
+                                           checked="@(DeliveryPaymentMethod == "COD")"
+                                           @onchange="@(() => DeliveryPaymentMethod = "COD")" />
+                                    <span class="cko-pm-icon">💵</span>
+                                    <span class="cko-pm-label">Cash on Delivery</span>
+                                </label>
+                                <label class="cko-pm-option @(DeliveryPaymentMethod == "Online" ? "cko-pm-option--active" : "")">
+                                    <input type="radio" name="pm" value="Online"
+                                           checked="@(DeliveryPaymentMethod == "Online")"
+                                           @onchange="@(() => DeliveryPaymentMethod = "Online")" />
+                                    <span class="cko-pm-icon">💳</span>
+                                    <span class="cko-pm-label">Pay Online</span>
+                                </label>
+                            </div>
+                        }
+
+                        @* Staff cash management panel *@
                         @if (CanManageCash)
                         {
-                            <div class="rounded-2xl p-5 mt-2" style="background:var(--tt-bg-tertiary); border:1px solid #EAEAEA;">
-                                <h4 class="text-xs font-bold uppercase tracking-wider mb-4" style="color:var(--tt-text-placeholder);">Counter / Cash</h4>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <div>
-                                        <label class="block text-sm font-medium mb-1.5">Tax (%)</label>
-                                        <InputNumber class="form-control" @bind-Value="TaxPercent" />
+                            <div class="cko-staff-panel">
+                                <div class="cko-staff-panel-title">⚙ Counter / Staff Adjustments</div>
+                                <div class="cko-fields-grid">
+                                    <div class="cko-field">
+                                        <label class="cko-label">Tax (%)</label>
+                                        <InputNumber class="cko-input" @bind-Value="TaxPercent" />
                                     </div>
-                                    <div>
-                                        <label class="block text-sm font-medium mb-1.5">Discount (Tk)</label>
-                                        <InputNumber class="form-control" @bind-Value="DiscountAmount" />
-                                        <div class="text-xs mt-1" style="color:var(--tt-text-placeholder);">@(CanUnlimitedDiscount ? $"Up to {MaxDiscountAmount:C}" : $"Cashier limit {MaxDiscountAmount:C}")</div>
+                                    <div class="cko-field">
+                                        <label class="cko-label">Discount (Tk) <span class="cko-optional">max @MaxDiscountAmount.ToString("C")</span></label>
+                                        <InputNumber class="cko-input" @bind-Value="DiscountAmount" />
                                     </div>
-                                    <div>
-                                        <label class="block text-sm font-medium mb-1.5">Cash received</label>
-                                        <InputNumber class="form-control" @bind-Value="CashReceived" />
+                                    <div class="cko-field">
+                                        <label class="cko-label">Cash received</label>
+                                        <InputNumber class="cko-input" @bind-Value="CashReceived" />
                                     </div>
                                 </div>
                             </div>
                         }
+                    </div>
 
-                        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
-                        {
-                            <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">@ErrorMessage</div>
-                        }
-
-                        <div class="flex flex-wrap gap-3 pt-2">
-                            <button class="tt-btn-primary tt-btn-primary-lg" type="submit" disabled="@IsSaving">
-                                <span>Place delivery order</span>
-                                <span aria-hidden="true">â€º</span>
-                            </button>
-                            <a class="tt-btn-outline" style="min-height:48px; padding:12px 18px;" href="@Navigator.CustomerMenu">Back to menu</a>
+                    @* ── Notes ───────────────────────────────────────────── *@
+                    <div class="cko-card">
+                        <div class="cko-section-head">
+                            <span class="cko-step-badge">@(IsPickup ? "6" : "5")</span>
+                            <span class="cko-section-title">Special Instructions <span class="cko-optional">(optional)</span></span>
                         </div>
-                    </EditForm>
-                </div>
+                        <InputText class="cko-input" @bind-Value="Notes" placeholder="Allergy info, special requests, gate code…" />
+                    </div>
+
+                    @* ── Error ───────────────────────────────────────────── *@
+                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                    {
+                        <div class="cko-error-box">
+                            <span>⚠</span> @ErrorMessage
+                        </div>
+                    }
+
+                    @* ── Submit ──────────────────────────────────────────── *@
+                    <div class="cko-submit-row">
+                        <button class="cko-place-btn" type="submit"
+                                disabled="@(IsSaving || (IsPickup && !CanManageCash && !PickupPaymentAcknowledged))">
+                            @if (IsSaving)
+                            {
+                                <span>Placing order…</span>
+                            }
+                            else if (IsPickup)
+                            {
+                                <span>Place Pickup Order</span><span aria-hidden="true">→</span>
+                            }
+                            else
+                            {
+                                <span>Place Delivery Order</span><span aria-hidden="true">→</span>
+                            }
+                        </button>
+                        <a class="tt-btn-outline" style="min-height:52px; padding:14px 20px;" href="@Navigator.CustomerMenu">Back to menu</a>
+                    </div>
+
+                </EditForm>
             }
+
         </div>
 
-        <div class="tt-surface-muted xl:sticky xl:top-32">
-            <h2 class="tt-title-2xl" style="font-size:22px; line-height:28px; margin-bottom:16px;">Order summary</h2>
-            <div class="space-y-3 text-sm">
-                <div class="flex justify-between" style="color:var(--tt-text-secondary);"><span>Items</span><span>@Cart.ItemCount</span></div>
-                <div class="flex justify-between" style="color:var(--tt-text-secondary);"><span>Subtotal</span><span>@SubTotal.ToString("C")</span></div>
-                @if (EffectiveDiscount > 0m)
+        @* ══ RIGHT COLUMN — Order summary ═══════════════════════════════════ *@
+        <div class="cko-summary">
+            <div class="cko-summary-inner">
+                <div class="cko-summary-title">Order Summary</div>
+
+                @* Method badge *@
+                @if (IsAuthenticated)
                 {
-                    <div class="flex justify-between text-emerald-700"><span>Discount</span><span>-@EffectiveDiscount.ToString("C")</span></div>
+                    <div class="cko-summary-method-badge @(IsPickup ? "badge-amber" : "badge-blue")">
+                        @if (IsPickup)
+                        {
+                            <span>🏃 Self Pickup</span>
+                        }
+                        else
+                        {
+                            <span>🛵 Home Delivery</span>
+                        }
+                    </div>
                 }
-                <div class="flex justify-between" style="color:var(--tt-text-secondary);"><span>Tax (@TaxPercent.ToString("0.##")%)</span><span>@TaxAmount.ToString("C")</span></div>
-                <div class="border-t pt-3 flex justify-between text-base font-bold" style="border-color:var(--tt-border); color:var(--tt-text-primary);">
-                    <span>Payable</span>
-                    <span>@TotalAmount.ToString("C")</span>
-                </div>
-                @if (CanManageCash)
-                {
-                    <div class="flex justify-between" style="color:var(--tt-text-secondary);"><span>Cash received</span><span>@CashReceived.ToString("C")</span></div>
-                    <div class="flex justify-between text-emerald-700 font-medium"><span>Change</span><span>@ChangeAmount.ToString("C")</span></div>
-                    @if (CashReceived > 0m && DueAmount > 0m)
+
+                @* Items mini-list *@
+                <div class="cko-summary-items">
+                    @foreach (var line in Cart.Lines)
                     {
-                        <div class="flex justify-between text-red-600 font-medium"><span>Due</span><span>@DueAmount.ToString("C")</span></div>
+                        <div class="cko-summary-line">
+                            <span class="cko-summary-line-name">@line.Name <span class="cko-summary-line-qty">× @line.Quantity</span></span>
+                            <span class="cko-summary-line-total">@line.LineTotal.ToString("C")</span>
+                        </div>
                     }
+                </div>
+
+                @* Totals *@
+                <div class="cko-summary-totals">
+                    <div class="cko-tot-row">
+                        <span>Subtotal</span>
+                        <span>@SubTotal.ToString("C")</span>
+                    </div>
+                    @if (EffectiveDiscount > 0m)
+                    {
+                        <div class="cko-tot-row cko-tot-row--green">
+                            <span>Discount</span>
+                            <span>−@EffectiveDiscount.ToString("C")</span>
+                        </div>
+                    }
+                    <div class="cko-tot-row">
+                        <span>Tax (@TaxPercent.ToString("0.##")%)</span>
+                        <span>@TaxAmount.ToString("C")</span>
+                    </div>
+                    <div class="cko-tot-row cko-tot-row--total">
+                        <span>Total Payable</span>
+                        <span>@TotalAmount.ToString("C")</span>
+                    </div>
+                    @if (CanManageCash && CashReceived > 0m)
+                    {
+                        <div class="cko-tot-row cko-tot-row--green">
+                            <span>Cash received</span>
+                            <span>@CashReceived.ToString("C")</span>
+                        </div>
+                        @if (ChangeAmount > 0m)
+                        {
+                            <div class="cko-tot-row cko-tot-row--green">
+                                <span>Change</span>
+                                <span>@ChangeAmount.ToString("C")</span>
+                            </div>
+                        }
+                        @if (DueAmount > 0m)
+                        {
+                            <div class="cko-tot-row cko-tot-row--red">
+                                <span>Due</span>
+                                <span>@DueAmount.ToString("C")</span>
+                            </div>
+                        }
+                    }
+                </div>
+
+                @* Pickup hold notice *@
+                @if (IsAuthenticated && IsPickup)
+                {
+                    <div class="cko-hold-notice">
+                        <div class="cko-hold-icon">⏱</div>
+                        <div>
+                            <div class="cko-hold-title">@ORD_Fulfillment.PickupHoldHours-hour hold</div>
+                            <div class="cko-hold-body">Once your food is ready, we hold it for @ORD_Fulfillment.PickupHoldHours hours. Collect within this window.</div>
+                        </div>
+                    </div>
                 }
+
+                @* Security note *@
+                <div class="cko-secure-note">
+                    🔒 Secure checkout · Your data is protected
+                </div>
             </div>
         </div>
+
     </div>
 }
 
+<a href="@Navigator.CustomerChat" class="chat-float-btn" title="Chat with us">💬</a>

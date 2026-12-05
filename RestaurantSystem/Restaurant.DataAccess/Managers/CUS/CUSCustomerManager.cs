@@ -116,20 +116,24 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
             using var _dbContext = NewContext();
             var order = _dbContext.ORD_Orders.FirstOrDefault(o => o.Id == orderId && o.CustomerId == userId)
                         ?? throw new InvalidOperationException("Order not found.");
-            if (order.OrderStatus is OrderStatus.OutForDelivery or OrderStatus.Delivered
-                or OrderStatus.Completed or OrderStatus.Cancelled)
-                throw new InvalidOperationException("This order can no longer be cancelled.");
+
+            // Customer can only cancel while still Pending (not yet confirmed by staff)
+            if (order.OrderStatus != OrderStatus.Pending)
+                throw new InvalidOperationException(
+                    order.OrderStatus is OrderStatus.Cancelled
+                        ? "This order is already cancelled."
+                        : "This order has already been confirmed and can no longer be cancelled. Please contact support.");
 
             var oldStatus = order.OrderStatus;
             order.OrderStatus = OrderStatus.Cancelled;
             _dbContext.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
             {
-                OrderId = orderId,
+                OrderId    = orderId,
                 FromStatus = oldStatus,
-                ToStatus = OrderStatus.Cancelled,
-                ChangedBy = userId,
-                ChangedAt = DateTime.Now,
-                Reason = "Cancelled by customer",
+                ToStatus   = OrderStatus.Cancelled,
+                ChangedBy  = userId,
+                ChangedAt  = DateTime.Now,
+                Reason     = "Cancelled by customer",
                 RecordedBy = userId,
                 RecordedOn = DateTime.Now
             });

@@ -2,21 +2,23 @@
 @layout LandingLayout
 @attribute [Authorize]
 @inherits LivePageBase
+@using Restaurant.Domain.ORD
 
-<PageTitle>Track Order â€” @AppConstants.CompanyName</PageTitle>
+<PageTitle>Track Order — @AppConstants.CompanyName</PageTitle>
 
 <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
     <div>
-        <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.18em; color:var(--tt-text-placeholder); margin-bottom:6px;">Live Order Tracking</div>
-        <h1 class="tt-title-2xl" style="font-size:34px; line-height:40px;">Track Order @(Order?.OrderNumber ?? "")</h1>
-        <p class="tt-body-copy" style="margin:6px 0 0;">Live status updates every 10 seconds.</p>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--tt-text-placeholder);margin-bottom:6px;">Live Order Tracking</div>
+        <h1 class="tt-title-2xl" style="font-size:34px;line-height:40px;">
+            @(Order is null ? "Track Your Order" : Order.OrderNumber)
+        </h1>
+        <p class="tt-body-copy" style="margin:4px 0 0;color:var(--tt-text-secondary);">Auto-refreshes every 10 seconds.</p>
     </div>
-
     @if (RecentOrders.Count > 1)
     {
-        <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:13px; color:var(--tt-text-secondary); font-weight:600;">Switch order:</span>
-            <select class="form-select" style="width:auto; min-width:190px;" value="@Id" @onchange="OnOrderChanged">
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:13px;color:var(--tt-text-secondary);font-weight:600;">Switch:</span>
+            <select class="form-select" style="width:auto;min-width:190px;" value="@Id" @onchange="OnOrderChanged">
                 @foreach (var o in RecentOrders)
                 {
                     <option value="@o.Id">@o.OrderNumber (@o.OrderStatus)</option>
@@ -28,130 +30,318 @@
 
 @if (Order is null)
 {
-    <div class="tt-surface-muted text-center" style="padding:48px 24px;">
-        <h2 class="tt-title-2xl" style="margin-bottom:10px;">No active order selected</h2>
-        <p class="tt-body-copy" style="margin-bottom:22px;">Place an order from our online menu or view your order history.</p>
+    <div class="tt-surface-muted text-center" style="padding:56px 24px;">
+        <div style="font-size:48px;margin-bottom:14px;">📦</div>
+        <h2 class="tt-title-2xl" style="margin-bottom:10px;">No active order found</h2>
+        <p class="tt-body-copy" style="margin-bottom:22px;">Place an order from our online menu or view your history.</p>
         <div class="flex justify-center gap-3">
-            <a href="@Navigator.CustomerMenu" class="tt-btn-primary">Order Online â€º</a>
+            <a href="@Navigator.CustomerMenu" class="tt-btn-primary">Order Online ›</a>
             <a href="@Navigator.CustomerOrders" class="tt-btn-outline">My Orders</a>
         </div>
     </div>
 }
 else
 {
-    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-6">
-        <div class="space-y-6">
-            <div class="tt-surface-card">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="trk-layout">
+
+        @* ══ MAIN COLUMN ════════════════════════════════════════════════════ *@
+        <div class="trk-main">
+
+            @* ── Status card ─────────────────────────────────────────────── *@
+            <div class="trk-card">
+                <div class="trk-status-row">
                     <div>
-                        <div class="text-sm" style="color:var(--tt-text-secondary);">Current status</div>
-                        <div class="mt-1"><span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold @StatusPill(Order.OrderStatus)">@Order.OrderStatus</span></div>
+                        <div class="trk-label">Status</div>
+                        <span class="trk-status-pill @StatusPillClass(Order.OrderStatus)">
+                            @StatusIcon(Order.OrderStatus) @Order.OrderStatus
+                        </span>
                     </div>
-                    <div class="text-right">
-                        <div class="text-sm" style="color:var(--tt-text-secondary);">Total</div>
-                        <div class="text-2xl font-bold" style="color:var(--tt-text-primary);">@Order.TotalAmount.ToString("C")</div>
+                    <div style="text-align:right;">
+                        <div class="trk-label">Type</div>
+                        <span class="trk-method-badge @(ORD_Fulfillment.IsPickup(Order.OrderType) ? "badge-amber-sm" : "badge-blue-sm")">
+                            @ORD_Fulfillment.Icon(Order.OrderType) @ORD_Fulfillment.Label(Order.OrderType)
+                        </span>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="trk-label">Total</div>
+                        <div class="trk-total-val">@Order.TotalAmount.ToString("C")</div>
                     </div>
                 </div>
 
-                <div class="relative">
-                    <div class="absolute left-0 top-5 h-0.5 w-full" style="background:var(--tt-border);"></div>
-                    <div class="grid grid-cols-7 gap-2 relative">
-                        @foreach (var step in TrackingSteps)
+                @* Progress stepper *@
+                <div class="trk-stepper">
+                    @foreach (var step in VisibleSteps)
+                    {
+                        var reached = StepReached(Order.OrderStatus, step);
+                        var current = Order.OrderStatus == step;
+                        <div class="trk-step @(current ? "trk-step--current" : reached ? "trk-step--done" : "")">
+                            <div class="trk-step-dot">
+                                @if (reached) { <span>✓</span> }
+                            </div>
+                            <div class="trk-step-name">@StepLabel(step)</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* ── Self-pickup info card ─────────────────────────────────────── *@
+            @if (ORD_Fulfillment.IsPickup(Order.OrderType))
+            {
+                <div class="trk-card trk-pickup-card">
+                    <div class="trk-pickup-header">
+                        <span style="font-size:28px;">🏃</span>
+                        <div>
+                            <div class="trk-pickup-title">Self Pickup Order</div>
+                            <div class="trk-pickup-sub">Present your pickup code at the counter</div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Order.PickupCode))
+                    {
+                        <div class="trk-code-box">
+                            <div class="trk-code-label">Your Pickup Code</div>
+                            <div class="trk-code-value">@Order.PickupCode</div>
+                            <div class="trk-code-hint">Show this code when collecting your order</div>
+                        </div>
+                    }
+
+                    <div class="trk-pickup-times">
+                        @if (Order.PickupTime.HasValue)
                         {
-                            var reached = StepReached(Order.OrderStatus, step);
-                            var current = Order.OrderStatus == step;
-                            <div class="text-center">
-                                <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-bold"
-                                     style="@(current ? "border-color:#06B906; background:#06B906; color:#1A1A1A;" : reached ? "border-color:#06B906; background:#FFFFFF; color:#05A205;" : "border-color:#D6D6D6; background:#FFFFFF; color:#707070;")">
-                                    @(reached ? "âœ“" : "â€¢")
+                            <div class="trk-time-row">
+                                <span class="trk-time-icon">🕐</span>
+                                <div>
+                                    <div class="trk-time-label">Requested pickup time</div>
+                                    <div class="trk-time-val">@Order.PickupTime.Value.ToString("dddd, MMM dd · h:mm tt")</div>
                                 </div>
-                                <div class="text-[11px] font-medium" style="color:@(current ? "#0D0D0D" : reached ? "#4D4D4D" : "#707070"); font-weight:@(current ? "700" : "500");">@step</div>
+                            </div>
+                        }
+                        @if (Order.ReadyAt.HasValue)
+                        {
+                            <div class="trk-time-row">
+                                <span class="trk-time-icon">✅</span>
+                                <div>
+                                    <div class="trk-time-label">Food ready since</div>
+                                    <div class="trk-time-val">@Order.ReadyAt.Value.ToString("h:mm tt")</div>
+                                </div>
+                            </div>
+                            @if (Order.PickupDeadline.HasValue)
+                            {
+                                var deadlinePassed = DateTime.Now > Order.PickupDeadline.Value;
+                                var remaining = Order.PickupDeadline.Value - DateTime.Now;
+                                <div class="trk-time-row @(deadlinePassed ? "trk-time-row--expired" : "trk-time-row--urgent")">
+                                    <span class="trk-time-icon">@(deadlinePassed ? "⚠️" : "⏳")</span>
+                                    <div>
+                                        <div class="trk-time-label">
+                                            @(deadlinePassed ? "Hold window EXPIRED" : "Collect before")
+                                        </div>
+                                        <div class="trk-time-val">
+                                            @Order.PickupDeadline.Value.ToString("h:mm tt, MMM dd")
+                                            @if (!deadlinePassed)
+                                            {
+                                                <span class="trk-remaining">
+                                                    (@((int)remaining.TotalHours)h @remaining.Minutes m remaining)
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else if (Order.OrderStatus is OrderStatus.Confirmed or OrderStatus.Preparing)
+                        {
+                            <div class="trk-preparing-note">
+                                <span>👨‍🍳</span>
+                                <span>Your food is being prepared. The <strong>@ORD_Fulfillment.PickupHoldHours-hour hold window</strong> starts once it is marked Ready.</span>
                             </div>
                         }
                     </div>
                 </div>
-            </div>
+            }
 
-            <div class="tt-surface-card p-0 overflow-hidden">
-                <div class="px-5 py-4 border-b font-semibold" style="border-color:#EAEAEA; color:var(--tt-text-primary);">Items</div>
-                <table class="w-full text-sm">
-                    <thead style="background:var(--tt-bg-tertiary); color:var(--tt-text-placeholder);" class="uppercase text-[11px] tracking-wider">
-                        <tr><th class="text-left px-4 py-3">Product</th><th class="text-left px-4 py-3">Set Menu</th><th class="text-left px-4 py-3">Qty</th><th class="text-right px-4 py-3">Total</th></tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach (var item in Order.Items)
-                        {
-                            <tr>
-                                <td class="px-4 py-3">@(item.ProductId?.ToString() ?? "-")</td>
-                                <td class="px-4 py-3">@(item.SetMenuId?.ToString() ?? "-")</td>
-                                <td class="px-4 py-3">@item.Quantity</td>
-                                <td class="px-4 py-3 text-right font-medium">@item.LineTotal.ToString("C")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="tt-surface-card p-0 overflow-hidden">
-                <div class="px-5 py-4 border-b font-semibold" style="border-color:#EAEAEA; color:var(--tt-text-primary);">Status history</div>
-                <table class="w-full text-sm">
-                    <thead style="background:var(--tt-bg-tertiary); color:var(--tt-text-placeholder);" class="uppercase text-[11px] tracking-wider">
-                        <tr><th class="text-left px-4 py-3">From</th><th class="text-left px-4 py-3">To</th><th class="text-left px-4 py-3">At</th><th class="text-left px-4 py-3">Reason</th></tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach (var history in Order.StatusHistories.OrderByDescending(h => h.ChangedAt))
-                        {
-                            <tr>
-                                <td class="px-4 py-3">@history.FromStatus</td>
-                                <td class="px-4 py-3 font-medium">@history.ToStatus</td>
-                                <td class="px-4 py-3" style="color:var(--tt-text-secondary);">@history.ChangedAt.ToString("MMM dd, yyyy HH:mm")</td>
-                                <td class="px-4 py-3" style="color:var(--tt-text-secondary);">@history.Reason</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="space-y-4">
-            <div class="tt-surface-muted">
-                <div class="text-sm mb-3 font-semibold" style="color:var(--tt-text-placeholder);">Order details</div>
-                <div class="space-y-2 text-sm">
-                    <div class="flex justify-between"><span style="color:var(--tt-text-secondary);">Payment</span><span class="font-medium">@Order.PaymentStatus</span></div>
-                    <div class="flex justify-between"><span style="color:var(--tt-text-secondary);">Placed</span><span class="font-medium">@Order.RecordedOn.ToString("MMM dd, HH:mm")</span></div>
-                </div>
-            </div>
-            @if (DeliveryMan is not null)
+            @* ── Delivery info ─────────────────────────────────────────────── *@
+            @if (!ORD_Fulfillment.IsPickup(Order.OrderType) && !string.IsNullOrWhiteSpace(Order.DeliveryAddress))
             {
-                <div class="tt-surface-card" style="background:#EDFBEF; border-color:#BCEBC2;">
-                    <div class="text-sm font-semibold mb-1" style="color:var(--tt-brand-dark);">Delivery partner</div>
-                    <div class="font-bold" style="color:var(--tt-text-primary);">@DeliveryMan.DisplayName</div>
-                    <div class="text-sm" style="color:var(--tt-text-secondary);">@DeliveryMan.VehicleType Â· @(DeliveryMan.IsAvailable ? "Available" : "Busy")</div>
-                    @if (DeliveryMan.CurrentLat.HasValue && DeliveryMan.CurrentLng.HasValue)
+                <div class="trk-card">
+                    <div class="trk-label" style="margin-bottom:10px;">Delivery Address</div>
+                    <div class="trk-addr-row">
+                        <span>🏠</span>
+                        <div>
+                            <div style="font-weight:600;color:#1e293b;">@Order.DeliveryAddress</div>
+                            @if (!string.IsNullOrWhiteSpace(Order.DeliveryLandmark))
+                            {
+                                <div style="font-size:13px;color:#64748b;">@Order.DeliveryLandmark</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Order.DeliveryPhone))
+                            {
+                                <div style="font-size:13px;color:#64748b;">📞 @Order.DeliveryPhone</div>
+                            }
+                        </div>
+                    </div>
+                    @if (DeliveryMan is not null)
                     {
-                        <a class="inline-block mt-3 text-sm font-semibold underline" style="color:var(--tt-text-primary);" target="_blank" rel="noopener"
-                           href="https://www.openstreetmap.org/?mlat=@DeliveryMan.CurrentLat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)&mlon=@DeliveryMan.CurrentLng.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)#map=16/@DeliveryMan.CurrentLat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)/@DeliveryMan.CurrentLng.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)">View live location â†’</a>
+                        <div class="trk-rider-card">
+                            <div class="trk-rider-avatar">🚴</div>
+                            <div>
+                                <div style="font-weight:700;color:#1e293b;">@DeliveryMan.DisplayName</div>
+                                <div style="font-size:13px;color:#64748b;">@DeliveryMan.VehicleType · @(DeliveryMan.IsAvailable ? "On the way" : "Busy")</div>
+                            </div>
+                            @if (DeliveryMan.CurrentLat.HasValue && DeliveryMan.CurrentLng.HasValue)
+                            {
+                                <a class="trk-map-link" target="_blank" rel="noopener"
+                                   href="https://www.openstreetmap.org/?mlat=@DeliveryMan.CurrentLat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)&mlon=@DeliveryMan.CurrentLng.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)#map=16/@DeliveryMan.CurrentLat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)/@DeliveryMan.CurrentLng.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                    📍 Live map
+                                </a>
+                            }
+                        </div>
                     }
                 </div>
             }
-            <a class="tt-btn-primary w-full" href="@($"{Navigator.Invoice}?id={Order.Id}")">Print Invoice â€º</a>
-            <a class="tt-btn-outline w-full" href="@Navigator.CustomerOrders">Back to my orders</a>
+
+            @* ── Items ────────────────────────────────────────────────────── *@
+            <div class="trk-card" style="padding:0;overflow:hidden;">
+                <div style="padding:16px 20px;font-weight:700;color:#1e293b;border-bottom:1px solid #f1f5f9;">Items Ordered</div>
+                <table class="w-full text-sm">
+                    <thead style="background:#f8fafc;">
+                        <tr>
+                            <th style="text-align:left;padding:10px 20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Item</th>
+                            <th style="text-align:center;padding:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;width:60px;">Qty</th>
+                            <th style="text-align:right;padding:10px 20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;width:90px;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Order.Items)
+                        {
+                            <tr style="border-top:1px solid #f8fafc;">
+                                <td style="padding:12px 20px;font-weight:600;color:#1e293b;">
+                                    @(item.ProductId.HasValue ? $"Product #{item.ProductId}" : $"Set Menu #{item.SetMenuId}")
+                                </td>
+                                <td style="text-align:center;padding:12px 10px;color:#64748b;">@item.Quantity</td>
+                                <td style="text-align:right;padding:12px 20px;font-weight:700;color:#1e293b;">@item.LineTotal.ToString("C")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* ── Status history ───────────────────────────────────────────── *@
+            @if (Order.StatusHistories.Any())
+            {
+                <div class="trk-card" style="padding:0;overflow:hidden;">
+                    <div style="padding:16px 20px;font-weight:700;color:#1e293b;border-bottom:1px solid #f1f5f9;">Status History</div>
+                    <div style="padding:4px 0;">
+                        @foreach (var h in Order.StatusHistories.OrderByDescending(x => x.ChangedAt))
+                        {
+                            <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f8fafc;">
+                                <div style="width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;"></div>
+                                <div style="flex:1;">
+                                    <span style="font-weight:600;color:#1e293b;">@h.FromStatus → @h.ToStatus</span>
+                                    @if (!string.IsNullOrWhiteSpace(h.Reason))
+                                    {
+                                        <span style="font-size:12px;color:#64748b;margin-left:6px;">(@h.Reason)</span>
+                                    }
+                                </div>
+                                <div style="font-size:12px;color:#94a3b8;white-space:nowrap;">@h.ChangedAt.ToString("MMM dd, h:mm tt")</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
         </div>
+
+        @* ══ SIDE PANEL ══════════════════════════════════════════════════════ *@
+        <div class="trk-side">
+            <div class="trk-side-card trk-side-card--dark">
+                <div class="trk-label" style="color:#94a3b8;margin-bottom:12px;">Order Details</div>
+                <div class="trk-detail-rows">
+                    <div class="trk-detail-row">
+                        <span>Payment</span>
+                        <span class="@(Order.PaymentStatus == PaymentStatus.Paid ? "trk-paid" : "trk-unpaid")">@Order.PaymentStatus</span>
+                    </div>
+                    <div class="trk-detail-row">
+                        <span>Placed</span>
+                        <span>@Order.RecordedOn.ToString("MMM dd, h:mm tt")</span>
+                    </div>
+                    <div class="trk-detail-row">
+                        <span>Total</span>
+                        <span style="font-weight:800;font-size:16px;color:#fff;">@Order.TotalAmount.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (Order.OrderStatus is not OrderStatus.Cancelled
+                                   and not OrderStatus.Completed
+                                   and not OrderStatus.Delivered)
+            {
+                <div class="trk-side-card">
+                    <div class="trk-label" style="margin-bottom:8px;">Need help?</div>
+                    <p style="font-size:13px;color:#64748b;margin:0 0 12px;">If you have questions about your order, chat with our team.</p>
+                    <a href="@Navigator.CustomerChat" class="trk-chat-btn">💬 Chat Support</a>
+                </div>
+            }
+
+            <div class="trk-actions">
+                <a class="tt-btn-primary w-full" style="justify-content:center;" href="@($"{Navigator.Invoice}?id={Order.Id}")">
+                    🧾 Print Invoice
+                </a>
+                @if (Order.OrderStatus is OrderStatus.Pending)
+                {
+                    <button class="trk-cancel-btn" type="button" @onclick="CancelOrderAsync" disabled="@m_Cancelling">
+                        @(m_Cancelling ? "Cancelling…" : "Cancel Order")
+                    </button>
+                }
+                else if (Order.OrderStatus is not OrderStatus.Cancelled
+                                          and not OrderStatus.Completed
+                                          and not OrderStatus.Delivered)
+                {
+                    <div class="trk-no-cancel-note">
+                        Order is <strong>@Order.OrderStatus</strong> — cancellation is no longer possible. Contact support if needed.
+                    </div>
+                }
+                <a class="tt-btn-outline w-full" style="justify-content:center;" href="@Navigator.CustomerOrders">← My Orders</a>
+            </div>
+        </div>
+
     </div>
 }
 
 @code {
-    private static string StatusPill(OrderStatus status) => status switch
+    private static string StatusPillClass(OrderStatus s) => s switch
     {
-        OrderStatus.Pending => "bg-amber-100 text-amber-800",
-        OrderStatus.Confirmed => "bg-blue-100 text-blue-800",
-        OrderStatus.Preparing => "bg-cyan-100 text-cyan-800",
-        OrderStatus.Ready => "bg-emerald-100 text-emerald-800",
-        OrderStatus.OutForDelivery => "bg-violet-100 text-violet-800",
-        OrderStatus.Delivered => "bg-green-100 text-green-800",
-        OrderStatus.Completed => "bg-slate-100 text-slate-700",
-        OrderStatus.Cancelled => "bg-red-100 text-red-700",
-        _ => "bg-slate-100 text-slate-700"
+        OrderStatus.Pending        => "trk-pill--amber",
+        OrderStatus.Confirmed      => "trk-pill--blue",
+        OrderStatus.Preparing      => "trk-pill--cyan",
+        OrderStatus.Ready          => "trk-pill--green",
+        OrderStatus.OutForDelivery => "trk-pill--violet",
+        OrderStatus.Delivered      => "trk-pill--emerald",
+        OrderStatus.Completed      => "trk-pill--slate",
+        OrderStatus.Cancelled      => "trk-pill--red",
+        _                          => "trk-pill--slate"
+    };
+
+    private static string StatusIcon(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending        => "🕐",
+        OrderStatus.Confirmed      => "✅",
+        OrderStatus.Preparing      => "👨‍🍳",
+        OrderStatus.Ready          => "🍽️",
+        OrderStatus.OutForDelivery => "🛵",
+        OrderStatus.Delivered      => "🏠",
+        OrderStatus.Completed      => "⭐",
+        OrderStatus.Cancelled      => "❌",
+        _                          => "•"
+    };
+
+    private static string StepLabel(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending        => "Received",
+        OrderStatus.Confirmed      => "Confirmed",
+        OrderStatus.Preparing      => "Preparing",
+        OrderStatus.Ready          => "Ready",
+        OrderStatus.OutForDelivery => "On the way",
+        OrderStatus.Delivered      => "Delivered",
+        OrderStatus.Completed      => "Done",
+        _                          => s.ToString()
     };
 }
-
