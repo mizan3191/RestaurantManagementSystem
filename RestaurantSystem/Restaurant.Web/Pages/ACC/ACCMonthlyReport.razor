@@ -1,0 +1,187 @@
+@page "/ACC/MonthlyReport"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<div class="acc-page acc-report-page">
+    @if (!string.IsNullOrWhiteSpace(Toast))
+    {
+        <div class="ord-toast ord-toast--ok acc-print-hide">@Toast</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="ord-toast ord-toast--warn acc-print-hide">@ErrorMessage</div>
+    }
+
+    <div class="acc-report-actions acc-print-hide">
+        <a class="ord-btn ord-btn--ghost" href="@Navigator.Accounts">← Dashboard</a>
+        <div class="acc-month-nav acc-month-nav--light">
+            <button type="button" class="acc-month-nav__btn" @onclick="PreviousMonthAsync">‹</button>
+            <span class="acc-month-nav__label">@MonthLabel</span>
+            <button type="button" class="acc-month-nav__btn" @onclick="NextMonthAsync">›</button>
+        </div>
+        <button type="button" class="ord-btn ord-btn--teal" @onclick="PrintAsync">🖨 Print / Save PDF</button>
+    </div>
+
+    <section class="acc-report">
+        <header class="acc-report__head">
+            <div>
+                <span class="acc-report__brand">ARVEX · Accounts</span>
+                <h1 class="acc-report__title">Monthly Profit Report</h1>
+                <p class="acc-report__month">@MonthLabel</p>
+            </div>
+            <div class="acc-report__stamp">
+                <span>Generated</span>
+                <strong>@DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</strong>
+            </div>
+        </header>
+
+        @if (IsLoading)
+        {
+            <div class="acc-empty"><span>⏳</span><p>Building report…</p></div>
+        }
+        else
+        {
+            <div class="acc-report__kpis">
+                <div class="acc-report__kpi">
+                    <span>Sales</span>
+                    <strong>$@Money(Summary.Sales)</strong>
+                </div>
+                <div class="acc-report__kpi acc-report__kpi--rose">
+                    <span>Total expense</span>
+                    <strong>$@Money(Summary.Expenses)</strong>
+                </div>
+                <div class="acc-report__kpi @ProfitClass">
+                    <span>Net profit</span>
+                    <strong>$@Money(Summary.Profit)</strong>
+                </div>
+                <div class="acc-report__kpi acc-report__kpi--teal">
+                    <span>Cash in hand</span>
+                    <strong>$@Money(Summary.CashInHand)</strong>
+                </div>
+            </div>
+
+            <div class="acc-report__section">
+                <h2>Profit &amp; loss</h2>
+                <table class="acc-report-table">
+                    <tbody>
+                        <tr><td>Sales</td><td class="acc-table__num">$@Money(Summary.Sales)</td></tr>
+                        <tr><td>Purchases (stock)</td><td class="acc-table__num">−$@Money(Purchases)</td></tr>
+                        <tr><td>Daily expenses</td><td class="acc-table__num">−$@Money(Daily)</td></tr>
+                        <tr><td>Monthly bills</td><td class="acc-table__num">−$@Money(Monthly)</td></tr>
+                        <tr class="is-total">
+                            <td>Net profit</td>
+                            <td class="acc-table__num @ProfitClass">$@Money(Summary.Profit)</td>
+                        </tr>
+                        <tr>
+                            <td>Profit margin</td>
+                            <td class="acc-table__num">@Summary.Margin.ToString("0.#")%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Summary.Categories.Count > 0)
+            {
+                <div class="acc-report__section">
+                    <h2>Expense by category</h2>
+                    <table class="acc-report-table acc-report-table--bordered">
+                        <thead><tr><th>Category</th><th class="acc-table__num">Amount</th><th class="acc-table__num">Share</th></tr></thead>
+                        <tbody>
+                            @foreach (var category in Summary.Categories)
+                            {
+                                <tr>
+                                    <td>@category.Category</td>
+                                    <td class="acc-table__num">$@Money(category.Amount)</td>
+                                    <td class="acc-table__num">@category.Share.ToString("0.#")%</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            @if (!Rows.Any())
+            {
+                <div class="acc-empty acc-empty--report"><span>🧾</span><p>No expenses were recorded in @MonthLabel.</p></div>
+            }
+            else
+            {
+                @if (Rows.Any(r => r.Kind == ExpenseKind.Purchase))
+                {
+                    <div class="acc-report__section">
+                        <h2>🛒 Purchases <span class="acc-report__sum">$@Money(Purchases)</span></h2>
+                        <table class="acc-report-table acc-report-table--bordered">
+                            <thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Qty</th><th class="acc-table__num">Amount</th></tr></thead>
+                            <tbody>
+                                @foreach (var row in Rows.Where(r => r.Kind == ExpenseKind.Purchase))
+                                {
+                                    <tr>
+                                        <td>@row.ExpenseDate.ToString("dd MMM")</td>
+                                        <td>@row.ItemName <span class="acc-report__vendor">@row.Vendor</span></td>
+                                        <td>@row.Category</td>
+                                        <td>@row.QuantityLabel</td>
+                                        <td class="acc-table__num">$@Money(row.Amount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (Rows.Any(r => r.Kind == ExpenseKind.Daily))
+                {
+                    <div class="acc-report__section">
+                        <h2>☕ Daily expenses <span class="acc-report__sum">$@Money(Daily)</span></h2>
+                        <table class="acc-report-table acc-report-table--bordered">
+                            <thead><tr><th>Date</th><th>Item</th><th>Category</th><th class="acc-table__num">Amount</th></tr></thead>
+                            <tbody>
+                                @foreach (var row in Rows.Where(r => r.Kind == ExpenseKind.Daily))
+                                {
+                                    <tr>
+                                        <td>@row.ExpenseDate.ToString("dd MMM")</td>
+                                        <td>@row.ItemName <span class="acc-report__vendor">@row.Vendor</span></td>
+                                        <td>@row.Category</td>
+                                        <td class="acc-table__num">$@Money(row.Amount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (Rows.Any(r => r.Kind == ExpenseKind.Monthly))
+                {
+                    <div class="acc-report__section">
+                        <h2>🧾 Monthly bills <span class="acc-report__sum">$@Money(Monthly)</span></h2>
+                        <table class="acc-report-table acc-report-table--bordered">
+                            <thead><tr><th>Date</th><th>Bill</th><th>Category</th><th>Paid to</th><th class="acc-table__num">Amount</th></tr></thead>
+                            <tbody>
+                                @foreach (var row in Rows.Where(r => r.Kind == ExpenseKind.Monthly))
+                                {
+                                    <tr>
+                                        <td>@row.ExpenseDate.ToString("dd MMM")</td>
+                                        <td>@row.ItemName</td>
+                                        <td>@row.Category</td>
+                                        <td>@(string.IsNullOrWhiteSpace(row.Vendor) ? "—" : row.Vendor)</td>
+                                        <td class="acc-table__num">$@Money(row.Amount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+
+            <footer class="acc-report__foot">
+                <span>Sales are taken from completed orders (cancelled orders excluded). Cash in hand uses the opening cash you set.</span>
+                <span>@DateTime.Now.Year · ARVEX Restaurant Management</span>
+            </footer>
+        }
+    </section>
+
+    <div class="acc-report-actions acc-print-hide">
+        <button type="button" class="ord-btn ord-btn--teal ord-btn--block" @onclick="CopyBillsAsync" disabled="@IsBusy">
+            📋 Copy last month's monthly bills into @MonthLabel
+        </button>
+    </div>
+</div>

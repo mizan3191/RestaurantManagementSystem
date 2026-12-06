@@ -42,16 +42,17 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
                         PaymentStatus = o.PaymentStatus.ToString(),
                         TableNo = t != null ? t.TableNo : null,
                         CustomerName = u != null ? u.UserName : null,
-                        IsOnlineOrder = o.OrderType == OrderType.Delivery
-                                        && o.CustomerId != null
-                                        && u != null
-                                        && (o.RecordedBy == u.UserName || o.CreatedByUserId == u.UserName),
+                        IsOnlineOrder = o.PlacedOnline,
+                        PlacedOnline = o.PlacedOnline,
                         TotalAmount = o.TotalAmount,
                         RecordedOn = o.RecordedOn,
                         PickupTime = o.PickupTime,
                         ReadyAt = o.ReadyAt,
                         PickupDeadline = o.PickupDeadline,
-                        PrepaymentRequired = o.PrepaymentRequired
+                        PrepaymentRequired = o.PrepaymentRequired,
+                        DeliveryAddress = o.DeliveryAddress,
+                        DeliveryPhone = o.DeliveryPhone,
+                        DeliveryLandmark = o.DeliveryLandmark
                     })
                 .OrderByDescending(o => o.RecordedOn)
                 .ToList();
@@ -418,6 +419,12 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
             using var _dbContext = NewContext();
             var order = _dbContext.ORD_Orders.Find(orderId)
                         ?? throw new InvalidOperationException("Order not found.");
+
+            // Self-pickup orders are collected at the counter - never hand them to a rider,
+            // even if they were mis-typed as Delivery but carry a pickup time.
+            if (order.OrderType == OrderType.Parcel || order.PickupTime.HasValue)
+                throw new InvalidOperationException(
+                    "This is a self-pickup order. It is collected at the counter and cannot be assigned to a delivery man.");
 
             if (order.OrderType != OrderType.Delivery)
                 throw new InvalidOperationException("Only delivery orders can be assigned to a delivery man.");

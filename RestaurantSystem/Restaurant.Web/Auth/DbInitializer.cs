@@ -57,6 +57,41 @@ public static class DbInitializer
                     ALTER TABLE [dbo].[ORD_Orders] ADD [PrepaymentRequired] bit NOT NULL DEFAULT 0;
                 IF COL_LENGTH(N'[dbo].[ORD_Orders]', N'PlacedOnline') IS NULL
                     ALTER TABLE [dbo].[ORD_Orders] ADD [PlacedOnline] bit NOT NULL DEFAULT 0;
+
+                IF OBJECT_ID(N'[dbo].[ACC_Expenses]', N'U') IS NULL
+                BEGIN
+                    CREATE TABLE [dbo].[ACC_Expenses] (
+                        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ACC_Expenses] PRIMARY KEY,
+                        [Kind] int NOT NULL,
+                        [ExpenseDate] datetime2 NOT NULL,
+                        [Category] nvarchar(120) NOT NULL,
+                        [ItemName] nvarchar(200) NOT NULL,
+                        [Quantity] decimal(18,2) NULL,
+                        [Unit] nvarchar(20) NULL,
+                        [UnitPrice] decimal(18,2) NOT NULL,
+                        [Amount] decimal(18,2) NOT NULL,
+                        [Vendor] nvarchar(200) NULL,
+                        [PaymentMethod] int NOT NULL,
+                        [Notes] nvarchar(500) NULL,
+                        [IsActive] bit NOT NULL CONSTRAINT [DF_ACC_Expenses_IsActive] DEFAULT 1,
+                        [RecordedBy] nvarchar(256) NULL,
+                        [RecordedOn] datetime2 NOT NULL
+                    );
+                    CREATE INDEX [IX_ACC_Expenses_ExpenseDate_Kind]
+                        ON [dbo].[ACC_Expenses] ([ExpenseDate], [Kind]);
+                END
+
+                IF OBJECT_ID(N'[dbo].[ACC_CashSettings]', N'U') IS NULL
+                BEGIN
+                    CREATE TABLE [dbo].[ACC_CashSettings] (
+                        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ACC_CashSettings] PRIMARY KEY,
+                        [OpeningCash] decimal(18,2) NOT NULL,
+                        [OpeningDate] datetime2 NOT NULL,
+                        [IsActive] bit NOT NULL CONSTRAINT [DF_ACC_CashSettings_IsActive] DEFAULT 1,
+                        [RecordedBy] nvarchar(256) NULL,
+                        [RecordedOn] datetime2 NOT NULL
+                    );
+                END
                 """);
         }
         catch (Exception ex)

@@ -28,6 +28,8 @@ public static class Navigator
 
     #region ORD
     public const string OrderList = "/ORD/OrderList";
+    public const string OnlineOrders = "/ORD/OnlineOrders";
+    public const string CounterOrders = "/ORD/CounterOrders";
     public const string OrderNew = "/ORD/OrderNew";
     public const string OrderDetail = "/ORD/OrderDetail";
     public const string KitchenBoard = "/ORD/KitchenBoard";
@@ -40,6 +42,13 @@ public static class Navigator
     public const string CustomerOrders = "/CUS/MyOrders";
     public const string CustomerTrack = "/CUS/TrackOrder";
     #endregion CUS
+
+    #region ACC
+    public const string Accounts = "/ACC/Finance";
+    public const string ExpenseList = "/ACC/ExpenseList";
+    public const string ExpenseEdit = "/ACC/ExpenseEdit";
+    public const string MonthlyReport = "/ACC/MonthlyReport";
+    #endregion ACC
 
     #region PAY
     public const string PaymentList = "/PAY/PaymentList";

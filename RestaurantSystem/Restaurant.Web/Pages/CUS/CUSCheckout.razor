@@ -111,7 +111,7 @@ else
                             @* Delivery card *@
                             <button type="button"
                                     class="cko-method-card @(!IsPickup ? "cko-method-card--active" : "")"
-                                    @onclick="@(() => IsPickup = false)">
+                                    @onclick="SelectDelivery">
                                 <div class="cko-method-icon">🛵</div>
                                 <div class="cko-method-label">Home Delivery</div>
                                 <div class="cko-method-desc">We deliver to your address.<br/>Pay now or cash on delivery.</div>
@@ -124,7 +124,7 @@ else
                             @* Self pickup card *@
                             <button type="button"
                                     class="cko-method-card @(IsPickup ? "cko-method-card--active" : "")"
-                                    @onclick="@(() => IsPickup = true)">
+                                    @onclick="SelectPickup">
                                 <div class="cko-method-icon">🏃</div>
                                 <div class="cko-method-label">Self Pickup</div>
                                 <div class="cko-method-desc">Pick up from our counter.<br/>Full prepayment required.</div>

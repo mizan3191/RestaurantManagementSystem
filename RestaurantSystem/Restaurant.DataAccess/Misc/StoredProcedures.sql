@@ -108,7 +108,13 @@ BEGIN
 		PM.OrderId,
 		ISNULL(O.OrderNumber, '') AS OrderNumber,
 		PM.Amount,
-		PM.PaymentMethod,
+		CASE PM.PaymentMethod
+			WHEN 1 THEN 'Cash'
+			WHEN 2 THEN 'Card'
+			WHEN 3 THEN 'Online'
+			WHEN 4 THEN 'Split'
+			ELSE 'Other'
+		END AS PaymentMethod,
 		PM.TransactionId,
 		PM.PaidAt
 	FROM [PAY_Payments] PM

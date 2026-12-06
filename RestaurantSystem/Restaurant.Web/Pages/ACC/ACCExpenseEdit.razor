@@ -1,0 +1,171 @@
+@page "/ACC/ExpenseEdit"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<div class="acc-page acc-page--narrow">
+    <section class="acc-form-hero">
+        <div class="ord-hero__glow"></div>
+        <div class="acc-form-hero__main">
+            <div>
+                <span class="ord-hero__type">@ACC_Catalog.KindIcon(Model.Kind) @ACC_Catalog.KindLabel(Model.Kind)</span>
+                <h1 class="ord-hero__title">@(IsEdit ? "Edit entry" : "Add money out")</h1>
+                <p class="ord-hero__meta">
+                    Record what you bought or paid so your daily cash and monthly profit stay accurate.
+                </p>
+            </div>
+            <a class="ord-btn ord-btn--ghost" href="@Navigator.ExpenseList">← Back to list</a>
+        </div>
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="ord-toast ord-toast--warn">@ErrorMessage</div>
+    }
+
+    <section class="ord-card">
+        <div class="ord-card__head">
+            <span class="ord-card__icon ord-card__icon--blue">1</span>
+            <h2 class="ord-card__title">What kind of money out?</h2>
+        </div>
+        <div class="acc-type-grid">
+            <button type="button" class="acc-type @(Model.Kind == ExpenseKind.Purchase ? "is-active" : "")" @onclick="() => SetKind(ExpenseKind.Purchase)">
+                <span class="acc-type__icon acc-action__icon--purchase">🛒</span>
+                <span class="acc-type__body">
+                    <strong>Purchase</strong>
+                    <small>Stock you buy — chicken, beef, fruit, ice, water</small>
+                </span>
+                <span class="acc-type__tick">✓</span>
+            </button>
+            <button type="button" class="acc-type @(Model.Kind == ExpenseKind.Daily ? "is-active" : "")" @onclick="() => SetKind(ExpenseKind.Daily)">
+                <span class="acc-type__icon acc-action__icon--daily">☕</span>
+                <span class="acc-type__body">
+                    <strong>Daily expense</strong>
+                    <small>Small spends — transport, gas, tea, repairs</small>
+                </span>
+                <span class="acc-type__tick">✓</span>
+            </button>
+            <button type="button" class="acc-type @(Model.Kind == ExpenseKind.Monthly ? "is-active" : "")" @onclick="() => SetKind(ExpenseKind.Monthly)">
+                <span class="acc-type__icon acc-action__icon--monthly">🧾</span>
+                <span class="acc-type__body">
+                    <strong>Monthly bill</strong>
+                    <small>Salary, rent, internet, electricity, water</small>
+                </span>
+                <span class="acc-type__tick">✓</span>
+            </button>
+        </div>
+    </section>
+
+    <section class="ord-card">
+        <div class="ord-card__head">
+            <span class="ord-card__icon ord-card__icon--amber">2</span>
+            <h2 class="ord-card__title">Details</h2>
+            <span class="ord-card__count">@Model.ExpenseDate.ToString("dd MMM yyyy")</span>
+        </div>
+
+        <div class="acc-form-grid">
+            <label class="acc-field">
+                <span>Date</span>
+                <input type="date" @bind="Model.ExpenseDate" />
+            </label>
+
+            <label class="acc-field">
+                <span>Category</span>
+                <input list="acc-category-options" @bind="Model.Category" placeholder="e.g. Meat &amp; Poultry" />
+                <datalist id="acc-category-options">
+                    @foreach (var category in Categories)
+                    {
+                        <option value="@category"></option>
+                    }
+                </datalist>
+            </label>
+
+            <label class="acc-field acc-field--wide">
+                <span>What did you buy or pay for?</span>
+                <input list="acc-item-options" @bind="Model.ItemName" placeholder="e.g. Chicken 5kg, staff salary, electricity bill" />
+                <datalist id="acc-item-options">
+                    @foreach (var item in ItemSuggestions)
+                    {
+                        <option value="@item"></option>
+                    }
+                </datalist>
+            </label>
+
+            <label class="acc-field">
+                <span>Vendor / paid to <em>(optional)</em></span>
+                <input list="acc-vendor-options" @bind="Model.Vendor" placeholder="e.g. Karwan Bazar, DESCO" />
+                <datalist id="acc-vendor-options">
+                    @foreach (var vendor in VendorSuggestions)
+                    {
+                        <option value="@vendor"></option>
+                    }
+                </datalist>
+            </label>
+
+            <label class="acc-field">
+                <span>Payment method</span>
+                <select @bind="Model.PaymentMethod">
+                    <option value="Cash">💵 Cash</option>
+                    <option value="Card">💳 Card</option>
+                    <option value="Online">📱 Online</option>
+                    <option value="Split">🔀 Split</option>
+                </select>
+            </label>
+        </div>
+
+        @if (Model.Kind == ExpenseKind.Purchase)
+        {
+            <div class="acc-form-grid acc-form-grid--money">
+                <label class="acc-field">
+                    <span>Quantity <em>(optional)</em></span>
+                    <input type="number" step="0.01" min="0" @bind="Model.Quantity" placeholder="0" />
+                </label>
+                <label class="acc-field">
+                    <span>Unit</span>
+                    <select @bind="Model.Unit">
+                        <option value="">—</option>
+                        @foreach (var unit in Units)
+                        {
+                            <option value="@unit">@unit</option>
+                        }
+                    </select>
+                </label>
+                <label class="acc-field">
+                    <span>Price per unit</span>
+                    <input type="number" step="0.01" min="0" @bind="Model.UnitPrice" placeholder="0.00" />
+                </label>
+            </div>
+
+            @if (CalculatedAmount > 0m)
+            {
+                <div class="acc-calc">
+                    <span>Quantity × unit price = <strong>$@CalculatedAmount.ToString("N2")</strong></span>
+                    @if (CanUseCalculated)
+                    {
+                        <button type="button" class="ord-btn ord-btn--ghost" @onclick="UseCalculated">Use this amount</button>
+                    }
+                </div>
+            }
+        }
+
+        <div class="acc-form-grid">
+            <label class="acc-field acc-field--wide acc-field--amount">
+                <span>Total amount spent *</span>
+                <div class="acc-amount-input">
+                    <span>$</span>
+                    <input type="number" step="0.01" min="0" @bind="Model.Amount" placeholder="0.00" />
+                </div>
+            </label>
+            <label class="acc-field acc-field--wide">
+                <span>Notes <em>(optional)</em></span>
+                <textarea rows="3" @bind="Model.Notes" placeholder="Anything you want to remember about this expense"></textarea>
+            </label>
+        </div>
+    </section>
+
+    <div class="acc-savebar">
+        <a class="ord-btn ord-btn--ghost acc-savebar__cancel" href="@Navigator.ExpenseList">Cancel</a>
+        <button type="button" class="ord-btn ord-btn--teal acc-savebar__save" @onclick="SaveAsync" disabled="@IsSaving">
+            @(IsSaving ? "Saving…" : IsEdit ? "✓ Update entry" : "✓ Save entry")
+        </button>
+    </div>
+</div>

@@ -81,8 +81,17 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
                         PaymentStatus = o.PaymentStatus.ToString(),
                         TableNo = t != null ? t.TableNo : null,
                         CustomerName = null,
+                        IsOnlineOrder = o.PlacedOnline,
+                        PlacedOnline = o.PlacedOnline,
                         TotalAmount = o.TotalAmount,
-                        RecordedOn = o.RecordedOn
+                        RecordedOn = o.RecordedOn,
+                        PickupTime = o.PickupTime,
+                        ReadyAt = o.ReadyAt,
+                        PickupDeadline = o.PickupDeadline,
+                        PrepaymentRequired = o.PrepaymentRequired,
+                        DeliveryAddress = o.DeliveryAddress,
+                        DeliveryPhone = o.DeliveryPhone,
+                        DeliveryLandmark = o.DeliveryLandmark
                     }).OrderByDescending(o => o.RecordedOn).ToList();
         }
         catch (Exception ex)

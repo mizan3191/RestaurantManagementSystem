@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Restaurant.Domain.ACC;
 using Restaurant.Domain.ADM;
 using Restaurant.Domain.CHT;
 using Restaurant.Domain.CUS;
@@ -34,6 +35,10 @@ public class RestaurantDbConModel : IdentityDbContext<ApplicationUser>
     // PAYMENT
     public DbSet<PAY_Payment> PAY_Payments { get; set; }
     public DbSet<PAY_Discount> PAY_Discounts { get; set; }
+
+    // ACCOUNTS (purchases, expenses, cash drawer)
+    public DbSet<ACC_Expense> ACC_Expenses { get; set; }
+    public DbSet<ACC_CashSetting> ACC_CashSettings { get; set; }
 
     // DELIVERY
     public DbSet<DLV_DeliveryMan> DLV_DeliveryMen { get; set; }
@@ -97,6 +102,9 @@ public class RestaurantDbConModel : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<PAY_Payment>()
             .HasOne<ORD_Order>().WithMany()
             .HasForeignKey(p => p.OrderId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ACC_Expense>()
+            .HasIndex(e => new { e.ExpenseDate, e.Kind });
 
         modelBuilder.Entity<CHT_Message>()
             .HasOne(m => m.Conversation).WithMany(c => c.Messages)

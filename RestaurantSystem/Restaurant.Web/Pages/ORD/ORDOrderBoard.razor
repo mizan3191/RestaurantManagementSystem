@@ -1,0 +1,209 @@
+@inherits SecurityPage
+
+<div class="ob-page">
+    @if (!string.IsNullOrWhiteSpace(Message))
+    {
+        <div class="ord-toast @(IsError ? "ord-toast--warn" : "ord-toast--ok")">@Message</div>
+    }
+
+    <div class="ord-hero ob-hero @(IsOnline ? "ob-hero--online" : "ob-hero--counter")">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type">@(IsOnline ? "🛍 Online storefront" : "🧾 Counter / POS")</span>
+                <h1 class="ord-hero__title">@(IsOnline ? "Online Orders" : "Counter & POS Orders")</h1>
+                <p class="ord-hero__meta">
+                    <span>
+                        @(IsOnline
+                            ? "Orders placed by customers from the online storefront — delivery and self pickup."
+                            : "Dine-in, parcel and counter orders taken by staff at the POS.")
+                    </span>
+                </p>
+            </div>
+
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Orders</span>
+                    <span class="ord-hero__total">@TotalCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Active</span>
+                    <span class="ord-hero__total">@ActiveCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Today</span>
+                    <span class="ord-hero__total">@TodayCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Value</span>
+                    <span class="ord-hero__total">@TotalValue.ToString("C")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ord-hero__actions">
+            <a class="ord-btn ord-btn--primary" href="@(IsOnline ? Navigator.CounterOrders : Navigator.OrderList)">
+                @(IsOnline ? "Counter / POS orders" : "Online orders") →
+            </a>
+            <a class="ord-btn ord-btn--ghost" href="@Navigator.KitchenBoard">Kitchen Board</a>
+            <a class="ord-btn ord-btn--ghost" href="@Navigator.OrderNew">New Order (POS)</a>
+            <button class="ord-btn ord-btn--ghost" type="button" @onclick="LoadAsync" disabled="@IsLoading">
+                @(IsLoading ? "Loading…" : "↻ Refresh")
+            </button>
+        </div>
+    </div>
+
+    <div class="ob-toolbar">
+        <div class="ob-chips">
+            <button type="button" class="ob-chip @(StatusFilter == "all" ? "is-active" : "")" @onclick="ShowAll">
+                All <span>@TotalCount</span>
+            </button>
+            <button type="button" class="ob-chip @(StatusFilter == "active" ? "is-active" : "")" @onclick="ShowActive">
+                Active <span>@ActiveCount</span>
+            </button>
+            <button type="button" class="ob-chip @(StatusFilter == "done" ? "is-active" : "")" @onclick="ShowDone">
+                Completed <span>@DoneCount</span>
+            </button>
+            <button type="button" class="ob-chip @(StatusFilter == "cancelled" ? "is-active" : "")" @onclick="ShowCancelled">
+                Cancelled <span>@CancelledCount</span>
+            </button>
+        </div>
+
+        <label class="ob-search">
+            <span>⌕</span>
+            <input type="search" placeholder="Search order no, customer, phone or table…"
+                   @bind="SearchText" @bind:event="oninput" />
+        </label>
+    </div>
+
+    <div class="ord-card ob-card">
+        <div class="ord-card__head">
+            <span class="ord-card__icon @(IsOnline ? "ord-card__icon--teal" : "ord-card__icon--blue")">@(IsOnline ? "🛍" : "🧾")</span>
+            <h2 class="ord-card__title">@(IsOnline ? "Online order queue" : "Counter & POS order queue")</h2>
+            <span class="ord-card__count">@FilteredOrders.Count shown</span>
+        </div>
+
+        <RadzenDataGrid Data="@FilteredOrders" TItem="ORD_OrderListDTO"
+                        AllowPaging="true" PageSize="12"
+                        AllowSorting="true"
+                        class="rz-datagrid-premium ob-grid"
+                        Style="border:none">
+            <Columns>
+                <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderNumber" Title="Order" Width="180px">
+                    <Template Context="o">
+                        <div class="ob-order">
+                            <a class="ob-order__no" href="@($"{Navigator.OrderDetail}?id={o.Id}")">@o.OrderNumber</a>
+                            <span class="ob-order__sub">@(IsOnline ? (o.CustomerName ?? "Online customer") : o.OrderType)</span>
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                @if (IsOnline)
+                {
+                    <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="CustomerName" Title="Customer" Width="150px">
+                        <Template Context="o">
+                            <div class="ob-order">
+                                <span class="ob-cell-strong">@(o.CustomerName ?? "Online customer")</span>
+                                <span class="ob-order__sub">@(string.IsNullOrWhiteSpace(o.DeliveryPhone) ? "No phone" : o.DeliveryPhone)</span>
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderType" Title="Fulfillment" Width="120px">
+                        <Template Context="o">
+                            <span class="ob-fulfil @(o.OrderType == nameof(OrderType.Delivery) ? "ob-fulfil--delivery" : "ob-fulfil--pickup")">
+                                @(o.OrderType == nameof(OrderType.Delivery) ? "🛵 Delivery" : "🛍 Self pickup")
+                            </span>
+                            @if (o.OrderType != nameof(OrderType.Delivery) && o.PickupTime.HasValue)
+                            {
+                                <span class="ob-order__sub">@o.PickupTime.Value.ToString("dd MMM, h:mm tt")</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                }
+                else
+                {
+                    <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="TableNo" Title="Table" Width="110px">
+                        <Template Context="o">
+                            <span class="ob-cell-strong">@(string.IsNullOrWhiteSpace(o.TableNo) ? "—" : o.TableNo)</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderType" Title="Type" Width="120px">
+                        <Template Context="o">
+                            <span class="ob-fulfil ob-fulfil--counter">@o.OrderType</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                }
+
+              @*   <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="RecordedOn" Title="Placed" Width="150px">
+                    <Template Context="o">
+                        <div class="ob-order">
+                            <span class="ob-cell-strong">@o.RecordedOn.ToString("dd MMM yyyy")</span>
+                            <span class="ob-order__sub">@o.RecordedOn.ToString("h:mm tt")</span>
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn> *@
+
+                <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderStatus" Title="Status" Width="150px">
+                    <Template Context="o">
+                        <span class="ord-status ord-status--@StatusSlug(o.OrderStatus)">@StatusLabel(o.OrderStatus)</span>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="PaymentStatus" Title="Payment" Width="100px">
+                    <Template Context="o">
+                        <span class="ord-pay ord-pay--@PaySlug(o.PaymentStatus)">@o.PaymentStatus</span>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="TotalAmount" Title="Total" Width="130px">
+                    <Template Context="o">
+                        <span class="ob-total">@o.TotalAmount.ToString("C")</span>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="ORD_OrderListDTO" Title="Actions" Sortable="false" Filterable="false" Width="290px">
+                    <Template Context="o">
+                        @{
+                            var next = NextStatusFor(o.OrderType, o.OrderStatus);
+                        }
+                        <div class="ob-actions">
+                            <a class="ob-btn ob-btn--ghost" href="@($"{Navigator.OrderDetail}?id={o.Id}")">Open</a>
+                            @if (o.OrderStatus == nameof(OrderStatus.Pending))
+                            {
+                                <button class="ob-btn ob-btn--primary" type="button"
+                                        @onclick="() => AdvanceAsync(o.Id, OrderStatus.Confirmed)">Confirm</button>
+                            }
+                            else if (next.HasValue)
+                            {
+                                <button class="ob-btn ob-btn--primary" type="button"
+                                        @onclick="() => AdvanceAsync(o.Id, next.Value)">@StatusLabel(next.Value.ToString())</button>
+                            }
+                            @if (o.OrderStatus is not (nameof(OrderStatus.Delivered) or nameof(OrderStatus.Completed) or nameof(OrderStatus.Cancelled)))
+                            {
+                                <button class="ob-btn ob-btn--danger" type="button"
+                                        @onclick="() => CancelAsync(o.Id)">Cancel</button>
+                            }
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+
+            <EmptyTemplate>
+                <div class="ob-empty">
+                    <span>@(IsOnline ? "🛍" : "🧾")</span>
+                    <strong>@(IsOnline ? "No online orders found" : "No counter / POS orders found")</strong>
+                    <p>
+                        @(IsOnline
+                            ? "When a customer checks out from the online storefront their order will appear here."
+                            : "Take a new order from the POS and it will appear here instantly.")
+                    </p>
+                    <a class="ord-btn ord-btn--teal" href="@(IsOnline ? Navigator.CustomerMenu : Navigator.OrderNew)">
+                        @(IsOnline ? "Open online store" : "New Order (POS)")
+                    </a>
+                </div>
+            </EmptyTemplate>
+        </RadzenDataGrid>
+    </div>
+</div>

@@ -39,6 +39,20 @@ public partial class CUSCheckout(
     public bool IsPickup { get; set; } = false;
     public DateTime PickupTime { get; set; } = ORD_Fulfillment.EarliestPickupAt(DateTime.Now);
 
+    /// <summary>
+    /// Switching to self pickup refreshes the slot so the default can never sit
+    /// below the rolling 30-minute kitchen lead while the page stays open.
+    /// </summary>
+    public void SelectPickup()
+    {
+        IsPickup = true;
+        var earliest = ORD_Fulfillment.EarliestPickupAt(DateTime.Now);
+        if (PickupTime < earliest)
+            PickupTime = earliest;
+    }
+
+    public void SelectDelivery() => IsPickup = false;
+
     // ── Payment method ────────────────────────────────────────────────────
     /// "Card" or "Mobile" — for self-pickup (COD not allowed)
     public string PickupPaymentMethod { get; set; } = "Card";
@@ -241,7 +255,7 @@ public partial class CUSCheckout(
                 m_Orders.CreateOrder(order, items, userName,
                     discountAmount: discount, taxRate: taxRate));
 
-            // Record payment for staff cash, or mark as online-pending for pickup
+            // Record payment for staff cash, or mark online prepayment as completed.
             if (cash > 0m)
             {
                 var payAmount = Math.Min(cash, TotalAmount);
@@ -249,11 +263,18 @@ public partial class CUSCheckout(
                     await Task.Run(() =>
                         m_Finance.RecordPayment(orderId, payAmount, PaymentMethod.Cash, null, userName));
             }
-            else if (IsPickup && PickupPaymentMethod == "Mobile")
+            else if (IsPickup)
             {
-                // Online mobile payment path — record as pending Online payment
+                // Self-pickup is prepaid only - Card and mobile wallets both settle online.
+                var reference = $"{PickupPaymentMethod.ToLowerInvariant()}-prepaid";
                 await Task.Run(() =>
-                    m_Finance.RecordPayment(orderId, TotalAmount, PaymentMethod.Online, "mobile-pending", userName));
+                    m_Finance.RecordPayment(orderId, TotalAmount, PaymentMethod.Online, reference, userName));
+            }
+            else if (DeliveryPaymentMethod == "Online")
+            {
+                // Delivery paid online - no cash collection needed at the door.
+                await Task.Run(() =>
+                    m_Finance.RecordPayment(orderId, TotalAmount, PaymentMethod.Online, "delivery-prepaid", userName));
             }
 
             var created = await Task.Run(() => m_Orders.GetOrder(orderId));

@@ -139,6 +139,7 @@ public class ORD_OrderListDTO
     public string? TableNo { get; set; }
     public string? CustomerName { get; set; }
     public bool IsOnlineOrder { get; set; }
+    public bool PlacedOnline { get; set; }
     public decimal TotalAmount { get; set; }
     public DateTime RecordedOn { get; set; }
     public DateTime? PickupTime { get; set; }

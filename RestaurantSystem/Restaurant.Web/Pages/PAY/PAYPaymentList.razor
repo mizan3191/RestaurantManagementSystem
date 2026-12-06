@@ -1,28 +1,121 @@
 @page "/PAY/PaymentList"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Radzen
+@using Radzen.Blazor
 
 <_DataFormTitle Title="Payments" />
 
-@if (PaymentList.Count > 0)
+<div class="pay-hero">
+    <div class="pay-hero__main">
+        <div>
+            <div class="pay-hero__eyebrow">Finance · Collections</div>
+            <h1 class="pay-hero__title">Payment history</h1>
+            <p class="pay-hero__sub">Every cash, card and online collection recorded against an order.</p>
+        </div>
+        <div class="pay-hero__stats">
+            <div class="pay-stat">
+                <span>Payments</span>
+                <strong>@PaymentList.Count</strong>
+            </div>
+            <div class="pay-stat pay-stat--gold">
+                <span>Total collected</span>
+                <strong>@TotalAmount.ToString("N2")</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(StatusMessage))
 {
-    <table class="table table-sm table-striped">
-        <thead><tr><th>Order No</th><th>Amount</th><th>Method</th><th>Transaction</th><th>Paid At</th></tr></thead>
-        <tbody>
-            @foreach (var payment in PaymentList)
-            {
-                <tr>
-                    <td>@payment.OrderNumber</td>
-                    <td>@payment.Amount.ToString("C")</td>
-                    <td>@payment.PaymentMethod</td>
-                    <td>@(payment.TransactionId ?? "-")</td>
-                    <td>@payment.PaidAt?.ToString("MMM-dd-yyyy HH:mm")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="pay-alert">@StatusMessage</div>
 }
-else
-{
-    <div><_EmptyGrid /></div>
-}
+
+<div class="pay-grid-card">
+    <div class="pay-grid-card__head">
+        <div>
+            <h2>Transaction list</h2>
+            <p>Sort a column, filter by order, method or date, then page through the results.</p>
+        </div>
+        <RadzenButton Text="Refresh" Icon="refresh" ButtonStyle="ButtonStyle.Light"
+                      Size="ButtonSize.Small" Click="@LoadAsync" />
+    </div>
+
+    <RadzenDataGrid Data="@PaymentList" TItem="PAY_PaymentListDTO"
+                    AllowSorting="true"
+                    AllowFiltering="true"
+                    FilterMode="FilterMode.Simple"
+                    AllowPaging="true"
+                    PageSize="15"
+                    ShowPagingSummary="true"
+                    PagerHorizontalAlign="HorizontalAlign.Right"
+                    class="rz-shadow-1 pay-grid"
+                    Style="border:none">
+        <Columns>
+            <RadzenDataGridColumn TItem="PAY_PaymentListDTO" Property="OrderNumber" Title="Order" Width="180px">
+                <Template Context="payment">
+                    <a class="pay-order-link" href="@($"{Navigator.OrderDetail}?id={payment.OrderId}")">
+                        @payment.OrderNumber
+                    </a>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="PAY_PaymentListDTO" Property="Amount" Title="Amount" Width="130px">
+                <Template Context="payment">
+                    <span class="pay-amount">@payment.Amount.ToString("N2")</span>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="PAY_PaymentListDTO" Property="PaymentMethod" Title="Method" Width="150px">
+                <Template Context="payment">
+                    <span class="pay-method @MethodClass(payment.PaymentMethod)">
+                        @MethodIcon(payment.PaymentMethod) @MethodLabel(payment.PaymentMethod)
+                    </span>
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="PAY_PaymentListDTO" Property="TransactionId" Title="Transaction" Width="240px">
+                <Template Context="payment">
+                    @if (string.IsNullOrWhiteSpace(payment.TransactionId))
+                    {
+                        <span class="pay-muted">—</span>
+                    }
+                    else
+                    {
+                        <span class="pay-txn">@payment.TransactionId</span>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="PAY_PaymentListDTO" Property="PaidAt" Title="Date" Width="190px">
+                <Template Context="payment">
+                    @if (payment.PaidAt.HasValue)
+                    {
+                        <div class="pay-date">
+                            <strong>@payment.PaidAt.Value.ToString("dd MMM yyyy")</strong>
+                            <span>@payment.PaidAt.Value.ToString("hh:mm tt")</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="pay-muted">—</span>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="PAY_PaymentListDTO" Title="" Filterable="false" Sortable="false" Width="110px">
+                <Template Context="payment">
+                    <a class="pay-open" href="@($"{Navigator.OrderDetail}?id={payment.OrderId}")">Open order →</a>
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+
+        <EmptyTemplate>
+            <div class="pay-empty">
+                <span>💳</span>
+                <strong>No payments yet</strong>
+                <p>Take a payment from the POS or an online checkout and it will appear here.</p>
+            </div>
+        </EmptyTemplate>
+    </RadzenDataGrid>
+</div>

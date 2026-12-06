@@ -35,6 +35,7 @@ public static class AppMenus
     public const string TableList = "MENU.TableList";
     public const string OrderNew = "ORD.OrderNew";
     public const string OrderList = "ORD.OrderList";
+    public const string CounterOrders = "ORD.CounterOrders";
     public const string KitchenBoard = "ORD.KitchenBoard";
     public const string DeliveryBoard = "DLV.DeliveryBoard";
     public const string CustomerMenu = "CUS.CustomerMenu";
@@ -45,6 +46,9 @@ public static class AppMenus
     public const string UserList = "ADM.UserList";
     public const string PaymentList = "PAY.PaymentList";
     public const string DiscountList = "PAY.DiscountList";
+    public const string Accounts = "ACC.Accounts";
+    public const string ExpenseList = "ACC.ExpenseList";
+    public const string MonthlyReport = "ACC.MonthlyReport";
     public const string DeliveryManList = "ADM.DeliveryManList";
     public const string AuditLogList = "ADM.AuditLogList";
     public const string ErrorLogList = "ADM.ErrorLogList";
@@ -77,8 +81,10 @@ public static class AppMenus
             new[] { "/MENU/TableEdit" }),
 
         new MenuDefinition(OrderNew, "ORDERS", "New Order (POS)", "/ORD/OrderNew", s_Counter),
-        new MenuDefinition(OrderList, "ORDERS", "Order Management", "/ORD/OrderList", s_Counter,
-            new[] { "/ORD/OrderDetail", "/ORD/Invoice" }),
+        new MenuDefinition(OrderList, "ORDERS", "Online Orders", "/ORD/OrderList", s_Counter,
+            new[] { "/ORD/OnlineOrders", "/ORD/OnlineOrderList", "/ORD/OrderDetail", "/ORD/Invoice" }),
+        new MenuDefinition(CounterOrders, "ORDERS", "Counter / POS Orders", "/ORD/CounterOrders", s_Counter,
+            new[] { "/ORD/CounterOrderList" }),
         new MenuDefinition(KitchenBoard, "ORDERS", "Kitchen Board", "/ORD/KitchenBoard", s_Counter),
         new MenuDefinition(DeliveryBoard, "ORDERS", "Delivery Board", "/DLV/DeliveryBoard", s_Delivery),
 
@@ -97,6 +103,10 @@ public static class AppMenus
         new MenuDefinition(PaymentList, "FINANCE", "Payments", "/PAY/PaymentList", s_Counter),
         new MenuDefinition(DiscountList, "FINANCE", "Discounts", "/PAY/DiscountList", s_Manager,
             new[] { "/PAY/DiscountEdit" }),
+        new MenuDefinition(Accounts, "FINANCE", "Money & Profit", "/ACC/Finance", s_Manager,
+            new[] { "/ACC/ExpenseEdit" }),
+        new MenuDefinition(ExpenseList, "FINANCE", "Purchases & Expenses", "/ACC/ExpenseList", s_Manager),
+        new MenuDefinition(MonthlyReport, "FINANCE", "Monthly Report", "/ACC/MonthlyReport", s_Manager),
 
         new MenuDefinition(DeliveryManList, "ADMIN", "Delivery Men", "/DLV/DeliveryManList", s_Manager,
             new[] { "/DLV/DeliveryManEdit" }),

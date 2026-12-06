@@ -1,0 +1,156 @@
+@page "/ACC/ExpenseList"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<div class="acc-page">
+    @if (!string.IsNullOrWhiteSpace(Toast))
+    {
+        <div class="ord-toast ord-toast--ok">@Toast</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="ord-toast ord-toast--warn">@ErrorMessage</div>
+    }
+
+    <section class="acc-hero acc-hero--list">
+        <div class="ord-hero__glow"></div>
+        <div class="acc-hero__top">
+            <div>
+                <span class="ord-hero__type">🧾 Purchases &amp; Expenses</span>
+                <h1 class="ord-hero__title">Where your money went</h1>
+                <p class="ord-hero__meta"><span>Every purchase, daily spend and monthly bill in one searchable list.</span></p>
+            </div>
+            <a class="ord-btn ord-btn--primary" href="@($"{Navigator.ExpenseEdit}?kind=Purchase")">＋ Add money out</a>
+        </div>
+
+        <div class="acc-hero__money acc-hero__money--list">
+            <div class="acc-cash">
+                <span class="acc-cash__label">Total in this view</span>
+                <strong class="acc-cash__value">$@Money(Total)</strong>
+                <span class="acc-cash__hint">@Rows.Count entr@(Rows.Count == 1 ? "y" : "ies") · @RangeLabel</span>
+            </div>
+            <div class="acc-hero__mini">
+                <div class="acc-hero__mini-card">
+                    <span>🛒 Purchases</span>
+                    <strong>$@Money(PurchaseTotal)</strong>
+                </div>
+                <div class="acc-hero__mini-card">
+                    <span>☕ Daily</span>
+                    <strong>$@Money(DailyTotal)</strong>
+                </div>
+                <div class="acc-hero__mini-card">
+                    <span>🧾 Monthly</span>
+                    <strong>$@Money(MonthlyTotal)</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="ord-card">
+        <div class="ord-card__head">
+            <span class="ord-card__icon ord-card__icon--blue">🔎</span>
+            <h2 class="ord-card__title">Filter</h2>
+            <button type="button" class="ord-btn ord-btn--ghost acc-card-link" @onclick="ResetAsync">Reset</button>
+        </div>
+
+        <div class="acc-chips">
+            <button type="button" class="acc-chip @(KindFilter is null ? "is-active" : "")" @onclick="() => SetKindAsync(null)">All</button>
+            <button type="button" class="acc-chip @(KindFilter == ExpenseKind.Purchase ? "is-active" : "")" @onclick="() => SetKindAsync(ExpenseKind.Purchase)">🛒 Purchases</button>
+            <button type="button" class="acc-chip @(KindFilter == ExpenseKind.Daily ? "is-active" : "")" @onclick="() => SetKindAsync(ExpenseKind.Daily)">☕ Daily</button>
+            <button type="button" class="acc-chip @(KindFilter == ExpenseKind.Monthly ? "is-active" : "")" @onclick="() => SetKindAsync(ExpenseKind.Monthly)">🧾 Monthly</button>
+        </div>
+
+        <div class="acc-filter-grid">
+            <label class="acc-field">
+                <span>From</span>
+                <input type="date" @bind="From" />
+            </label>
+            <label class="acc-field">
+                <span>To</span>
+                <input type="date" @bind="To" />
+            </label>
+            <label class="acc-field acc-field--wide">
+                <span>Search</span>
+                <input @bind="Search" placeholder="Item, category, vendor or note…" />
+            </label>
+            <button type="button" class="ord-btn ord-btn--teal acc-filter-grid__go" @onclick="LoadAsync" disabled="@IsLoading">
+                @(IsLoading ? "Loading…" : "Apply filter")
+            </button>
+        </div>
+    </section>
+
+    <section class="ord-card">
+        <div class="ord-card__head">
+            <span class="ord-card__icon ord-card__icon--amber">📋</span>
+            <h2 class="ord-card__title">Entries</h2>
+            <span class="ord-card__count">@Rows.Count</span>
+        </div>
+
+        @if (IsLoading)
+        {
+            <div class="acc-empty"><span>⏳</span><p>Loading entries…</p></div>
+        }
+        else if (Rows.Count == 0)
+        {
+            <div class="acc-empty">
+                <span>🗒️</span>
+                <p>No entries match this filter. Try a wider date range, or add a purchase.</p>
+                <a class="ord-btn ord-btn--teal" href="@($"{Navigator.ExpenseEdit}?kind=Purchase")">＋ Add purchase</a>
+            </div>
+        }
+        else
+        {
+            <div class="acc-table-wrap">
+                <table class="acc-table acc-table--full">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Vendor</th>
+                            <th>Paid</th>
+                            <th class="acc-table__num">Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Rows)
+                        {
+                            <tr class="@(PendingDeleteId == row.Id ? "is-pending" : "")">
+                                <td class="acc-table__date">@row.ExpenseDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="acc-badge @KindBadge(row.Kind)">@KindIcon(row.Kind) @row.KindLabel</span></td>
+                                <td>
+                                    <div class="acc-table__what">@row.ItemName</div>
+                                    <div class="acc-table__meta">
+                                        @row.Category
+                                        @if (!string.IsNullOrWhiteSpace(row.Notes))
+                                        {
+                                            <span>· @row.Notes</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="acc-table__meta">@row.QuantityLabel</td>
+                                <td class="acc-table__meta">@(string.IsNullOrWhiteSpace(row.Vendor) ? "—" : row.Vendor)</td>
+                                <td class="acc-table__meta">@row.PaymentMethod</td>
+                                <td class="acc-table__num">$@Money(row.Amount)</td>
+                                <td class="acc-table__actions">
+                                    @if (PendingDeleteId == row.Id)
+                                    {
+                                        <button type="button" class="acc-mini acc-mini--danger" @onclick="() => ConfirmDeleteAsync(row.Id)" disabled="@IsBusy">Delete</button>
+                                        <button type="button" class="acc-mini" @onclick="CancelDelete">Keep</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="acc-mini" @onclick="() => Edit(row.Id)">Edit</button>
+                                        <button type="button" class="acc-mini acc-mini--muted" @onclick="() => AskDelete(row.Id)">Remove</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

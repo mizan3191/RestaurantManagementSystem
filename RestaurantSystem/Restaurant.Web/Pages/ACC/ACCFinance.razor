@@ -1,0 +1,349 @@
+@page "/ACC/Finance"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<div class="acc-page">
+    @if (!string.IsNullOrWhiteSpace(Toast))
+    {
+        <div class="ord-toast ord-toast--ok">@Toast</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="ord-toast ord-toast--warn">@ErrorMessage</div>
+    }
+
+    <section class="acc-hero">
+        <div class="ord-hero__glow"></div>
+        <div class="acc-hero__top">
+            <div>
+                <span class="ord-hero__type">💰 Money &amp; Profit</span>
+                <h1 class="ord-hero__title">@MonthLabel</h1>
+                <p class="ord-hero__meta">
+                    <span>Cash, purchases, bills and your real profit — all in one place.</span>
+                </p>
+            </div>
+            <div class="acc-month-nav">
+                <button type="button" class="acc-month-nav__btn" @onclick="PreviousMonthAsync" title="Previous month">‹</button>
+                <button type="button" class="acc-month-nav__now" @onclick="CurrentMonthAsync" disabled="@IsCurrentMonth">Today</button>
+                <button type="button" class="acc-month-nav__btn" @onclick="NextMonthAsync" title="Next month">›</button>
+            </div>
+        </div>
+
+        <div class="acc-hero__money">
+            <div class="acc-cash">
+                <span class="acc-cash__label">💵 Cash in hand</span>
+                <strong class="acc-cash__value">$@Money(Summary.CashInHand)</strong>
+                <span class="acc-cash__hint">
+                    Opening $@Money(Summary.OpeningCash) from @Summary.OpeningDate.ToString("dd MMM yyyy")
+                </span>
+                @if (Summary.OpeningCash == 0m)
+                {
+                    <span class="acc-cash__warn">⚠ Set your opening cash below so this matches your drawer.</span>
+                }
+                <div class="acc-cash__split">
+                    <span>In $@Money(Summary.CashInAllTime)</span>
+                    <span>Out $@Money(Summary.CashOutAllTime)</span>
+                </div>
+            </div>
+            <div class="acc-hero__mini">
+                <div class="acc-hero__mini-card">
+                    <span>Today earned</span>
+                    <strong>$@Money(Summary.TodaySales)</strong>
+                </div>
+                <div class="acc-hero__mini-card">
+                    <span>Today spent</span>
+                    <strong>$@Money(Summary.TodayExpenses)</strong>
+                </div>
+                <div class="acc-hero__mini-card">
+                    <span>Today cash</span>
+                    <strong>$@Money(Summary.CashInToday - Summary.CashOutToday)</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="acc-actions">
+        <button type="button" class="acc-action" @onclick="() => AddExpense(ExpenseKind.Purchase)">
+            <span class="acc-action__icon acc-action__icon--purchase">🛒</span>
+            <span class="acc-action__body">
+                <strong>Add purchase</strong>
+                <small>Chicken, beef, fruit, ice, water…</small>
+            </span>
+            <span class="acc-action__plus">＋</span>
+        </button>
+        <button type="button" class="acc-action" @onclick="() => AddExpense(ExpenseKind.Daily)">
+            <span class="acc-action__icon acc-action__icon--daily">☕</span>
+            <span class="acc-action__body">
+                <strong>Add daily expense</strong>
+                <small>Transport, gas, tea, repairs…</small>
+            </span>
+            <span class="acc-action__plus">＋</span>
+        </button>
+        <button type="button" class="acc-action" @onclick="() => AddExpense(ExpenseKind.Monthly)">
+            <span class="acc-action__icon acc-action__icon--monthly">🧾</span>
+            <span class="acc-action__body">
+                <strong>Add monthly bill</strong>
+                <small>Salary, rent, internet, electricity…</small>
+            </span>
+            <span class="acc-action__plus">＋</span>
+        </button>
+        <a class="acc-action" href="@Navigator.ExpenseList">
+            <span class="acc-action__icon acc-action__icon--list">📋</span>
+            <span class="acc-action__body">
+                <strong>All purchases</strong>
+                <small>Search, filter and edit entries</small>
+            </span>
+            <span class="acc-action__plus">→</span>
+        </a>
+    </div>
+
+    <div class="acc-kpis">
+        <div class="acc-kpi">
+            <span class="acc-kpi__label">Month sales</span>
+            <strong class="acc-kpi__value">$@Money(Summary.Sales)</strong>
+            <span class="acc-kpi__hint">Collected $@Money(Summary.Collected)</span>
+        </div>
+        <div class="acc-kpi acc-kpi--rose">
+            <span class="acc-kpi__label">Month expense</span>
+            <strong class="acc-kpi__value">$@Money(Summary.Expenses)</strong>
+            <span class="acc-kpi__hint">@Summary.MonthlyBillCount monthly bill@(Summary.MonthlyBillCount == 1 ? "" : "s")</span>
+        </div>
+        <div class="acc-kpi @ProfitClass">
+            <span class="acc-kpi__label">Net profit</span>
+            <strong class="acc-kpi__value">$@Money(Summary.Profit)</strong>
+            <span class="acc-kpi__hint">@Money(Summary.Margin)% margin</span>
+        </div>
+        <div class="acc-kpi acc-kpi--teal">
+            <span class="acc-kpi__label">Today's cash</span>
+            <strong class="acc-kpi__value">$@Money(Summary.CashInToday - Summary.CashOutToday)</strong>
+            <span class="acc-kpi__hint">Cash in $@Money(Summary.CashInToday) · out $@Money(Summary.CashOutToday)</span>
+        </div>
+    </div>
+
+    <div class="acc-grid">
+        <div class="acc-col">
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--green">📈</span>
+                    <h2 class="ord-card__title">Profit &amp; loss — @MonthShort</h2>
+                    <span class="ord-card__count">@SelectedMonth.Year</span>
+                </div>
+
+                <div class="acc-pnl">
+                    <div class="acc-pnl__row">
+                        <span>Sales</span>
+                        <strong class="is-up">$@Money(Summary.Sales)</strong>
+                    </div>
+                    <div class="acc-pnl__row acc-pnl__row--sub">
+                        <span>🛒 Purchases (stock)</span>
+                        <strong>−$@Money(Summary.Purchases)</strong>
+                    </div>
+                    <div class="acc-pnl__row acc-pnl__row--sub">
+                        <span>☕ Daily expenses</span>
+                        <strong>−$@Money(Summary.DailyExpenses)</strong>
+                    </div>
+                    <div class="acc-pnl__row acc-pnl__row--sub">
+                        <span>🧾 Monthly bills</span>
+                        <strong>−$@Money(Summary.MonthlyExpenses)</strong>
+                    </div>
+                    <div class="acc-pnl__row acc-pnl__row--total @ProfitClass">
+                        <span>Net profit</span>
+                        <strong>$@Money(Summary.Profit)</strong>
+                    </div>
+                </div>
+
+                <div class="acc-split">
+                    <span style="width:@BarHeight(Summary.Purchases, Math.Max(1m, Summary.Expenses))%" class="acc-split__bar acc-split__bar--purchase" title="Purchases"></span>
+                    <span style="width:@BarHeight(Summary.DailyExpenses, Math.Max(1m, Summary.Expenses))%" class="acc-split__bar acc-split__bar--daily" title="Daily"></span>
+                    <span style="width:@BarHeight(Summary.MonthlyExpenses, Math.Max(1m, Summary.Expenses))%" class="acc-split__bar acc-split__bar--monthly" title="Monthly"></span>
+                </div>
+                <div class="acc-legend">
+                    <span><i class="acc-dot acc-dot--purchase"></i> Purchases</span>
+                    <span><i class="acc-dot acc-dot--daily"></i> Daily</span>
+                    <span><i class="acc-dot acc-dot--monthly"></i> Monthly</span>
+                </div>
+            </section>
+
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--amber">🥧</span>
+                    <h2 class="ord-card__title">Where the money went</h2>
+                    <span class="ord-card__count">@Summary.Categories.Count categor@(Summary.Categories.Count == 1 ? "y" : "ies")</span>
+                </div>
+
+                @if (Summary.Categories.Count == 0)
+                {
+                    <div class="acc-empty">
+                        <span>🧾</span>
+                        <p>No expenses recorded for @MonthShort yet. Add a purchase or a monthly bill to start tracking.</p>
+                    </div>
+                }
+                else
+                {
+                    <ul class="acc-cats">
+                        @foreach (var category in Summary.Categories)
+                        {
+                            <li class="acc-cat">
+                                <div class="acc-cat__top">
+                                    <span class="acc-cat__name">@category.Category</span>
+                                    <span class="acc-cat__amount">$@Money(category.Amount)</span>
+                                </div>
+                                <div class="acc-cat__track">
+                                    <span class="acc-cat__fill" style="width:@BarHeight(category.Share, 100m)%"></span>
+                                </div>
+                                <span class="acc-cat__share">@category.Share.ToString("0.#")% of expenses</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--blue">📅</span>
+                    <h2 class="ord-card__title">Day by day — @MonthShort</h2>
+                    <span class="ord-card__count">Sales vs spend</span>
+                </div>
+
+                @if (Summary.Trend.Count == 0)
+                {
+                    <div class="acc-empty"><span>📅</span><p>No daily activity recorded for this month yet.</p></div>
+                }
+                else
+                {
+                    <div class="acc-trend">
+                        @foreach (var day in Summary.Trend)
+                        {
+                            <div class="acc-trend__day" title="@day.Day.ToString("dd MMM") · Sales $@Money(day.Sales) · Expenses $@Money(day.Expenses)">
+                                <div class="acc-trend__bars">
+                                    <span class="acc-trend__bar acc-trend__bar--sales" style="height:@BarHeight(day.Sales, TrendMax)%"></span>
+                                    <span class="acc-trend__bar acc-trend__bar--expense" style="height:@BarHeight(day.Expenses, TrendMax)%"></span>
+                                </div>
+                                <span class="acc-trend__label">@day.Day.Day</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="acc-legend acc-legend--center">
+                        <span><i class="acc-dot acc-dot--sales"></i> Sales</span>
+                        <span><i class="acc-dot acc-dot--expense"></i> Expenses</span>
+                    </div>
+                }
+            </section>
+
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--violet">🧾</span>
+                    <h2 class="ord-card__title">Recent entries</h2>
+                    <a class="ord-btn ord-btn--ghost acc-card-link" href="@Navigator.ExpenseList">View all</a>
+                </div>
+
+                @if (Summary.Recent.Count == 0)
+                {
+                    <div class="acc-empty"><span>🗒️</span><p>No purchases or expenses recorded yet.</p></div>
+                }
+                else
+                {
+                    <div class="acc-table-wrap">
+                        <table class="acc-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>What</th>
+                                    <th class="acc-table__num">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in Summary.Recent)
+                                {
+                                    <tr>
+                                        <td class="acc-table__date">@row.ExpenseDate.ToString("dd MMM")</td>
+                                        <td><span class="acc-badge @KindBadge(row.Kind)">@KindIcon(row.Kind) @row.KindLabel</span></td>
+                                        <td>
+                                            <div class="acc-table__what">@row.ItemName</div>
+                                            <div class="acc-table__meta">@row.Category @(string.IsNullOrWhiteSpace(row.Vendor) ? "" : $"· {row.Vendor}")</div>
+                                        </td>
+                                        <td class="acc-table__num">$@Money(row.Amount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+
+        <div class="acc-col">
+            <section class="ord-card acc-bills">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--amber">🧾</span>
+                    <h2 class="ord-card__title">Monthly bills</h2>
+                </div>
+                <p class="acc-bills__text">
+                    <strong>@Summary.MonthlyBillCount</strong> bill@(Summary.MonthlyBillCount == 1 ? "" : "s") recorded for @MonthShort.
+                    Last month had <strong>@Summary.PreviousMonthlyBillCount</strong>.
+                </p>
+                <div class="acc-bills__total">$@Money(Summary.MonthlyExpenses)</div>
+                <div class="acc-bills__actions">
+                    <button type="button" class="ord-btn ord-btn--teal ord-btn--block" @onclick="CopyBillsAsync" disabled="@IsBusy">
+                        📋 Copy last month's bills
+                    </button>
+                    <button type="button" class="ord-btn ord-btn--ghost ord-btn--block" @onclick="() => AddExpense(ExpenseKind.Monthly)">
+                        ＋ Add a monthly bill
+                    </button>
+                </div>
+            </section>
+
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--teal">💵</span>
+                    <h2 class="ord-card__title">Opening cash</h2>
+                </div>
+                <p class="acc-hint">Count the cash in your drawer once, then keep adding sales and expenses. Cash in hand updates automatically.</p>
+                <label class="acc-field">
+                    <span>Opening cash</span>
+                    <input type="number" step="0.01" min="0" @bind="OpeningCashInput" />
+                </label>
+                <label class="acc-field">
+                    <span>Counted on</span>
+                    <input type="date" @bind="OpeningDateInput" />
+                </label>
+                <button type="button" class="ord-btn ord-btn--teal ord-btn--block" @onclick="SaveOpeningCashAsync" disabled="@IsBusy">
+                    Save opening cash
+                </button>
+            </section>
+
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--blue">📊</span>
+                    <h2 class="ord-card__title">Last 6 months</h2>
+                    <a class="ord-btn ord-btn--ghost acc-card-link" href="@Navigator.MonthlyReport">Report</a>
+                </div>
+
+                <div class="acc-months">
+                    @foreach (var month in Summary.Months)
+                    {
+                        <div class="acc-month @(month.MonthStart == SelectedMonth ? "is-active" : "")">
+                            <div class="acc-month__label">
+                                <span>@month.Label</span>
+                                <strong class="@(month.Profit >= 0m ? "is-up" : "is-down")">$@Money(month.Profit)</strong>
+                            </div>
+                            <div class="acc-month__bars">
+                                <span class="acc-month__bar acc-month__bar--sales" style="width:@BarHeight(month.Sales, MonthBarMax)%" title="Sales $@Money(month.Sales)"></span>
+                                <span class="acc-month__bar acc-month__bar--expense" style="width:@BarHeight(month.Expenses, MonthBarMax)%" title="Expenses $@Money(month.Expenses)"></span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="acc-tip">
+                <span class="acc-tip__icon">💡</span>
+                <div>
+                    <strong>How profit is calculated</strong>
+                    <p>Sales − purchases − daily expenses − monthly bills. Cash in hand is opening cash + cash received − cash spent.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
