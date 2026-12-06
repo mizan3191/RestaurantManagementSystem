@@ -4,152 +4,184 @@
 @using Restaurant.Domain.ADM
 @using Microsoft.AspNetCore.Components.Forms
 
-<_DataFormTitle Title="Landing Page Documents" />
+<div class="ob-page">
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="ord-toast ord-toast--warn">@ErrorMessage</div>
+    }
+    else if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="ord-toast ord-toast--ok">@SuccessMessage</div>
+    }
 
-<p class="text-muted">
-    Upload images for each section of the public landing page. Images are stored in the database and served dynamically.
-    Supported formats: JPG, PNG, WebP — max 5 MB per file.
-</p>
+    <div class="ord-hero ob-hero adm-hero adm-hero--rose">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type">🖼️ Admin · Content</span>
+                <h1 class="ord-hero__title">Landing Page Images</h1>
+                <p class="ord-hero__meta">
+                    <span>Upload and arrange the hero, gallery and section images shown on the public landing page. Stored in the database and served dynamically.</span>
+                </p>
+            </div>
 
-@if (!string.IsNullOrWhiteSpace(ErrorMessage))
-{
-    <div class="alert alert-danger py-2 small">@ErrorMessage</div>
-}
-@if (!string.IsNullOrWhiteSpace(SuccessMessage))
-{
-    <div class="alert alert-success py-2 small">@SuccessMessage</div>
-}
-
-<div class="row">
-
-    @* ── Upload card ──────────────────────────────────────────────────── *@
-    <div class="col-lg-4">
-        <div class="card mb-4">
-            <div class="card-header fw-bold">Upload New Image</div>
-            <div class="card-body">
-
-                <div class="mb-2">
-                    <label class="form-label">Section / Type</label>
-                    <select @bind="UploadType" class="form-select form-select-sm">
-                        @foreach (var key in DocumentType.All)
-                        {
-                            <option value="@key">@DocumentType.Labels[key]</option>
-                        }
-                    </select>
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Images</span>
+                    <span class="ord-hero__total">@AllCount</span>
                 </div>
-
-                <div class="mb-2">
-                    <label class="form-label">Title <span class="text-danger">*</span></label>
-                    <input @bind="UploadTitle" class="form-control form-control-sm" placeholder="e.g. Birria Tacos" />
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Active</span>
+                    <span class="ord-hero__total">@ActiveCount</span>
                 </div>
-
-                <div class="mb-2">
-                    <label class="form-label">Display Order</label>
-                    <input @bind="UploadOrder" type="number" min="0" class="form-control form-control-sm" />
-                    <div class="form-text">Lower number = shown first. For single-slot sections this is ignored.</div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Hidden</span>
+                    <span class="ord-hero__total">@HiddenCount</span>
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Image File <span class="text-danger">*</span></label>
-                    <InputFile OnChange="OnFileSelected" accept="image/*" class="form-control form-control-sm" />
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Sections</span>
+                    <span class="ord-hero__total">@SectionCount</span>
                 </div>
+            </div>
+        </div>
 
-                <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="UploadAsync">
-                    @(IsBusy ? "Uploading…" : "⬆ Upload")
+        <div class="ord-hero__actions">
+            <a class="ord-btn ord-btn--primary" href="#upload-image">⬆ Upload image</a>
+            <a class="ord-btn ord-btn--ghost" href="/" target="_blank" rel="noopener">View landing page ↗</a>
+            <button class="ord-btn ord-btn--ghost" type="button" @onclick="RefreshAsync" disabled="@IsBusy">
+                @(IsBusy ? "Working…" : "↻ Refresh")
+            </button>
+        </div>
+    </div>
+
+    <div class="ob-toolbar">
+        <div class="ob-chips">
+            <button type="button" class="ob-chip @(string.IsNullOrWhiteSpace(FilterType) ? "is-active" : "")"
+                    @onclick="ShowAll">
+                All <span>@AllCount</span>
+            </button>
+            @foreach (var key in DocumentType.All)
+            {
+                <button type="button" class="ob-chip @(FilterType == key ? "is-active" : "")"
+                        @onclick="() => ShowType(key)">
+                    @DocumentTypeLabel(key) <span>@CountFor(key)</span>
                 </button>
-            </div>
+            }
         </div>
+
+        <label class="ob-search">
+            <span>⌕</span>
+            <input type="search" placeholder="Search title, file or section…"
+                   @bind="SearchText" @bind:event="oninput" />
+        </label>
     </div>
 
-    @* ── List card ───────────────────────────────────────────────────── *@
-    <div class="col-lg-8">
-        <div class="card mb-4">
-            <div class="card-header d-flex align-items-center justify-content-between gap-2">
-                <span class="fw-bold">Uploaded Images</span>
-                <div style="width:220px">
-                    <select class="form-select form-select-sm"
-                            value="@FilterType"
-                            @onchange="async e => { FilterType = e.Value?.ToString(); await LoadAsync(); }">
-                        <option value="">— All sections —</option>
-                        @foreach (var key in DocumentType.All)
-                        {
-                            <option value="@key">@DocumentType.Labels[key]</option>
-                        }
-                    </select>
+    <div class="doc-layout">
+        <div class="ord-card ob-card">
+            <div class="ord-card__head">
+                <span class="ord-card__icon ord-card__icon--violet">🖼️</span>
+                <h2 class="ord-card__title">Uploaded images</h2>
+                <span class="ord-card__count">@FilteredDocuments.Count shown</span>
+            </div>
+
+            @if (FilteredDocuments.Count == 0)
+            {
+                <div class="ob-empty">
+                    <span>🖼️</span>
+                    <strong>No images match this view</strong>
+                    <p>Choose another section, clear the search box, or upload a new image from the panel beside the gallery.</p>
+                    <a class="ord-btn ord-btn--teal" href="#upload-image">⬆ Upload image</a>
                 </div>
-            </div>
-            <div class="card-body p-0">
-                @if (Documents.Count == 0)
-                {
-                    <div class="p-3"><_EmptyGrid /></div>
-                }
-                else
-                {
-                    <table class="table table-sm table-striped align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th style="width:70px">Preview</th>
-                                <th>Title</th>
-                                <th>Section</th>
-                                <th class="text-center" style="width:60px">Order</th>
-                                <th class="text-center" style="width:70px">Active</th>
-                                <th class="text-end" style="width:120px">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var row in Documents)
-                            {
-                                <tr>
-                                    <td>
-                                        <img src="@ImageSrc(row.Id)"
-                                             alt="@row.Title"
-                                             style="width:60px;height:42px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6" />
-                                    </td>
-                                    <td>
-                                        <div class="fw-semibold">@row.Title</div>
-                                        <div class="text-muted small">@row.FileName</div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-secondary">@DocumentTypeLabel(row.DocumentType)</span>
-                                    </td>
-                                    <td class="text-center">
-                                        <div class="d-flex align-items-center justify-content-center gap-1">
-                                            <button class="btn btn-outline-secondary btn-sm px-1 py-0"
-                                                    title="Move up"
-                                                    @onclick="() => MoveOrderAsync(row, -1)">▲</button>
-                                            <span class="small">@row.DisplayOrder</span>
-                                            <button class="btn btn-outline-secondary btn-sm px-1 py-0"
-                                                    title="Move down"
-                                                    @onclick="() => MoveOrderAsync(row, 1)">▼</button>
-                                        </div>
-                                    </td>
-                                    <td class="text-center">
-                                        @if (row.IsActive)
-                                        {
-                                            <span class="badge bg-success">Active</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-secondary">Hidden</span>
-                                        }
-                                    </td>
-                                    <td class="text-end">
-                                        <button class="btn btn-sm @(row.IsActive ? "btn-outline-warning" : "btn-outline-success")"
-                                                @onclick="() => ToggleActiveAsync(row)"
-                                                title="@(row.IsActive ? "Hide" : "Show")">
-                                            @(row.IsActive ? "Hide" : "Show")
-                                        </button>
-                                        <button class="btn btn-sm btn-outline-danger ms-1"
-                                                @onclick="() => DeleteAsync(row.Id)"
-                                                title="Delete permanently">🗑</button>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                }
-            </div>
-        </div>
-    </div>
+            }
+            else
+            {
+                <div class="doc-gallery">
+                    @foreach (var row in FilteredDocuments)
+                    {
+                        <article class="doc-card @(row.IsActive ? "" : "is-hidden")">
+                            <div class="doc-thumb">
+                                <img src="@ImageSrc(row.Id)" alt="@row.Title" loading="lazy" />
+                                <span class="doc-badge">@DocumentTypeLabel(row.DocumentType)</span>
+                                <span class="adm-state doc-state @(row.IsActive ? "adm-state--active" : "adm-state--off")">
+                                    @(row.IsActive ? "Active" : "Hidden")
+                                </span>
+                            </div>
 
+                            <div class="doc-body">
+                                <span class="doc-title">@row.Title</span>
+                                <span class="doc-file">@row.FileName</span>
+
+                                <div class="doc-order">
+                                    <span class="doc-order__label">Order @row.DisplayOrder</span>
+                                    <div class="doc-order__buttons">
+                                        <button class="doc-mini" type="button" title="Move up"
+                                                @onclick="() => MoveOrderAsync(row, -1)">▲</button>
+                                        <button class="doc-mini" type="button" title="Move down"
+                                                @onclick="() => MoveOrderAsync(row, 1)">▼</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="doc-actions">
+                                <button class="ob-btn @(row.IsActive ? "ob-btn--ghost" : "ob-btn--primary")"
+                                        type="button"
+                                        @onclick="() => ToggleActiveAsync(row)"
+                                        title="@(row.IsActive ? "Hide from landing page" : "Show on landing page")">
+                                    @(row.IsActive ? "Hide" : "Show")
+                                </button>
+                                <button class="ob-btn ob-btn--danger" type="button"
+                                        @onclick="() => DeleteAsync(row)"
+                                        title="Delete permanently">🗑 Delete</button>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+
+        <aside class="ord-card adm-form doc-upload" id="upload-image">
+            <div class="ord-card__head">
+                <span class="ord-card__icon ord-card__icon--amber">⬆</span>
+                <h2 class="ord-card__title">Upload new image</h2>
+            </div>
+
+            <p class="adm-form__hint">
+                JPG, PNG or WebP — maximum 5 MB. Single-slot sections replace the current image; galleries stack in display order.
+            </p>
+
+            <div class="adm-field">
+                <label class="adm-label">Section / type</label>
+                <select @bind="UploadType" class="adm-input">
+                    @foreach (var key in DocumentType.All)
+                    {
+                        <option value="@key">@DocumentTypeLabel(key)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label">Title <span class="req">*</span></label>
+                <input @bind="UploadTitle" class="adm-input" placeholder="e.g. Birria Tacos" />
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label">Display order</label>
+                <input @bind="UploadOrder" type="number" min="0" class="adm-input" />
+                <span class="adm-help">Lower number shows first. Ignored for single-slot sections.</span>
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label">Image file <span class="req">*</span></label>
+                <InputFile OnChange="OnFileSelected" accept="image/*" class="doc-file-input" />
+                @if (UploadFileName is not null)
+                {
+                    <span class="doc-selected">📎 @UploadFileName</span>
+                }
+            </div>
+
+            <button class="ord-btn ord-btn--teal ord-btn--block" disabled="@IsBusy" @onclick="UploadAsync">
+                @(IsBusy ? "Uploading…" : "⬆ Upload image")
+            </button>
+        </aside>
+    </div>
 </div>

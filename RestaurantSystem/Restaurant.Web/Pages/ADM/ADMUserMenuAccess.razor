@@ -2,78 +2,189 @@
 @attribute [Authorize]
 @inherits SecurityPage
 
-<_DataFormTitle Title="User Menu Access" />
-
-<p class="text-muted">
-    Admin/Manager-এর জন্য: যেকোনো ইউজারকে যেকোনো মেনু দিন বা সরিয়ে নিন। চেকবক্স সংরক্ষণ না করা পর্যন্ত প্রযোজ্য হবে না।
-</p>
-
-@if (Users.Count == 0)
-{
-    <div class="alert alert-warning">No users found. Create a user first.</div>
-}
-else
-{
-    <div class="row mb-3">
-        <div class="col-md-5">
-            <label class="form-label">User</label>
-            <InputSelect class="form-select" @bind-Value="SelectedUserId" @bind-Value:after="OnUserChangedAsync">
-                @foreach (var user in Users)
-                {
-                    <option value="@user.Id">@user.Display</option>
-                }
-            </InputSelect>
-        </div>
-        <div class="col-md-7">
-            <label class="form-label">Current roles</label>
-            <div>
-                @if (SelectedUserRoles.Count == 0)
-                {
-                    <span class="text-muted">No role assigned</span>
-                }
-                else
-                {
-                    @foreach (var role in SelectedUserRoles)
-                    {
-                        <span class="badge bg-secondary me-1">@role</span>
-                    }
-                }
-            </div>
-        </div>
-    </div>
-
-    <div class="mb-3">
-        <button class="btn btn-sm btn-outline-primary" @onclick="SelectAll" disabled="@IsBusy">Select all</button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="ClearAll" disabled="@IsBusy">Clear all</button>
-        <button class="btn btn-sm btn-outline-warning" @onclick="ResetAsync" disabled="@IsBusy">Reset to role defaults</button>
-    </div>
-
-    @foreach (var group in AppMenus.All.GroupBy(m => m.Group))
-    {
-        <div class="card mb-3">
-            <div class="card-header fw-bold">@group.Key</div>
-            <div class="card-body row">
-                @foreach (var menu in group)
-                {
-                    <label class="col-md-4 form-check-label mb-2">
-                        <input type="checkbox" class="form-check-input me-1"
-                               checked="@IsAllowed(menu.Key)"
-                               @onchange="@(e => SetPermission(menu.Key, e.Value is bool b && b))" />
-                        @menu.Label
-                    </label>
-                }
-            </div>
-        </div>
-    }
-
-    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
-    {
-        <div class="alert alert-success">@SuccessMessage</div>
-    }
+<div class="ob-page">
     @if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {
-        <div class="alert alert-danger">@ErrorMessage</div>
+        <div class="ord-toast ord-toast--warn">@ErrorMessage</div>
+    }
+    else if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="ord-toast ord-toast--ok">@SuccessMessage</div>
     }
 
-    <button class="btn btn-blueTwo" @onclick="SaveAsync" disabled="@IsBusy">Save access</button>
-}
+    <div class="ord-hero ob-hero adm-hero adm-hero--violet">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type">🔐 Admin · Permissions</span>
+                <h1 class="ord-hero__title">User Menu Access</h1>
+                <p class="ord-hero__meta">
+                    <span>Grant or remove any side-menu page for a single user. Overrides win over role defaults and apply on the next navigation.</span>
+                </p>
+            </div>
+
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Users</span>
+                    <span class="ord-hero__total">@Users.Count</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Granted</span>
+                    <span class="ord-hero__total">@GrantedCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">All menus</span>
+                    <span class="ord-hero__total">@TotalMenus</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Roles</span>
+                    <span class="ord-hero__total">@SelectedUserRoles.Count</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ord-hero__actions">
+            <button class="ord-btn ord-btn--primary" type="button" @onclick="SaveAsync" disabled="@IsBusy">
+                @(IsBusy ? "Saving…" : "💾 Save access")
+            </button>
+            <button class="ord-btn ord-btn--ghost" type="button" @onclick="SelectAll" disabled="@IsBusy">Select all</button>
+            <button class="ord-btn ord-btn--ghost" type="button" @onclick="ClearAll" disabled="@IsBusy">Clear all</button>
+            <button class="ord-btn ord-btn--ghost" type="button" @onclick="ResetAsync" disabled="@IsBusy">Reset to role defaults</button>
+        </div>
+    </div>
+
+    @if (Users.Count == 0)
+    {
+        <div class="ord-card ob-card">
+            <div class="ob-empty">
+                <span>👤</span>
+                <strong>No users found</strong>
+                <p>Create a user account first, then come back here to choose which menu pages they can see.</p>
+                <a class="ord-btn ord-btn--teal" href="@Navigator.UserList">Go to User Management</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="ord-card uma-picker">
+            <div class="uma-picker__row">
+                <div class="adm-field">
+                    <label class="adm-label">User</label>
+                    <InputSelect class="adm-input" @bind-Value="SelectedUserId" @bind-Value:after="OnUserChangedAsync">
+                        @foreach (var user in Users)
+                        {
+                            <option value="@user.Id">@user.Display</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="uma-roles">
+                    <span class="uma-roles__label">Current roles</span>
+                    <div class="adm-role-list">
+                        @if (SelectedUserRoles.Count == 0)
+                        {
+                            <span class="adm-muted">No role assigned</span>
+                        }
+                        else
+                        {
+                            @foreach (var role in SelectedUserRoles)
+                            {
+                                <span class="adm-role adm-role--@RoleClass(role)">@role</span>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="uma-progress">
+                    <div class="uma-progress__head">
+                        <span>Menu access</span>
+                        <strong>@GrantedCount / @TotalMenus</strong>
+                    </div>
+                    <div class="uma-progress__bar">
+                        <span style="width:@ProgressPercent%"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ob-toolbar">
+            <div class="ob-chips">
+                <span class="ob-chip is-active uma-chip-static">
+                    @GrantedCount of @TotalMenus granted
+                </span>
+                <button type="button" class="ob-chip" @onclick="SelectAllVisible" disabled="@IsBusy">Grant visible</button>
+                <button type="button" class="ob-chip" @onclick="ClearAll" disabled="@IsBusy">Revoke all</button>
+            </div>
+
+            <label class="ob-search">
+                <span>⌕</span>
+                <input type="search" placeholder="Search a page or group…"
+                       @bind="SearchText" @bind:event="oninput" />
+            </label>
+        </div>
+
+        @if (VisibleGroups.Count == 0)
+        {
+            <div class="ord-card ob-card">
+                <div class="ob-empty">
+                    <span>🔍</span>
+                    <strong>No menus match your search</strong>
+                    <p>Try a different page name, or clear the search box to see every group again.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="uma-grid">
+                @foreach (var group in VisibleGroups)
+                {
+                    <section class="uma-group">
+                        <header class="uma-group__head">
+                            <span class="uma-group__icon">@GroupIcon(group.Group)</span>
+                            <div class="uma-group__title">
+                                <h3>@GroupLabel(group.Group)</h3>
+                                <span>@group.Menus.Count @(group.Menus.Count == 1 ? "page" : "pages")</span>
+                            </div>
+                            <span class="uma-group__count">@GroupGranted(group.Group) / @GroupTotal(group.Group)</span>
+                            <button class="uma-mini" type="button"
+                                    @onclick="() => ToggleGroup(group.Group, true)" disabled="@IsBusy">All</button>
+                            <button class="uma-mini" type="button"
+                                    @onclick="() => ToggleGroup(group.Group, false)" disabled="@IsBusy">None</button>
+                        </header>
+
+                        <div class="uma-items">
+                            @foreach (var menu in group.Menus)
+                            {
+                                <label class="uma-item @(IsAllowed(menu.Key) ? "is-on" : "")">
+                                    <input type="checkbox"
+                                           checked="@IsAllowed(menu.Key)"
+                                           @onchange="@(e => SetPermission(menu.Key, e.Value is bool b && b))" />
+                                    <span class="uma-item__check">✓</span>
+                                    <span class="uma-item__body">
+                                        <span class="uma-item__label">@menu.Label</span>
+                                        <span class="uma-item__path">@menu.Path</span>
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+
+            <div class="uma-savebar">
+                <div class="uma-savebar__text">
+                    <strong>@GrantedCount menu@(GrantedCount == 1 ? "" : "s") granted</strong>
+                    <span>Changes are not live until you save. Saving takes effect on the next page navigation.</span>
+                </div>
+                <div class="uma-savebar__actions">
+                    <button class="ord-btn ord-btn--ghost" type="button" @onclick="ResetAsync" disabled="@IsBusy">
+                        Reset to defaults
+                    </button>
+                    <button class="ord-btn ord-btn--teal" type="button" @onclick="SaveAsync" disabled="@IsBusy">
+                        @(IsBusy ? "Saving…" : "💾 Save access")
+                    </button>
+                </div>
+            </div>
+        }
+    }
+</div>

@@ -1,38 +1,172 @@
 ﻿@page "/DLV/DeliveryManList"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Radzen
+@using Radzen.Blazor
 
-<_DataFormTitle Title="Delivery Men" />
+<div class="ob-page">
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="ord-toast ord-toast--warn">@ErrorMessage</div>
+    }
+    else if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="ord-toast ord-toast--ok">@SuccessMessage</div>
+    }
 
-<a class="btn btn-blueTwo btn-sm mb-3" href="@Navigator.DeliveryManEdit">New Delivery Man</a>
+    <div class="ord-hero ob-hero ob-hero--online adm-hero">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type">🛵 Logistics · Fleet</span>
+                <h1 class="ord-hero__title">Delivery Men</h1>
+                <p class="ord-hero__meta">
+                    <span>Riders, vehicles and live workload. Toggle availability before dispatching from the Delivery Board.</span>
+                </p>
+            </div>
 
-@if (!string.IsNullOrWhiteSpace(ErrorMessage))
-{
-    <div class="alert alert-danger">@ErrorMessage</div>
-}
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Riders</span>
+                    <span class="ord-hero__total">@TotalCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Available</span>
+                    <span class="ord-hero__total">@AvailableCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">On delivery</span>
+                    <span class="ord-hero__total">@OnDeliveryCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Off duty</span>
+                    <span class="ord-hero__total">@OffDutyCount</span>
+                </div>
+            </div>
+        </div>
 
-@if (DeliveryMen.Count > 0)
-{
-    <table class="table table-sm table-striped">
-        <thead><tr><th>Name</th><th>User Id</th><th>Vehicle</th><th>Available</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var rider in DeliveryMen)
-            {
-                <tr>
-                    <td>@(string.IsNullOrWhiteSpace(rider.DisplayName) ? "-" : rider.DisplayName)</td>
-                    <td class="small text-muted">@rider.UserId</td>
-                    <td>@rider.VehicleType</td>
-                    <td>@rider.IsAvailable</td>
-                    <td>
-                        <a class="btn btn-sm btn-edit" href="@($"{Navigator.DeliveryManEdit}?id={rider.Id}")">Edit</a>
-                        <button class="btn btn-sm btn-grayOne" @onclick="() => ToggleAsync(rider.Id)">@(rider.IsAvailable ? "Unavailable" : "Available")</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <div><_EmptyGrid /></div>
-}
+        <div class="ord-hero__actions">
+            <a class="ord-btn ord-btn--primary" href="@Navigator.DeliveryManEdit">➕ New delivery man</a>
+            <a class="ord-btn ord-btn--ghost" href="@Navigator.DeliveryBoard">Delivery Board</a>
+            <button class="ord-btn ord-btn--ghost" type="button" @onclick="RefreshAsync" disabled="@IsBusy">
+                @(IsBusy ? "Working…" : "↻ Refresh")
+            </button>
+        </div>
+    </div>
+
+    <div class="ob-toolbar">
+        <div class="ob-chips">
+            <button type="button" class="ob-chip @(Filter == "all" ? "is-active" : "")" @onclick="ShowAll">
+                All <span>@TotalCount</span>
+            </button>
+            <button type="button" class="ob-chip @(Filter == "available" ? "is-active" : "")" @onclick="ShowAvailable">
+                Available <span>@AvailableCount</span>
+            </button>
+            <button type="button" class="ob-chip @(Filter == "busy" ? "is-active" : "")" @onclick="ShowOnDelivery">
+                On delivery <span>@OnDeliveryCount</span>
+            </button>
+            <button type="button" class="ob-chip @(Filter == "off" ? "is-active" : "")" @onclick="ShowOffDuty">
+                Off duty <span>@OffDutyCount</span>
+            </button>
+        </div>
+
+        <label class="ob-search">
+            <span>⌕</span>
+            <input type="search" placeholder="Search rider, vehicle or user id…"
+                   @bind="SearchText" @bind:event="oninput" />
+        </label>
+    </div>
+
+    <div class="ord-card ob-card">
+        <div class="ord-card__head">
+            <span class="ord-card__icon ord-card__icon--teal">🏍️</span>
+            <h2 class="ord-card__title">Rider fleet</h2>
+            <span class="ord-card__count">@FilteredDeliveryMen.Count shown</span>
+        </div>
+
+        <RadzenDataGrid Data="@FilteredDeliveryMen" TItem="DLV_DeliveryManListDTO"
+                        AllowSorting="true"
+                        AllowPaging="true" PageSize="12"
+                        ShowPagingSummary="true"
+                        PagerHorizontalAlign="HorizontalAlign.Right"
+                        class="rz-datagrid-premium ob-grid"
+                        Style="border:none">
+            <Columns>
+                <RadzenDataGridColumn TItem="DLV_DeliveryManListDTO" Property="DisplayName" Title="Rider" Width="260px">
+                    <Template Context="rider">
+                        <div class="adm-user">
+                            <span class="adm-avatar @AvatarClass(rider.UserId)">@Initials(rider.DisplayName)</span>
+                            <div class="adm-user__body">
+                                <span class="adm-user__name">@DisplayName(rider)</span>
+                                <span class="adm-user__mail">@rider.UserId</span>
+                            </div>
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="DLV_DeliveryManListDTO" Property="VehicleType" Title="Vehicle" Width="150px">
+                    <Template Context="rider">
+                        <span class="rdr-vehicle">@VehicleIcon(rider.VehicleType) @rider.VehicleType</span>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="DLV_DeliveryManListDTO" Property="IsAvailable" Title="Availability" Width="140px">
+                    <Template Context="rider">
+                        <span class="adm-state @(rider.IsAvailable ? "adm-state--available" : "adm-state--off")">
+                            @(rider.IsAvailable ? "Available" : "Off duty")
+                        </span>
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="DLV_DeliveryManListDTO" Property="ActiveOrderCount" Title="Workload" Width="140px">
+                    <Template Context="rider">
+                        @if (rider.ActiveOrderCount > 0)
+                        {
+                            <span class="rdr-load rdr-load--busy">@rider.ActiveOrderCount active</span>
+                        }
+                        else
+                        {
+                            <span class="rdr-load rdr-load--idle">Idle</span>
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="DLV_DeliveryManListDTO" Title="Last location" Filterable="false" Sortable="false" Width="170px">
+                    <Template Context="rider">
+                        @if (HasLocation(rider))
+                        {
+                            <span class="rdr-loc">📍 @LocationLabel(rider)</span>
+                        }
+                        else
+                        {
+                            <span class="adm-muted">Not shared</span>
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+
+                <RadzenDataGridColumn TItem="DLV_DeliveryManListDTO" Title="Actions" Filterable="false" Sortable="false" Width="210px">
+                    <Template Context="rider">
+                        <div class="ob-actions">
+                            <a class="ob-btn ob-btn--ghost" href="@($"{Navigator.DeliveryManEdit}?id={rider.Id}")">Edit</a>
+                            <button class="ob-btn @(rider.IsAvailable ? "ob-btn--danger" : "ob-btn--primary")"
+                                    type="button"
+                                    disabled="@(IsBusy && BusyId == rider.Id)"
+                                    @onclick="() => ToggleAsync(rider.Id)">
+                                @(rider.IsAvailable ? "Set off duty" : "Set available")
+                            </button>
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+
+            <EmptyTemplate>
+                <div class="ob-empty">
+                    <span>🛵</span>
+                    <strong>No riders match this filter</strong>
+                    <p>Try another availability chip, clear the search box, or add a new delivery man to the fleet.</p>
+                    <a class="ord-btn ord-btn--teal" href="@Navigator.DeliveryManEdit">Add delivery man</a>
+                </div>
+            </EmptyTemplate>
+        </RadzenDataGrid>
+    </div>
+</div>

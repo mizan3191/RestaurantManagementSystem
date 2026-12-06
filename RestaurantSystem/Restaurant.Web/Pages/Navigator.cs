@@ -64,6 +64,7 @@ public static class Navigator
     #endregion DLV
 
     #region ADM
+    public const string UserList        = "/ADM/UserList";
     public const string AuditLogList     = "/ADM/AuditLogList";
     public const string DocumentList     = "/ADM/DocumentList";
     #endregion ADM

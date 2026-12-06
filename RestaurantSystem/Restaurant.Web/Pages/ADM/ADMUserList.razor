@@ -4,167 +4,233 @@
 @using Radzen
 @using Radzen.Blazor
 
-<_DataFormTitle Title="User Management" />
+<div class="ob-page">
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="ord-toast ord-toast--warn">@ErrorMessage</div>
+    }
+    else if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="ord-toast ord-toast--ok">@SuccessMessage</div>
+    }
 
-<p class="text-muted">
-    Internal user management — create staff accounts, and lock or unlock any account. This page is for internal use only.
-</p>
+    <div class="ord-hero ob-hero ob-hero--counter adm-hero">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type">🛡️ Admin · Access</span>
+                <h1 class="ord-hero__title">User Management</h1>
+                <p class="ord-hero__meta">
+                    <span>Staff and customer accounts, roles, lock status and failed-login activity in one place.</span>
+                </p>
+            </div>
 
-<div class="mb-3">
-    <a href="@Navigator.Register" class="btn btn-primary">
-        ➕ Create User / Customer Account
-    </a>
-</div>
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Accounts</span>
+                    <span class="ord-hero__total">@TotalCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Active</span>
+                    <span class="ord-hero__total">@ActiveCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Locked</span>
+                    <span class="ord-hero__total">@LockedCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Customers</span>
+                    <span class="ord-hero__total">@CustomerCount</span>
+                </div>
+            </div>
+        </div>
 
-<div class="row">
-    <div class="col-lg-8">
-        <div class="card mb-3">
-            <div class="card-header fw-bold">All Users</div>
-            <div class="card-body">
-                @if (Users.Count > 0)
-                {
-                    <table class="table table-sm table-striped align-middle">
-                        <thead>
-                            <tr><th>User</th><th>Roles</th><th>Status</th><th>Failed logins</th><th class="text-end">Action</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var u in Users)
+        <div class="ord-hero__actions">
+            <a class="ord-btn ord-btn--primary" href="@Navigator.Register">➕ Create account</a>
+            <a class="ord-btn ord-btn--ghost" href="#create-user">New internal user</a>
+            <a class="ord-btn ord-btn--ghost" href="@Navigator.UserMenuAccess">Menu access</a>
+            <button class="ord-btn ord-btn--ghost" type="button" @onclick="RefreshAsync" disabled="@IsBusy">
+                @(IsBusy ? "Working…" : "↻ Refresh")
+            </button>
+        </div>
+    </div>
+
+    <div class="ob-toolbar">
+        <div class="ob-chips">
+            <button type="button" class="ob-chip @(Filter == "all" ? "is-active" : "")" @onclick="ShowAll">
+                All <span>@TotalCount</span>
+            </button>
+            <button type="button" class="ob-chip @(Filter == "active" ? "is-active" : "")" @onclick="ShowActive">
+                Active <span>@ActiveCount</span>
+            </button>
+            <button type="button" class="ob-chip @(Filter == "locked" ? "is-active" : "")" @onclick="ShowLocked">
+                Locked <span>@LockedCount</span>
+            </button>
+            <button type="button" class="ob-chip @(Filter == "staff" ? "is-active" : "")" @onclick="ShowStaff">
+                Staff <span>@StaffCount</span>
+            </button>
+            <button type="button" class="ob-chip @(Filter == "customers" ? "is-active" : "")" @onclick="ShowCustomers">
+                Customers <span>@CustomerCount</span>
+            </button>
+        </div>
+
+        <label class="ob-search">
+            <span>⌕</span>
+            <input type="search" placeholder="Search name, email, username or role…"
+                   @bind="SearchText" @bind:event="oninput" />
+        </label>
+    </div>
+
+    <div class="adm-split">
+        <div class="ord-card ob-card">
+            <div class="ord-card__head">
+                <span class="ord-card__icon ord-card__icon--blue">👥</span>
+                <h2 class="ord-card__title">All accounts</h2>
+                <span class="ord-card__count">@FilteredUsers.Count shown</span>
+            </div>
+
+            <RadzenDataGrid Data="@FilteredUsers" TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                            AllowSorting="true"
+                            AllowPaging="true" PageSize="12"
+                            ShowPagingSummary="true"
+                            PagerHorizontalAlign="HorizontalAlign.Right"
+                            class="rz-datagrid-premium ob-grid"
+                            Style="border:none">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                          Property="FullName" Title="User" Width="260px">
+                        <Template Context="row">
+                            <div class="adm-user">
+                                <span class="adm-avatar @AvatarClass(row.Id)">@Initials(row.FullName)</span>
+                                <div class="adm-user__body">
+                                    <span class="adm-user__name">@row.FullName</span>
+                                    <span class="adm-user__mail">@row.Email</span>
+                                </div>
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                          Property="UserName" Title="Username" Width="170px">
+                        <Template Context="row">
+                            <span class="adm-mono">@row.UserName</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                          Property="Roles" Title="Roles" Width="200px">
+                        <Template Context="row">
+                            <div class="adm-role-list">
+                                @foreach (var role in SplitRoles(row.Roles))
+                                {
+                                    <span class="adm-role adm-role--@RoleClass(role)">@role</span>
+                                }
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                          Property="IsCustomer" Title="Type" Width="115px">
+                        <Template Context="row">
+                            <span class="adm-type @(row.IsCustomer ? "adm-type--customer" : "adm-type--staff")">
+                                @(row.IsCustomer ? "🛍️ Customer" : "🧑‍💼 Staff")
+                            </span>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                          Property="IsLocked" Title="Status" Width="115px">
+                        <Template Context="row">
+                            <span class="adm-state @(row.IsLocked ? "adm-state--locked" : "adm-state--active")">
+                                @(row.IsLocked ? "Locked" : "Active")
+                            </span>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                          Property="AccessFailedCount" Title="Failed logins" Width="110px">
+                        <Template Context="row">
+                            @if (row.AccessFailedCount > 0)
                             {
-                                <tr>
-                                    <td>
-                                        <div class="fw-semibold">@u.FullName</div>
-                                        <div class="text-muted small">@u.Email (@u.UserName)</div>
-                                    </td>
-                                    <td>@u.Roles</td>
-                                    <td>
-                                        @if (u.IsLocked)
-                                        {
-                                            <span class="badge bg-danger">Locked</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-success">Active</span>
-                                        }
-                                    </td>
-                                    <td>@u.AccessFailedCount</td>
-                                    <td class="text-end">
-                                        <button class="btn btn-sm @(u.IsLocked ? "btn-success" : "btn-outline-danger")"
-                                                disabled="@IsBusy"
-                                                @onclick="() => ToggleLockAsync(u)">
-                                            @(u.IsLocked ? "Unlock" : "Lock")
-                                        </button>
-                                    </td>
-                                </tr>
+                                <span class="adm-fail">@row.AccessFailedCount</span>
                             }
-                        </tbody>
-                    </table>
-                }
-                else
-                {
-                    <div><_EmptyGrid /></div>
-                }
-            </div>
+                            else
+                            {
+                                <span class="adm-muted">0</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                          Title="Actions" Filterable="false" Sortable="false" Width="190px">
+                        <Template Context="row">
+                            <div class="ob-actions">
+                                <a class="ob-btn ob-btn--ghost" href="@($"{Navigator.UserMenuAccess}?userId={row.Id}")">Menus</a>
+                                <button class="ob-btn @(row.IsLocked ? "ob-btn--primary" : "ob-btn--danger")"
+                                        type="button"
+                                        disabled="@(IsBusy && BusyUserId == row.Id)"
+                                        @onclick="() => ToggleLockAsync(row)">
+                                    @(row.IsLocked ? "Unlock" : "Lock")
+                                </button>
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+
+                <EmptyTemplate>
+                    <div class="ob-empty">
+                        <span>👥</span>
+                        <strong>No accounts match this filter</strong>
+                        <p>Try another status chip, clear the search box, or create a new staff account from the panel beside the list.</p>
+                    </div>
+                </EmptyTemplate>
+            </RadzenDataGrid>
         </div>
-    </div>
 
-    <div class="col-lg-4">
-        <div class="card mb-3">
-            <div class="card-header fw-bold">Create Internal User</div>
-            <div class="card-body">
-                <div class="mb-2">
-                    <label class="form-label">Full name</label>
-                    <input @bind="NewFullName" class="form-control form-control-sm" placeholder="e.g. Rahim Uddin" />
-                </div>
-                <div class="mb-2">
-                    <label class="form-label">Email</label>
-                    <input @bind="NewEmail" type="email" class="form-control form-control-sm" placeholder="user@rms.local" />
-                </div>
-                <div class="mb-2">
-                    <label class="form-label">Password</label>
-                    <input @bind="NewPassword" type="password" class="form-control form-control-sm" autocomplete="new-password" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Role</label>
-                    <select @bind="NewRole" class="form-select form-select-sm">
-                        @foreach (var r in AllRoles)
-                        {
-                            <option value="@r">@r</option>
-                        }
-                    </select>
-                </div>
-
-                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
-                {
-                    <div class="alert alert-danger py-2 small">@ErrorMessage</div>
-                }
-                @if (!string.IsNullOrWhiteSpace(SuccessMessage))
-                {
-                    <div class="alert alert-success py-2 small">@SuccessMessage</div>
-                }
-
-                <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="CreateAsync">
-                    @(IsBusy ? "Working…" : "Create User")
-                </button>
+        <aside class="ord-card adm-form" id="create-user">
+            <div class="ord-card__head">
+                <span class="ord-card__icon ord-card__icon--violet">➕</span>
+                <h2 class="ord-card__title">Create internal user</h2>
             </div>
-        </div>
-    </div>
-</div>
 
-@* ── Customer accounts ─────────────────────────────────────────────────── *@
-<div class="card mb-3">
-    <div class="card-header fw-bold d-flex align-items-center gap-2">
-        <span>Customer Accounts</span>
-        <span class="badge bg-secondary" style="font-size:0.7rem">@CustomerUsers.Count</span>
-        <span class="text-muted small fw-normal ms-2">
-            Users holding the Customer role — the people who order from the online menu.
-        </span>
-    </div>
-    <div class="card-body">
-        <RadzenDataGrid Data="@CustomerUsers"
-                        TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
-                        AllowFiltering="true"
-                        AllowSorting="true"
-                        AllowPaging="true"
-                        PageSize="10"
-                        FilterMode="FilterMode.SimpleWithMenu"
-                        PagerHorizontalAlign="HorizontalAlign.Left"
-                        ShowPagingSummary="true"
-                        class="rz-shadow-1">
-            <Columns>
-                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
-                                      Title="Customer" Filterable="false" Sortable="false">
-                    <Template Context="row">
-                        <div class="fw-semibold">@row.FullName</div>
-                        <div class="text-muted small text-break">@row.Email</div>
-                    </Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
-                                      Property="Roles" Title="Roles" Width="120px">
-                    <Template Context="row">
-                        <span class="badge bg-info text-dark">@row.Roles</span>
-                    </Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
-                                      Property="IsLocked" Title="Status" Width="100px">
-                    <Template Context="row">
-                        <span class="badge @(row.IsLocked ? "bg-danger" : "bg-success")">
-                            @(row.IsLocked ? "Locked" : "Active")
-                        </span>
-                    </Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
-                                      Property="AccessFailedCount" Title="Failed logins" Width="115px" />
-                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
-                                      Title="Action" Filterable="false" Sortable="false" Width="105px">
-                    <Template Context="row">
-                        <button class="btn btn-sm @(row.IsLocked ? "btn-success" : "btn-outline-danger")"
-                                disabled="@(IsBusy && BusyUserId == row.Id)"
-                                @onclick="() => ToggleLockAsync(row)">
-                            @(row.IsLocked ? "Unlock" : "Lock")
-                        </button>
-                    </Template>
-                </RadzenDataGridColumn>
-            </Columns>
-        </RadzenDataGrid>
+            <p class="adm-form__hint">
+                Staff accounts are created with an email, password and a single starting role. The person can be
+                re-roled or given extra menu access afterwards.
+            </p>
+
+            <div class="adm-field">
+                <label class="adm-label">Full name</label>
+                <input @bind="NewFullName" class="adm-input" placeholder="e.g. Rahim Uddin" />
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label">Email</label>
+                <input @bind="NewEmail" type="email" class="adm-input" placeholder="user@rms.local" />
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label">Password</label>
+                <input @bind="NewPassword" type="password" class="adm-input" autocomplete="new-password"
+                       placeholder="Minimum 6 characters" />
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label">Starting role</label>
+                <select @bind="NewRole" class="adm-input">
+                    @foreach (var r in AllRoles)
+                    {
+                        <option value="@r">@r</option>
+                    }
+                </select>
+            </div>
+
+            <button class="ord-btn ord-btn--teal ord-btn--block" disabled="@IsBusy" @onclick="CreateAsync">
+                @(IsBusy ? "Working…" : "Create user")
+            </button>
+
+            <div class="adm-form__foot">
+                <a href="@Navigator.Register" class="adm-link">Open the public create-account page →</a>
+            </div>
+        </aside>
     </div>
 </div>

@@ -29,6 +29,92 @@ public partial class ADMUserList(
     public bool IsBusy { get; set; }
     public string BusyUserId { get; set; } = string.Empty;
 
+    public string Filter { get; set; } = "all";
+    public string SearchText { get; set; } = string.Empty;
+
+    public int TotalCount => Users.Count;
+    public int ActiveCount => Users.Count(u => !u.IsLocked);
+    public int LockedCount => Users.Count(u => u.IsLocked);
+    public int CustomerCount => Users.Count(u => u.IsCustomer);
+    public int StaffCount => Users.Count(u => !u.IsCustomer);
+
+    public IReadOnlyList<UserRow> FilteredUsers
+    {
+        get
+        {
+            IEnumerable<UserRow> query = Filter switch
+            {
+                "active" => Users.Where(u => !u.IsLocked),
+                "locked" => Users.Where(u => u.IsLocked),
+                "staff" => Users.Where(u => !u.IsCustomer),
+                "customers" => Users.Where(u => u.IsCustomer),
+                _ => Users
+            };
+
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                var term = SearchText.Trim();
+                query = query.Where(u =>
+                    u.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    u.Email.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    u.UserName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    u.Roles.Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return query.ToList();
+        }
+    }
+
+    public void ShowAll() => Filter = "all";
+    public void ShowActive() => Filter = "active";
+    public void ShowLocked() => Filter = "locked";
+    public void ShowStaff() => Filter = "staff";
+    public void ShowCustomers() => Filter = "customers";
+
+    public async Task RefreshAsync() => await LoadAsync();
+
+    public static string Initials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+            return $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}";
+
+        var compact = name.Trim();
+        return compact.Length >= 2
+            ? compact[..2].ToUpperInvariant()
+            : compact.ToUpperInvariant();
+    }
+
+    public static string AvatarClass(string key)
+    {
+        var sum = key.Sum(c => (int)c);
+        return $"adm-avatar--c{Math.Abs(sum) % 5 + 1}";
+    }
+
+    public static IReadOnlyList<string> SplitRoles(string roles)
+    {
+        if (string.IsNullOrWhiteSpace(roles))
+            return new[] { "No role" };
+
+        return roles
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct()
+            .ToList();
+    }
+
+    public static string RoleClass(string role)
+    {
+        var text = role.ToLowerInvariant();
+        if (text.Contains("admin")) return "admin";
+        if (text.Contains("manager")) return "manager";
+        if (text.Contains("cashier")) return "cashier";
+        if (text.Contains("deliver")) return "rider";
+        if (text.Contains("customer")) return "customer";
+        return "staff";
+    }
+
     protected override async Task OnInitializedAsync()
     {
         AllRoles = AppConstants.Roles;

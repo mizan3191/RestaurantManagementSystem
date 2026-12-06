@@ -15,11 +15,13 @@ public partial class ADMDocumentList(
     // List
     public IList<ADM_ProjectDocumentListDTO> Documents { get; set; } = new List<ADM_ProjectDocumentListDTO>();
     public string? FilterType { get; set; }
+    public string SearchText { get; set; } = string.Empty;
 
     // Upload form
     public string UploadType { get; set; } = DocumentType.FoodGallery;
     public string UploadTitle { get; set; } = string.Empty;
     public int UploadOrder { get; set; }
+    public string? UploadFileName { get; private set; }
     private IBrowserFile? m_UploadFile;
 
     // State
@@ -30,21 +32,57 @@ public partial class ADMDocumentList(
     // Max upload size: 5 MB
     private const long MaxFileSizeBytes = 5 * 1024 * 1024;
 
+    public int AllCount => Documents.Count;
+    public int ActiveCount => Documents.Count(d => d.IsActive);
+    public int HiddenCount => Documents.Count(d => !d.IsActive);
+    public int SectionCount => Documents.Select(d => d.DocumentType).Distinct().Count();
+
+    public IReadOnlyList<ADM_ProjectDocumentListDTO> FilteredDocuments
+    {
+        get
+        {
+            IEnumerable<ADM_ProjectDocumentListDTO> query = Documents;
+
+            if (!string.IsNullOrWhiteSpace(FilterType))
+                query = query.Where(d => d.DocumentType == FilterType);
+
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                var term = SearchText.Trim();
+                query = query.Where(d =>
+                    d.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    d.FileName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    DocumentTypeLabel(d.DocumentType).Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return query
+                .OrderBy(d => d.DocumentType)
+                .ThenBy(d => d.DisplayOrder)
+                .ThenBy(d => d.Id)
+                .ToList();
+        }
+    }
+
+    public int CountFor(string type) => Documents.Count(d => d.DocumentType == type);
+
+    public void ShowAll() => FilterType = null;
+    public void ShowType(string type) => FilterType = type;
+
     protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+    }
+
+    public async Task RefreshAsync()
     {
         await LoadAsync();
     }
 
     private async Task LoadAsync()
     {
-        ErrorMessage = null;
-        SuccessMessage = null;
         try
         {
-            var all = await Task.Run(() => m_Docs.GetAllDocuments());
-            Documents = string.IsNullOrWhiteSpace(FilterType)
-                ? all
-                : all.Where(d => d.DocumentType == FilterType).ToList();
+            Documents = await Task.Run(() => m_Docs.GetAllDocuments());
         }
         catch (Exception ex)
         {
@@ -56,6 +94,7 @@ public partial class ADMDocumentList(
     private void OnFileSelected(InputFileChangeEventArgs e)
     {
         m_UploadFile = e.File;
+        UploadFileName = e.File?.Name;
     }
 
     private async Task UploadAsync()
@@ -105,12 +144,13 @@ public partial class ADMDocumentList(
 
             var id = await Task.Run(() => m_Docs.CreateDocument(entity));
 
-            SuccessMessage = $"Uploaded \"{entity.Title}\" (ID {id}) successfully.";
             UploadTitle = string.Empty;
             UploadOrder = 0;
             m_UploadFile = null;
+            UploadFileName = null;
 
             await LoadAsync();
+            SuccessMessage = $"Uploaded \"{entity.Title}\" (ID {id}) successfully.";
         }
         catch (Exception ex)
         {
@@ -125,6 +165,8 @@ public partial class ADMDocumentList(
 
     private async Task ToggleActiveAsync(ADM_ProjectDocumentListDTO row)
     {
+        ErrorMessage = null;
+        SuccessMessage = null;
         try
         {
             var entity = await Task.Run(() => m_Docs.GetDocument(row.Id));
@@ -132,7 +174,9 @@ public partial class ADMDocumentList(
 
             entity.IsActive = !entity.IsActive;
             await Task.Run(() => m_Docs.UpdateDocument(entity));
+
             await LoadAsync();
+            SuccessMessage = $"\"{row.Title}\" is now {(entity.IsActive ? "visible" : "hidden")} on the landing page.";
         }
         catch (Exception ex)
         {
@@ -141,12 +185,15 @@ public partial class ADMDocumentList(
         }
     }
 
-    private async Task DeleteAsync(int id)
+    private async Task DeleteAsync(ADM_ProjectDocumentListDTO row)
     {
+        ErrorMessage = null;
+        SuccessMessage = null;
         try
         {
-            await Task.Run(() => m_Docs.DeleteDocument(id));
+            await Task.Run(() => m_Docs.DeleteDocument(row.Id));
             await LoadAsync();
+            SuccessMessage = $"Deleted \"{row.Title}\".";
         }
         catch (Exception ex)
         {
@@ -157,6 +204,8 @@ public partial class ADMDocumentList(
 
     private async Task MoveOrderAsync(ADM_ProjectDocumentListDTO row, int delta)
     {
+        ErrorMessage = null;
+        SuccessMessage = null;
         try
         {
             var newOrder = row.DisplayOrder + delta;

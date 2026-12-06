@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Restaurant.Common;
@@ -24,6 +25,90 @@ public partial class ADMUserMenuAccess(
     public string ErrorMessage { get; set; } = string.Empty;
     public string SuccessMessage { get; set; } = string.Empty;
     public bool IsBusy { get; set; }
+
+    public string SearchText { get; set; } = string.Empty;
+
+    public int TotalMenus => AppMenus.All.Count;
+    public int GrantedCount => AppMenus.All.Count(m => IsAllowed(m.Key));
+    public int ProgressPercent => TotalMenus == 0
+        ? 0
+        : (int)Math.Round(GrantedCount * 100.0 / TotalMenus);
+
+    public IReadOnlyList<MenuGroupView> VisibleGroups
+    {
+        get
+        {
+            var term = SearchText.Trim();
+
+            return AppMenus.All
+                .Where(m => string.IsNullOrWhiteSpace(term)
+                            || m.Label.Contains(term, StringComparison.OrdinalIgnoreCase)
+                            || m.Path.Contains(term, StringComparison.OrdinalIgnoreCase)
+                            || m.Key.Contains(term, StringComparison.OrdinalIgnoreCase)
+                            || GroupLabel(m.Group).Contains(term, StringComparison.OrdinalIgnoreCase))
+                .GroupBy(m => m.Group)
+                .Select(g => new MenuGroupView(g.Key, g.ToList()))
+                .ToList();
+        }
+    }
+
+    public int GroupTotal(string group) =>
+        AppMenus.All.Count(m => m.Group == group);
+
+    public int GroupGranted(string group) =>
+        AppMenus.All.Count(m => m.Group == group && IsAllowed(m.Key));
+
+    public void ToggleGroup(string group, bool granted)
+    {
+        foreach (var menu in AppMenus.All.Where(m => m.Group == group))
+            Permissions[menu.Key] = granted;
+
+        SuccessMessage = string.Empty;
+    }
+
+    public void SelectAllVisible()
+    {
+        foreach (var group in VisibleGroups)
+        {
+            foreach (var menu in group.Menus)
+                Permissions[menu.Key] = true;
+        }
+
+        SuccessMessage = string.Empty;
+    }
+
+    public static string GroupLabel(string group) => group switch
+    {
+        "MENU" => "Menu & Catalog",
+        "ORDERS" => "Orders & Kitchen",
+        "ONLINE" => "Online Store",
+        "SECURITY" => "Security",
+        "FINANCE" => "Finance & Reports",
+        "ADMIN" => "Administration",
+        _ => group
+    };
+
+    public static string GroupIcon(string group) => group switch
+    {
+        "MENU" => "🍔",
+        "ORDERS" => "🧾",
+        "ONLINE" => "🛍️",
+        "SECURITY" => "🔐",
+        "FINANCE" => "💰",
+        "ADMIN" => "🛡️",
+        _ => "📁"
+    };
+
+    public static string RoleClass(string role)
+    {
+        var text = role.ToLowerInvariant();
+        if (text.Contains("admin")) return "admin";
+        if (text.Contains("manager")) return "manager";
+        if (text.Contains("cashier")) return "cashier";
+        if (text.Contains("deliver")) return "rider";
+        if (text.Contains("customer")) return "customer";
+        return "staff";
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -66,7 +151,15 @@ public partial class ADMUserMenuAccess(
 
         if (Users.Count > 0)
         {
-            SelectedUserId = Users[0].Id;
+            // Deep link from User Management: /ADM/UserMenuAccess?userId=…
+            var requested = QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query)
+                .TryGetValue("userId", out var raw) ? raw.ToString() : null;
+
+            SelectedUserId = !string.IsNullOrWhiteSpace(requested)
+                             && Users.Any(u => u.Id == requested)
+                ? requested
+                : Users[0].Id;
+
             await LoadSelectionAsync();
         }
     }
@@ -191,4 +284,5 @@ public partial class ADMUserMenuAccess(
     }
 
     public sealed record UserOption(string Id, string Display);
+    public sealed record MenuGroupView(string Group, IReadOnlyList<MenuDefinition> Menus);
 }
