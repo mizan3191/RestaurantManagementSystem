@@ -271,7 +271,7 @@ public abstract class BaseDataManager
     protected string GetNextOrderNumber()
     {
         using var _dbContext = NewContext();
-        var prefix = "ORD-" + DateTime.Now.ToString("yyyyMMdd");
+        var prefix = "ORD-" + DateTime.Now.ToString("yyMMdd");
         var next = _dbContext.Database.SqlQueryRaw<int>("EXEC GetNextOrderNumber @prefix={0}", prefix)
             .AsEnumerable().FirstOrDefault();
         return $"{prefix}-{next:D4}";

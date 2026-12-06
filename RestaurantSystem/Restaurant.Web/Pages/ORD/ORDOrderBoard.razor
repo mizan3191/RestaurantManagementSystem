@@ -100,7 +100,7 @@
 
                 @if (IsOnline)
                 {
-                    <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="CustomerName" Title="Customer" Width="150px">
+                    <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="CustomerName" Title="Customer" Width="170px">
                         <Template Context="o">
                             <div class="ob-order">
                                 <span class="ob-cell-strong">@(o.CustomerName ?? "Online customer")</span>
@@ -109,10 +109,10 @@
                         </Template>
                     </RadzenDataGridColumn>
 
-                    <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderType" Title="Fulfillment" Width="120px">
+                    <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderType" Title="Fulfillment" Width="110px">
                         <Template Context="o">
                             <span class="ob-fulfil @(o.OrderType == nameof(OrderType.Delivery) ? "ob-fulfil--delivery" : "ob-fulfil--pickup")">
-                                @(o.OrderType == nameof(OrderType.Delivery) ? "🛵 Delivery" : "🛍 Self pickup")
+                                @(o.OrderType == nameof(OrderType.Delivery) ? "Delivery" : "Self pickup")
                             </span>
                             @if (o.OrderType != nameof(OrderType.Delivery) && o.PickupTime.HasValue)
                             {
@@ -136,30 +136,27 @@
                     </RadzenDataGridColumn>
                 }
 
-              @*   <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="RecordedOn" Title="Placed" Width="150px">
+                 <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="RecordedOn" Title="Placed" Width="110px">
                     <Template Context="o">
                         <div class="ob-order">
-                            <span class="ob-cell-strong">@o.RecordedOn.ToString("dd MMM yyyy")</span>
+                            <span class="ob-cell-strong">@o.RecordedOn.ToString("dd-MM-yy")</span>
                             <span class="ob-order__sub">@o.RecordedOn.ToString("h:mm tt")</span>
                         </div>
                     </Template>
-                </RadzenDataGridColumn> *@
+                </RadzenDataGridColumn> 
 
-                <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderStatus" Title="Status" Width="150px">
+                <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="OrderStatus" Title="Status" Width="160px">
                     <Template Context="o">
                         <span class="ord-status ord-status--@StatusSlug(o.OrderStatus)">@StatusLabel(o.OrderStatus)</span>
                     </Template>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="PaymentStatus" Title="Payment" Width="100px">
-                    <Template Context="o">
-                        <span class="ord-pay ord-pay--@PaySlug(o.PaymentStatus)">@o.PaymentStatus</span>
-                    </Template>
-                </RadzenDataGridColumn>
-
                 <RadzenDataGridColumn TItem="ORD_OrderListDTO" Property="TotalAmount" Title="Total" Width="130px">
                     <Template Context="o">
-                        <span class="ob-total">@o.TotalAmount.ToString("C")</span>
+                        <div class="ob-order">
+                            <span class="ob-total">@o.TotalAmount.ToString("C")</span>
+                            <span class="ord-pay ord-pay--@PaySlug(o.PaymentStatus)">@o.PaymentStatus</span>
+                        </div>
                     </Template>
                 </RadzenDataGridColumn>
 
