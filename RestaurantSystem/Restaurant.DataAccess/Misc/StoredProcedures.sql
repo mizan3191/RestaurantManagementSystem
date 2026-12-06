@@ -74,10 +74,14 @@ BEGIN
 		S.Name,
 		S.Price,
 		ISNULL(COUNT(SI.Id), 0) AS ItemCount,
-		S.IsActive
+		S.IsActive,
+		CASE WHEN S.ImageData IS NOT NULL AND DATALENGTH(S.ImageData) > 0
+		     THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS HasImage
 	FROM [MNU_SetMenus] S
 	LEFT JOIN [MNU_SetMenuItems] SI ON SI.SetMenuId = S.Id AND SI.IsActive = 1
-	GROUP BY S.Id, S.Name, S.Price, S.IsActive
+	GROUP BY S.Id, S.Name, S.Price, S.IsActive,
+	         CASE WHEN S.ImageData IS NOT NULL AND DATALENGTH(S.ImageData) > 0
+	              THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END
 	ORDER BY S.Name
 END
 GO

@@ -47,6 +47,7 @@ public partial class CUSMenu(
     public IList<MNU_Category> Categories { get; set; } = new List<MNU_Category>();
     public IList<MNU_ProductListDTO> Products { get; set; } = new List<MNU_ProductListDTO>();
     public IList<MNU_SetMenuListDTO> SetMenus { get; set; } = new List<MNU_SetMenuListDTO>();
+    public Dictionary<int, IList<MNU_SetMenuContentDTO>> SetMenuContents { get; set; } = new();
     public Dictionary<int, IList<MNU_ProductSize>> SizeOptions { get; set; } = new();
     public Dictionary<int, int> SelectedSizes { get; } = new();
     public CustomerCart Cart => m_Cart;
@@ -65,6 +66,11 @@ public partial class CUSMenu(
                 .Where(p => p.IsActive).ToList();
             SetMenus = (await Task.Run(() => m_Catalog.GetAllSetMenus()))
                 .Where(s => s.IsActive).ToList();
+
+            // What each combo contains, so the card can list "Burger × 2, Fries × 1".
+            var contents = await Task.Run(() => m_Catalog.GetAllSetMenuContents());
+            foreach (var group in contents.GroupBy(c => c.SetMenuId))
+                SetMenuContents[group.Key] = group.ToList();
 
             // One sequential query: parallel Task.Run calls would share the scoped DbContext.
             var allSizes = await Task.Run(() => m_Catalog.GetAllProductSizes());
@@ -131,6 +137,12 @@ public partial class CUSMenu(
         product.HasImage
             ? $"/api/product-image/{product.Id}"
             : s_MenuImages[Math.Abs(product.Id) % s_MenuImages.Length];
+
+    /// <summary>Combo cards use the set-menu image, offset so the fallback differs from products.</summary>
+    private static string ComboImageFor(MNU_SetMenuListDTO setMenu) =>
+        setMenu.HasImage
+            ? $"/api/setmenu-image/{setMenu.Id}"
+            : s_MenuImages[Math.Abs(setMenu.Id + 3) % s_MenuImages.Length];
 
     private static string CategoryAccent(int categoryId) =>
         s_CategoryAccents[Math.Abs(categoryId) % s_CategoryAccents.Length];

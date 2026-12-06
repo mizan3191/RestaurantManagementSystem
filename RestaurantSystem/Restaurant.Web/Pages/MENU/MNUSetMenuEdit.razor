@@ -1,6 +1,7 @@
 @page "/MENU/SetMenuEdit"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Microsoft.AspNetCore.Components.Forms
 
 <_DataFormTitle Title="@(IsEdit ? "Edit Set Menu" : "New Set Menu")" />
 
@@ -17,9 +18,33 @@
         <label class="col-sm-2 col-form-label">Price</label>
         <div class="col-sm-6"><InputNumber class="form-control" @bind-Value="Model.Price" /></div>
     </div>
+
+    @* ── Image ───────────────────────────────────────────────────────────── *@
+    <div class="row mb-3">
+        <label class="col-sm-2 col-form-label">Image</label>
+        <div class="col-sm-6">
+            @if (!string.IsNullOrWhiteSpace(PreviewUrl))
+            {
+                <div class="mb-2">
+                    <img src="@PreviewUrl"
+                         alt="Set menu image"
+                         style="max-height:160px;max-width:100%;border-radius:8px;border:1px solid #dee2e6;object-fit:cover;" />
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm mb-2" @onclick="RemoveImage">
+                    🗑 Remove image
+                </button>
+            }
+            <InputFile accept="image/*" OnChange="OnImageSelectedAsync" class="form-control form-control-sm" />
+            <div class="form-text">JPG, PNG, WebP — max 5 MB. Replaces existing image on save.</div>
+        </div>
+    </div>
+
     <div class="row mb-2">
         <label class="col-sm-2 col-form-label">Image URL</label>
-        <div class="col-sm-6"><InputText class="form-control" @bind-Value="Model.ImageUrl" /></div>
+        <div class="col-sm-6">
+            <InputText class="form-control" @bind-Value="Model.ImageUrl" />
+            <div class="form-text">Optional. Used only when no image file is uploaded above.</div>
+        </div>
     </div>
     <div class="row mb-2">
         <label class="col-sm-2 col-form-label">Active</label>

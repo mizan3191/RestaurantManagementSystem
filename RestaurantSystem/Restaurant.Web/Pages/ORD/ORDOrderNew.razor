@@ -2,103 +2,310 @@
 @attribute [Authorize]
 @inherits SecurityPage
 
-<_DataFormTitle Title="New Order (POS)" />
+<div class="ord-new">
 
-@if (!string.IsNullOrWhiteSpace(LiveMessage))
-{
-    <div class="live-alert">🔔 @LiveMessage</div>
-}
-
-<div class="pos-line">
-    <label>Order type</label>
-    <select class="form-select" style="max-width:180px" @bind="SelectedOrderType">
-        @foreach (var type in Enum.GetValues<OrderType>())
-        {
-            <option value="@type">@type</option>
-        }
-    </select>
-
-    @if (SelectedOrderType == OrderType.DineIn)
-    {
-        <label>Table</label>
-        <select class="form-select" style="max-width:180px" @bind="TableId">
-            <option value="0">-- select --</option>
-            @foreach (var table in Tables)
-            {
-                <option value="@table.Id">@table.TableNo</option>
-            }
-        </select>
-    }
-
-    @if (SelectedOrderType == OrderType.Delivery)
-    {
-        <label>Customer email</label>
-        <input class="form-control" style="max-width:240px" @bind="CustomerId" />
-    }
-</div>
-
-<h4>Items</h4>
-@foreach (var line in Lines)
-{
-    <div class="pos-line">
-        <select class="form-select" style="max-width:220px" @bind="line.ProductId">
-            <option value="0">-- product --</option>
-            @foreach (var product in Products)
-            {
-                var productAvailable = MNU_Availability.IsAvailableAt(
-                    product.AvailableFrom, product.AvailableTo, DateTime.Now.TimeOfDay);
-                <option value="@product.Id" disabled="@(!productAvailable)">
-                    @product.Name@(productAvailable ? "" : $" — unavailable ({product.AvailabilityWindowLabel})")
-                </option>
-            }
-        </select>
-        <select class="form-select" style="max-width:200px" @bind="line.SetMenuId">
-            <option value="0">-- set menu --</option>
-            @foreach (var setMenu in SetMenus)
-            {
-                <option value="@setMenu.Id">@setMenu.Name</option>
-            }
-        </select>
-        <select class="form-select" style="max-width:180px" @bind="line.SelectedSizeId">
-            <option value="0">-- size --</option>
-            @foreach (var size in AllSizes)
-            {
-                <option value="@size.Id">@size.SizeName (+@size.AdditionalPrice)</option>
-            }
-        </select>
-        <input class="form-control" style="max-width:80px" type="number" min="1" @bind="line.Quantity" />
-        <input class="form-control" style="max-width:180px" placeholder="Kitchen note" @bind="line.KitchenNote" />
-        <button class="btn btn-sm btn-redOne" @onclick="() => RemoveLine(line)">✕</button>
+    @* ══ HERO ═══════════════════════════════════════════════════════════ *@
+    <div class="ord-hero">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type ord-hero__type--@TypeSlug">@TypeIcon(SelectedOrderType) @TypeLabel(SelectedOrderType)</span>
+                <h1 class="ord-hero__title">New Order</h1>
+                <p class="ord-hero__meta">
+                    <span>🕒 @DateTime.Now.ToString("MMM dd, yyyy · h:mm tt")</span>
+                    <span>🧾 @ItemCount item@(ItemCount == 1 ? "" : "s") · @LineCount line@(LineCount == 1 ? "" : "s")</span>
+                </p>
+            </div>
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Total</span>
+                    <span class="ord-hero__total">@TotalAmount.ToString("C")</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Payment</span>
+                    <span class="ord-hero__total" style="font-size:15px;">@(CollectPayment ? PaymentLabel(SelectedPaymentMethod) : "Pay later")</span>
+                </div>
+            </div>
+        </div>
     </div>
-}
-<button class="btn btn-grayOne btn-sm" @onclick="AddLine">+ Add item</button>
 
-<div class="pos-line mt-3">
-    <label>Discount</label>
-    <select class="form-select" style="max-width:220px" @onchange="OnDiscountChangedAsync">
-        <option value="0">-- none --</option>
-        @foreach (var discount in Discounts)
-        {
-            <option value="@discount.Id">@discount.Name</option>
-        }
-    </select>
-    <label>Notes</label>
-    <input class="form-control" style="max-width:300px" @bind="Notes" />
-</div>
+    @if (!string.IsNullOrWhiteSpace(LiveMessage))
+    {
+        <div class="ord-toast ord-toast--ok">🔔 @LiveMessage</div>
+    }
 
-<div class="pos-summary">
-    <div>Sub Total: <strong>@SubTotal.ToString("C")</strong></div>
-    <div>Discount: <strong>@DiscountAmount.ToString("C")</strong></div>
-    <div>Tax (5%): <strong>@TaxAmount.ToString("C")</strong></div>
-    <div>Total: <strong>@TotalAmount.ToString("C")</strong></div>
-</div>
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="ord-warn">
+            <span class="ord-warn__icon">⚠️</span>
+            <div class="ord-warn__body">
+                <strong>Could not place the order</strong>
+                <span>@ErrorMessage</span>
+            </div>
+        </div>
+    }
 
-@if (!string.IsNullOrWhiteSpace(ErrorMessage))
-{
-    <div class="alert alert-danger mt-2">@ErrorMessage</div>
-}
+    <div class="ord-grid ord-new-grid">
 
-<div class="form-actions">
-    <button class="btn btn-blueTwo" @onclick="PlaceOrderAsync" disabled="@IsSaving">Place Order</button>
-    <a class="btn btn-sliverOne" href="@Navigator.OrderList">Cancel</a>
+        @* ══ LEFT COLUMN ═══════════════════════════════════════════════ *@
+        <div class="ord-col">
+
+            @* ── Fulfilment / order type ─────────────────────────────── *@
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--blue">🍽️</span>
+                    <h2 class="ord-card__title">Fulfilment</h2>
+                    <span class="ord-card__count">Step 1</span>
+                </div>
+
+                <div class="ord-new-types">
+                    @foreach (var type in Enum.GetValues<OrderType>())
+                    {
+                        <button type="button"
+                                class="ord-new-type @(SelectedOrderType == type ? "is-active" : "")"
+                                @onclick="() => SelectOrderType(type)">
+                            <span class="ord-new-type__icon">@TypeIcon(type)</span>
+                            <span class="ord-new-type__body">
+                                <strong>@TypeLabel(type)</strong>
+                                <small>@TypeHint(type)</small>
+                            </span>
+                            <span class="ord-new-type__check">✓</span>
+                        </button>
+                    }
+                </div>
+
+                @if (SelectedOrderType == OrderType.DineIn)
+                {
+                    <div class="ord-new-fields">
+                        <label class="ord-field">
+                            <span class="ord-field__label">Table</span>
+                            <select class="ord-select" @bind="TableId">
+                                <option value="0">— select a table —</option>
+                                @foreach (var table in Tables)
+                                {
+                                    <option value="@table.Id">@table.TableNo · @table.Capacity seats</option>
+                                }
+                            </select>
+                        </label>
+                    </div>
+                }
+                else if (SelectedOrderType == OrderType.Delivery)
+                {
+                    <div class="ord-new-fields">
+                        <label class="ord-field">
+                            <span class="ord-field__label">Customer email</span>
+                            <input class="ord-input" type="email" placeholder="registered customer email"
+                                   @bind="CustomerEmail" />
+                        </label>
+                        <div class="ord-field-row">
+                            <label class="ord-field">
+                                <span class="ord-field__label">Phone</span>
+                                <input class="ord-input" placeholder="01XXXXXXXXX" @bind="DeliveryPhone" />
+                            </label>
+                            <label class="ord-field">
+                                <span class="ord-field__label">Landmark (optional)</span>
+                                <input class="ord-input" placeholder="Near …" @bind="DeliveryLandmark" />
+                            </label>
+                        </div>
+                        <label class="ord-field">
+                            <span class="ord-field__label">Delivery address</span>
+                            <input class="ord-input" placeholder="House, road, area" @bind="DeliveryAddress" />
+                        </label>
+                    </div>
+                }
+                else
+                {
+                    <p class="ord-hint" style="margin-top:14px; color:#64748b;">
+                        Counter pickup — the guest collects the order at the counter. No table or address is needed.
+                    </p>
+                }
+            </section>
+
+            @* ── Items ───────────────────────────────────────────────── *@
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--amber">🥘</span>
+                    <h2 class="ord-card__title">Items</h2>
+                    <span class="ord-card__count">@LineCount line@(LineCount == 1 ? "" : "s")</span>
+                    <button type="button" class="ord-btn ord-btn--ghost" style="margin-left:8px;" @onclick="AddLine">
+                        ＋ Add Item
+                    </button>
+                </div>
+
+                @if (Lines.Count == 0)
+                {
+                    <div class="ord-empty">
+                        No items yet — use <strong>Add Item</strong> to build the order.
+                    </div>
+                }
+
+                @foreach (var line in Lines)
+                {
+                    var product = ProductFor(line);
+                    var available = product is null || IsProductAvailable(product);
+
+                    <div class="ord-new-line @(available ? "" : "is-unavailable")">
+                        <div class="ord-new-line__main">
+                            <select class="ord-select" @bind="line.ProductId">
+                                <option value="0">— choose a product —</option>
+                                @foreach (var item in Products)
+                                {
+                                    var itemAvailable = IsProductAvailable(item);
+                                    <option value="@item.Id" disabled="@(!itemAvailable)">
+                                        @item.Name · @item.Price.ToString("C")@(itemAvailable ? "" : " — unavailable")
+                                    </option>
+                                }
+                            </select>
+                            <div class="ord-new-line__meta">
+                                @if (product is null)
+                                {
+                                    <span>Select a product to price this line.</span>
+                                }
+                                else
+                                {
+                                    <span>@LineUnitPrice(line).ToString("C") each</span>
+                                    @if (!available)
+                                    {
+                                        <span class="ord-new-line__warn">Unavailable right now</span>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        <div class="ord-new-qty">
+                            <button type="button" title="Decrease" @onclick="() => ChangeQuantity(line, -1)">−</button>
+                            <input type="number" min="1" @bind="line.Quantity" />
+                            <button type="button" title="Increase" @onclick="() => ChangeQuantity(line, 1)">＋</button>
+                        </div>
+
+                        <div class="ord-new-line__total">@LineTotal(line).ToString("C")</div>
+
+                        <button type="button" class="ord-new-line__remove" title="Remove line"
+                                disabled="@(Lines.Count <= 1)"
+                                @onclick="() => RemoveLine(line)">✕</button>
+
+                        <input class="ord-input ord-new-line__note" placeholder="Kitchen note (optional)"
+                               @bind="line.KitchenNote" />
+                    </div>
+                }
+            </section>
+
+            @* ── Discount + notes ───────────────────────────────────── *@
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--violet">🏷️</span>
+                    <h2 class="ord-card__title">Discount &amp; Notes</h2>
+                </div>
+                <div class="ord-field-row">
+                    <label class="ord-field">
+                        <span class="ord-field__label">Discount</span>
+                        <select class="ord-select" @onchange="OnDiscountChangedAsync">
+                            <option value="0">— no discount —</option>
+                            @foreach (var discount in Discounts)
+                            {
+                                <option value="@discount.Id">@discount.Name</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="ord-field">
+                        <span class="ord-field__label">Order note</span>
+                        <input class="ord-input" placeholder="Anything the kitchen should know?" @bind="Notes" />
+                    </label>
+                </div>
+            </section>
+        </div>
+
+        @* ══ RIGHT COLUMN ══════════════════════════════════════════════ *@
+        <div class="ord-col">
+
+            @* ── Summary ─────────────────────────────────────────────── *@
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--teal">🧮</span>
+                    <h2 class="ord-card__title">Summary</h2>
+                </div>
+                <div class="ord-totals">
+                    <div class="ord-totals__row"><span>Sub total</span><span>@SubTotal.ToString("C")</span></div>
+                    <div class="ord-totals__row"><span>Discount</span><span class="ord-totals__neg">−@DiscountAmount.ToString("C")</span></div>
+                    <div class="ord-totals__row"><span>Tax (5%)</span><span>@TaxAmount.ToString("C")</span></div>
+                    <div class="ord-totals__row ord-totals__row--grand"><span>Total</span><span>@TotalAmount.ToString("C")</span></div>
+                </div>
+            </section>
+
+            @* ── Payment ─────────────────────────────────────────────── *@
+            <section class="ord-card ord-card--action">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--amber">💳</span>
+                    <h2 class="ord-card__title">Payment</h2>
+                </div>
+
+                <div class="ord-new-pay">
+                    @foreach (var method in PaymentModes)
+                    {
+                        <button type="button"
+                                class="ord-new-pay__opt @(CollectPayment && SelectedPaymentMethod == method ? "is-active" : "")"
+                                @onclick="() => SelectPaymentMethod(method)">
+                            <span class="ord-new-pay__icon">@PaymentIcon(method)</span>
+                            <span class="ord-new-pay__label">@PaymentLabel(method)</span>
+                            <span class="ord-new-pay__check">✓</span>
+                        </button>
+                    }
+                </div>
+
+                <button type="button" class="ord-new-switch @(CollectPayment ? "is-on" : "")"
+                        @onclick="ToggleCollectPayment">
+                    <span class="ord-new-switch__text">
+                        <strong>@(CollectPayment ? "Collect payment now" : "Pay later (unpaid)")</strong>
+                        <small>@(CollectPayment ? "A payment record is created with this order." : "The order will be saved as unpaid.")</small>
+                    </span>
+                    <span class="ord-new-switch__track"><span class="ord-new-switch__knob"></span></span>
+                </button>
+
+                @if (CollectPayment)
+                {
+                    @if (SelectedPaymentMethod == PaymentMethod.Cash)
+                    {
+                        <div class="ord-field-row">
+                            <label class="ord-field">
+                                <span class="ord-field__label">Cash received</span>
+                                <input class="ord-input" type="number" min="0" step="0.01"
+                                       placeholder="@TotalAmount.ToString("0.00")"
+                                       @bind="TenderedAmount" @bind:event="oninput" />
+                            </label>
+                            <div class="ord-field">
+                                <span class="ord-field__label">Change to return</span>
+                                <div class="ord-new-change @(ChangeAmount > 0 ? "is-positive" : "")">
+                                    @ChangeAmount.ToString("C")
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="ord-btn ord-btn--ghost ord-btn--block"
+                                @onclick="UseExactCash">
+                            Use exact amount · @TotalAmount.ToString("C")
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="ord-new-charge">
+                            <span>@PaymentLabel(SelectedPaymentMethod) will be charged in full</span>
+                            <strong>@TotalAmount.ToString("C")</strong>
+                        </div>
+                    }
+                }
+
+                <button type="button" class="ord-btn ord-btn--teal ord-btn--block"
+                        disabled="@IsSaving" @onclick="PlaceOrderAsync">
+                    @if (IsSaving)
+                    {
+                        <span>Placing order…</span>
+                    }
+                    else
+                    {
+                        <span>✓ Place Order · @TotalAmount.ToString("C")</span>
+                    }
+                </button>
+                <a class="ord-btn ord-btn--ghost ord-btn--block" href="@Navigator.OrderList">Cancel</a>
+            </section>
+        </div>
+    </div>
 </div>

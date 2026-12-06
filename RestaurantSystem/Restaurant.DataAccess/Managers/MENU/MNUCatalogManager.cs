@@ -330,6 +330,35 @@ public class MNUCatalogManager : BaseDataManager, IMNUCatalog
         }
     }
 
+    public IList<MNU_SetMenuContentDTO> GetAllSetMenuContents()
+    {
+        try
+        {
+            using var _dbContext = NewContext();
+            // One query for every combo — the customer menu groups the rows by SetMenuId.
+            return _dbContext.MNU_SetMenuItems
+                .AsNoTracking()
+                .Where(i => i.IsActive)
+                .Join(_dbContext.MNU_Products,
+                      i => i.ProductId,
+                      p => p.Id,
+                      (i, p) => new MNU_SetMenuContentDTO
+                      {
+                          SetMenuId = i.SetMenuId,
+                          ProductName = p.Name,
+                          Quantity = i.Quantity
+                      })
+                .OrderBy(c => c.SetMenuId)
+                .ThenBy(c => c.ProductName)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.ToString());
+            throw;
+        }
+    }
+
     public MNU_SetMenu? GetSetMenu(int setMenuId)
     {
         try

@@ -4,8 +4,10 @@ using Restaurant.DataAccess.DbModel;
 namespace Restaurant.Web.Auth;
 
 /// <summary>
-/// Serves product images stored as bytes in MNU_Products.ImageData.
-/// Route: GET /api/product-image/{id}
+/// Serves catalogue images that are stored as bytes in the database.
+/// Routes:
+///   GET /api/product-image/{id}  → MNU_Products.ImageData
+///   GET /api/setmenu-image/{id}  → MNU_SetMenus.ImageData
 /// </summary>
 public static class ProductImageEndpoint
 {
@@ -20,16 +22,31 @@ public static class ProductImageEndpoint
                 .Select(p => new { p.ImageData, p.ImageContentType })
                 .FirstOrDefaultAsync();
 
-            if (row?.ImageData is null || row.ImageData.Length == 0)
-                return Results.NotFound();
+            return ImageResult(row?.ImageData, row?.ImageContentType);
+        });
 
-            var contentType = string.IsNullOrWhiteSpace(row.ImageContentType)
-                ? "image/jpeg"
-                : row.ImageContentType;
+        endpoints.MapGet("/api/setmenu-image/{id:int}", async (int id, IDbContextFactory<RestaurantDbConModel> factory) =>
+        {
+            await using var db = await factory.CreateDbContextAsync();
+            var row = await db.MNU_SetMenus
+                .AsNoTracking()
+                .Where(s => s.Id == id && s.ImageData != null)
+                .Select(s => new { s.ImageData, s.ImageContentType })
+                .FirstOrDefaultAsync();
 
-            return Results.File(row.ImageData, contentType);
+            return ImageResult(row?.ImageData, row?.ImageContentType);
         });
 
         return endpoints;
+    }
+
+    /// <summary>Turns stored bytes into a file response, falling back to JPEG.</summary>
+    private static IResult ImageResult(byte[]? data, string? contentType)
+    {
+        if (data is null || data.Length == 0)
+            return Results.NotFound();
+
+        var resolved = string.IsNullOrWhiteSpace(contentType) ? "image/jpeg" : contentType;
+        return Results.File(data, resolved);
     }
 }

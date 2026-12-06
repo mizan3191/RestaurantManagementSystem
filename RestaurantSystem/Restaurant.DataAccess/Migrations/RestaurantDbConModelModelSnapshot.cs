@@ -397,6 +397,97 @@ namespace Restaurant.DataAccess.Migrations
                     b.ToTable("ADM_UserMenuPermissions");
                 });
 
+            modelBuilder.Entity("Restaurant.Domain.CHT.CHT_Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CustomerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastMessageAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastMessagePreview")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RecordedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RecordedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UnreadByCustomer")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UnreadByStaff")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("CHT_Conversations");
+                });
+
+            modelBuilder.Entity("Restaurant.Domain.CHT.CHT_Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RecordedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RecordedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Sender")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SenderName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SenderUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.ToTable("CHT_Messages");
+                });
+
             modelBuilder.Entity("Restaurant.Domain.CUS.CUS_CustomerProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -545,6 +636,12 @@ namespace Restaurant.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<TimeSpan?>("AvailableFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("AvailableTo")
+                        .HasColumnType("time");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
@@ -631,6 +728,12 @@ namespace Restaurant.DataAccess.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ImageContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("ImageData")
+                        .HasColumnType("varbinary(max)");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
 
@@ -704,8 +807,17 @@ namespace Restaurant.DataAccess.Migrations
                     b.Property<string>("CustomerId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DeliveryAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeliveryLandmark")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("DeliveryManId")
                         .HasColumnType("int");
+
+                    b.Property<string>("DeliveryPhone")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("DiscountAmount")
                         .HasColumnType("decimal(18,2)");
@@ -728,6 +840,24 @@ namespace Restaurant.DataAccess.Migrations
 
                     b.Property<int>("PaymentStatus")
                         .HasColumnType("int");
+
+                    b.Property<string>("PickupCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PickupDeadline")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PickupTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("PlacedOnline")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PrepaymentRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ReadyAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("RecordedBy")
                         .HasColumnType("nvarchar(max)");
@@ -1044,6 +1174,17 @@ namespace Restaurant.DataAccess.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Restaurant.Domain.CHT.CHT_Message", b =>
+                {
+                    b.HasOne("Restaurant.Domain.CHT.CHT_Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+                });
+
             modelBuilder.Entity("Restaurant.Domain.MENU.MNU_Product", b =>
                 {
                     b.HasOne("Restaurant.Domain.MENU.MNU_Category", "Category")
@@ -1122,6 +1263,11 @@ namespace Restaurant.DataAccess.Migrations
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Restaurant.Domain.CHT.CHT_Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("Restaurant.Domain.MENU.MNU_Category", b =>

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;
 using Restaurant.Common;
+using Restaurant.DataAccess.DbModel;
 using Restaurant.DataAccess.Ifaces.MENU;
 using Restaurant.DataAccess.Ifaces.ORD;
 using Restaurant.DataAccess.Ifaces.PAY;
@@ -19,7 +21,8 @@ public partial class ORDOrderNew(
     IPAYFinance finance,
     IDbLogger logger,
     NavigationManager navigation,
-    IHubContext<KitchenHub> kitchenHub) : SecurityPage
+    IHubContext<KitchenHub> kitchenHub,
+    UserManager<ApplicationUser> users) : SecurityPage
 {
     private readonly IMNUCatalog m_Catalog = catalog;
     private readonly IORDOrder m_Orders = orders;
@@ -27,42 +30,63 @@ public partial class ORDOrderNew(
     private readonly IDbLogger m_Log = logger;
     private readonly NavigationManager m_Navigation = navigation;
     private readonly IHubContext<KitchenHub> m_KitchenHub = kitchenHub;
+    private readonly UserManager<ApplicationUser> m_Users = users;
+
+    private static readonly PaymentMethod[] s_PaymentModes =
+    {
+        PaymentMethod.Cash,
+        PaymentMethod.Card,
+        PaymentMethod.Online
+    };
 
     public OrderType SelectedOrderType { get; set; } = OrderType.DineIn;
     public int TableId { get; set; }
-    public string CustomerId { get; set; } = string.Empty;
+    public string CustomerEmail { get; set; } = string.Empty;
+    public string DeliveryPhone { get; set; } = string.Empty;
+    public string DeliveryAddress { get; set; } = string.Empty;
+    public string DeliveryLandmark { get; set; } = string.Empty;
     public string Notes { get; set; } = string.Empty;
     public int SelectedDiscountId { get; set; }
     public string ErrorMessage { get; set; } = string.Empty;
     public string LiveMessage { get; set; } = string.Empty;
     public bool IsSaving { get; set; }
 
+    public PaymentMethod SelectedPaymentMethod { get; set; } = PaymentMethod.Cash;
+    public bool CollectPayment { get; set; } = true;
+    public decimal? TenderedAmount { get; set; }
+
     public IList<MNU_ProductListDTO> Products { get; set; } = new List<MNU_ProductListDTO>();
-    public IList<MNU_SetMenuListDTO> SetMenus { get; set; } = new List<MNU_SetMenuListDTO>();
     public IList<MNU_ProductSize> AllSizes { get; set; } = new List<MNU_ProductSize>();
     public IList<ORD_Table> Tables { get; set; } = new List<ORD_Table>();
     public IList<PAY_DiscountListDTO> Discounts { get; set; } = new List<PAY_DiscountListDTO>();
     public List<POSLine> Lines { get; set; } = new() { new POSLine() };
 
-    public decimal SubTotal => Lines.Sum(line =>
-    {
-        var price = line.ProductId > 0
-            ? Products.FirstOrDefault(p => p.Id == line.ProductId)?.Price ?? 0m
-            : SetMenus.FirstOrDefault(s => s.Id == line.SetMenuId)?.Price ?? 0m;
-        var extra = AllSizes.FirstOrDefault(s => s.Id == line.SelectedSizeId)?.AdditionalPrice ?? 0m;
-        return (price + extra) * line.Quantity;
-    });
+    public IReadOnlyList<PaymentMethod> PaymentModes => s_PaymentModes;
 
+    public int LineCount => Lines.Count(l => l.ProductId > 0);
+    public int ItemCount => Lines.Where(l => l.ProductId > 0).Sum(l => Math.Max(1, l.Quantity));
+
+    public decimal SubTotal => Lines.Sum(LineTotal);
     public decimal DiscountAmount { get; set; }
     public decimal TaxAmount => (SubTotal - DiscountAmount) * 0.05m;
     public decimal TotalAmount => SubTotal - DiscountAmount + TaxAmount;
+
+    public decimal ChangeAmount => SelectedPaymentMethod == PaymentMethod.Cash && TenderedAmount.HasValue
+        ? Math.Max(0m, TenderedAmount.Value - TotalAmount)
+        : 0m;
+
+    public string TypeSlug => SelectedOrderType switch
+    {
+        OrderType.Parcel => "parcel",
+        OrderType.Delivery => "delivery",
+        _ => "dinein"
+    };
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             Products = await Task.Run(() => m_Catalog.GetAllProducts());
-            SetMenus = await Task.Run(() => m_Catalog.GetAllSetMenus());
             Tables = await Task.Run(() => m_Catalog.GetAllTables());
             Discounts = await Task.Run(() => m_Finance.GetAllDiscounts());
 
@@ -76,11 +100,95 @@ public partial class ORDOrderNew(
         }
     }
 
+    // ── Labels / helpers ─────────────────────────────────────────────
+    private static string TypeLabel(OrderType type) => type switch
+    {
+        OrderType.Parcel => "Self Pickup",
+        OrderType.Delivery => "Home Delivery",
+        _ => "Dine In"
+    };
+
+    private static string TypeHint(OrderType type) => type switch
+    {
+        OrderType.Parcel => "Guest collects at the counter",
+        OrderType.Delivery => "Send a rider to the address",
+        _ => "Seated guest at a table"
+    };
+
+    private static string TypeIcon(OrderType type) => type switch
+    {
+        OrderType.Parcel => "🥡",
+        OrderType.Delivery => "🛵",
+        _ => "🍽️"
+    };
+
+    private static string PaymentLabel(PaymentMethod method) => method switch
+    {
+        PaymentMethod.Card => "Card",
+        PaymentMethod.Online => "Online",
+        PaymentMethod.Split => "Split",
+        _ => "Cash"
+    };
+
+    private static string PaymentIcon(PaymentMethod method) => method switch
+    {
+        PaymentMethod.Card => "💳",
+        PaymentMethod.Online => "📱",
+        PaymentMethod.Split => "🧾",
+        _ => "💵"
+    };
+
+    private MNU_ProductListDTO? ProductFor(POSLine line) =>
+        line.ProductId > 0 ? Products.FirstOrDefault(p => p.Id == line.ProductId) : null;
+
+    private static bool IsProductAvailable(MNU_ProductListDTO product) =>
+        MNU_Availability.IsAvailableAt(product.AvailableFrom, product.AvailableTo, DateTime.Now.TimeOfDay);
+
+    private decimal LineUnitPrice(POSLine line)
+    {
+        var price = ProductFor(line)?.Price ?? 0m;
+        var extra = AllSizes.FirstOrDefault(s => s.Id == line.SelectedSizeId)?.AdditionalPrice ?? 0m;
+        return price + extra;
+    }
+
+    private decimal LineTotal(POSLine line) => LineUnitPrice(line) * Math.Max(1, line.Quantity);
+
+    // ── Interactions ─────────────────────────────────────────────────
+    private void SelectOrderType(OrderType type)
+    {
+        SelectedOrderType = type;
+        ErrorMessage = string.Empty;
+    }
+
+    private void SelectPaymentMethod(PaymentMethod method)
+    {
+        SelectedPaymentMethod = method;
+        CollectPayment = true;
+        ErrorMessage = string.Empty;
+        if (method != PaymentMethod.Cash)
+            TenderedAmount = null;
+    }
+
+    private void ToggleCollectPayment()
+    {
+        CollectPayment = !CollectPayment;
+        ErrorMessage = string.Empty;
+        if (!CollectPayment)
+            TenderedAmount = null;
+    }
+
+    private void UseExactCash() => TenderedAmount = Math.Round(TotalAmount, 2);
+
     private void AddLine() => Lines.Add(new POSLine());
 
     private void RemoveLine(POSLine line)
     {
         if (Lines.Count > 1) Lines.Remove(line);
+    }
+
+    private void ChangeQuantity(POSLine line, int delta)
+    {
+        line.Quantity = Math.Max(1, line.Quantity + delta);
     }
 
     private async Task OnDiscountChangedAsync(ChangeEventArgs args)
@@ -107,19 +215,20 @@ public partial class ORDOrderNew(
         {
             IsSaving = true;
             ErrorMessage = string.Empty;
+            LiveMessage = string.Empty;
 
-            if (Lines.All(l => l.ProductId <= 0 && l.SetMenuId <= 0))
+            // ── Basic guards ──────────────────────────────────────────
+            if (Lines.All(l => l.ProductId <= 0))
             {
-                ErrorMessage = "Add at least one item.";
+                ErrorMessage = "Add at least one item before placing the order.";
                 return;
             }
 
             var nowTime = DateTime.Now.TimeOfDay;
             var unavailable = Lines
                 .Where(l => l.ProductId > 0)
-                .Select(l => Products.FirstOrDefault(p => p.Id == l.ProductId))
-                .Where(p => p is not null &&
-                            !MNU_Availability.IsAvailableAt(p.AvailableFrom, p.AvailableTo, nowTime))
+                .Select(ProductFor)
+                .Where(p => p is not null && !IsProductAvailable(p!))
                 .Select(p => p!.Name)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
@@ -130,6 +239,47 @@ public partial class ORDOrderNew(
                 return;
             }
 
+            if (SelectedOrderType == OrderType.DineIn && TableId <= 0)
+            {
+                ErrorMessage = "Please select a table for a dine-in order.";
+                return;
+            }
+
+            string? customerId = null;
+            if (SelectedOrderType == OrderType.Delivery)
+            {
+                var email = CustomerEmail.Trim();
+                if (string.IsNullOrWhiteSpace(email))
+                {
+                    ErrorMessage = "Enter the registered customer email for this delivery.";
+                    return;
+                }
+
+                var customer = await m_Users.FindByEmailAsync(email)
+                               ?? await m_Users.FindByNameAsync(email);
+                if (customer is null)
+                {
+                    ErrorMessage = $"No registered customer found for “{email}”. Ask the guest to create an account first.";
+                    return;
+                }
+
+                customerId = customer.Id;
+
+                if (string.IsNullOrWhiteSpace(DeliveryAddress))
+                {
+                    ErrorMessage = "A delivery address is required.";
+                    return;
+                }
+            }
+
+            if (CollectPayment && SelectedPaymentMethod == PaymentMethod.Cash
+                && TenderedAmount.HasValue && TenderedAmount.Value < TotalAmount)
+            {
+                ErrorMessage = $"Cash received ({TenderedAmount.Value:C}) is less than the total ({TotalAmount:C}).";
+                return;
+            }
+
+            // ── Persist ───────────────────────────────────────────────
             var role = await CurrentRoleAsync();
             if (SelectedDiscountId > 0)
                 DiscountAmount = await Task.Run(() =>
@@ -140,18 +290,20 @@ public partial class ORDOrderNew(
             {
                 OrderType = SelectedOrderType,
                 TableId = SelectedOrderType == OrderType.DineIn && TableId > 0 ? TableId : null,
-                CustomerId = SelectedOrderType == OrderType.Delivery ? CustomerId : null,
+                CustomerId = customerId,
                 Notes = Notes,
                 DiscountAmount = DiscountAmount,
+                DeliveryAddress = SelectedOrderType == OrderType.Delivery ? DeliveryAddress.Trim() : null,
+                DeliveryPhone = SelectedOrderType == OrderType.Delivery ? DeliveryPhone.Trim() : null,
+                DeliveryLandmark = SelectedOrderType == OrderType.Delivery ? DeliveryLandmark.Trim() : null,
                 IsActive = true
             };
 
             var items = Lines
-                .Where(l => l.ProductId > 0 || l.SetMenuId > 0)
+                .Where(l => l.ProductId > 0)
                 .Select(l => new ORD_OrderItem
                 {
-                    ProductId = l.ProductId > 0 ? l.ProductId : null,
-                    SetMenuId = l.SetMenuId > 0 ? l.SetMenuId : null,
+                    ProductId = l.ProductId,
                     Quantity = Math.Max(1, l.Quantity),
                     SelectedSizeId = l.SelectedSizeId > 0 ? l.SelectedSizeId : null,
                     KitchenNote = l.KitchenNote,
@@ -161,11 +313,33 @@ public partial class ORDOrderNew(
 
             var orderId = await Task.Run(() =>
                 m_Orders.CreateOrder(order, items, userName, discountAmount: DiscountAmount));
-            var created = await Task.Run(() => m_Orders.GetOrder(orderId));
 
-            LiveMessage = $"New order {created?.OrderNumber} sent to kitchen.";
+            // ── Payment ───────────────────────────────────────────────
+            if (CollectPayment && TotalAmount > 0m)
+            {
+                try
+                {
+                    var transactionId = SelectedPaymentMethod is PaymentMethod.Card or PaymentMethod.Online
+                        ? $"POS-{Guid.NewGuid():N}"[..14].ToUpperInvariant()
+                        : null;
+
+                    await Task.Run(() => m_Finance.RecordPayment(
+                        orderId, TotalAmount, SelectedPaymentMethod, transactionId, userName));
+
+                    LiveMessage = $"{PaymentLabel(SelectedPaymentMethod)} payment of {TotalAmount:C} recorded.";
+                }
+                catch (Exception payEx)
+                {
+                    // The order exists; do not hide it from the user because of a payment hiccup.
+                    m_Log.CriticalEntry(userName, payEx.ToString(), CurrentPath);
+                    LiveMessage = "Order placed, but the payment could not be recorded. Collect it from the order page.";
+                }
+            }
+
+            var created = await Task.Run(() => m_Orders.GetOrder(orderId));
             await m_KitchenHub.Clients.All.SendAsync("NewOrderAlert",
-                created?.OrderNumber ?? string.Empty, LiveMessage);
+                created?.OrderNumber ?? string.Empty,
+                $"New {TypeLabel(SelectedOrderType)} order {created?.OrderNumber ?? string.Empty}");
 
             m_Navigation.NavigateTo($"{Navigator.OrderDetail}?id={orderId}");
         }

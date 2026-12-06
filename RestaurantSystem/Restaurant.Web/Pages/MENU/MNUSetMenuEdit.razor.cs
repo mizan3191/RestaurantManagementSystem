@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Restaurant.Common;
 using Restaurant.DataAccess.Ifaces.MENU;
 using Restaurant.Domain.MENU;
@@ -25,6 +26,12 @@ public partial class MNUSetMenuEdit(
     public bool IsSaving { get; set; }
     public string ErrorMessage { get; set; } = string.Empty;
 
+    // Image upload (mirrors MNUProductEdit)
+    private IBrowserFile? m_ImageFile;
+    public string? PreviewUrl { get; set; }
+    public bool HasExistingImage { get; set; }
+    private const long MaxImageBytes = 5 * 1024 * 1024;
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -37,6 +44,10 @@ public partial class MNUSetMenuEdit(
                 if (existing is not null)
                 {
                     Model = existing;
+                    HasExistingImage = existing.ImageData is { Length: > 0 };
+                    if (HasExistingImage)
+                        PreviewUrl = $"/api/setmenu-image/{Id}";
+
                     var savedItems = await Task.Run(() => m_Catalog.GetSetMenuItems(Id));
                     Items = savedItems.Select(i => new SetMenuItemRow
                     {
@@ -63,6 +74,36 @@ public partial class MNUSetMenuEdit(
             m_Log.CriticalEntry(await CurrentUserNameAsync(), ex.ToString(), CurrentPath);
             ErrorMessage = "Could not load the set menu. Please try again.";
         }
+    }
+
+    private async Task OnImageSelectedAsync(InputFileChangeEventArgs e)
+    {
+        m_ImageFile = e.File;
+
+        if (m_ImageFile.Size > MaxImageBytes)
+        {
+            ErrorMessage = "Image exceeds the 5 MB limit.";
+            m_ImageFile = null;
+            PreviewUrl = HasExistingImage ? $"/api/setmenu-image/{Id}" : null;
+            return;
+        }
+
+        // Show inline preview via data URI
+        await using var stream = m_ImageFile.OpenReadStream(MaxImageBytes);
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms);
+        var bytes = ms.ToArray();
+        PreviewUrl = $"data:{m_ImageFile.ContentType};base64,{Convert.ToBase64String(bytes)}";
+        ErrorMessage = string.Empty;
+    }
+
+    private void RemoveImage()
+    {
+        m_ImageFile = null;
+        Model.ImageData = null;
+        Model.ImageContentType = null;
+        HasExistingImage = false;
+        PreviewUrl = null;
     }
 
     private void AddItem() => Items.Add(new SetMenuItemRow());
@@ -94,6 +135,16 @@ public partial class MNUSetMenuEdit(
 
             var user = await CurrentUserNameAsync();
             Model.RecordedBy = user;
+
+            // Read image bytes if a new file was selected
+            if (m_ImageFile is not null)
+            {
+                await using var stream = m_ImageFile.OpenReadStream(MaxImageBytes);
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                Model.ImageData = ms.ToArray();
+                Model.ImageContentType = m_ImageFile.ContentType;
+            }
 
             int setMenuId;
             if (IsEdit)

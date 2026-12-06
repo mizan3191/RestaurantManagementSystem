@@ -70,6 +70,13 @@ public class MNU_SetMenu : IRecordedEntity
     public string? Description { get; set; }
     public decimal Price { get; set; }
     public string? ImageUrl { get; set; }
+
+    /// <summary>Raw image bytes, stored in the database the same way products are.</summary>
+    public byte[]? ImageData { get; set; }
+
+    /// <summary>MIME type of <see cref="ImageData"/> (e.g. "image/png").</summary>
+    public string? ImageContentType { get; set; }
+
     public bool IsActive { get; set; } = true;
     public string? RecordedBy { get; set; }
     public DateTime RecordedOn { get; set; }
@@ -120,4 +127,19 @@ public class MNU_SetMenuListDTO
     public decimal Price { get; set; }
     public int ItemCount { get; set; }
     public bool IsActive { get; set; }
+    public bool HasImage { get; set; }
+}
+
+/// <summary>
+/// One product inside a set menu, with how many pieces of it the combo contains.
+/// Used by the customer menu to spell out what a combo actually includes.
+/// </summary>
+public class MNU_SetMenuContentDTO
+{
+    public int SetMenuId { get; set; }
+    public string ProductName { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+
+    /// <summary>Display label, e.g. "BBQ Chicken Burger × 2".</summary>
+    public string Label => Quantity > 1 ? $"{ProductName} × {Quantity}" : ProductName;
 }

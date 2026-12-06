@@ -1,6 +1,8 @@
 @page "/ADM/UserList"
 @attribute [Authorize]
 @inherits SecurityPage
+@using Radzen
+@using Radzen.Blazor
 
 <_DataFormTitle Title="User Management" />
 
@@ -105,5 +107,64 @@
                 </button>
             </div>
         </div>
+    </div>
+</div>
+
+@* ── Customer accounts ─────────────────────────────────────────────────── *@
+<div class="card mb-3">
+    <div class="card-header fw-bold d-flex align-items-center gap-2">
+        <span>Customer Accounts</span>
+        <span class="badge bg-secondary" style="font-size:0.7rem">@CustomerUsers.Count</span>
+        <span class="text-muted small fw-normal ms-2">
+            Users holding the Customer role — the people who order from the online menu.
+        </span>
+    </div>
+    <div class="card-body">
+        <RadzenDataGrid Data="@CustomerUsers"
+                        TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                        AllowFiltering="true"
+                        AllowSorting="true"
+                        AllowPaging="true"
+                        PageSize="10"
+                        FilterMode="FilterMode.SimpleWithMenu"
+                        PagerHorizontalAlign="HorizontalAlign.Left"
+                        ShowPagingSummary="true"
+                        class="rz-shadow-1">
+            <Columns>
+                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                      Title="Customer" Filterable="false" Sortable="false">
+                    <Template Context="row">
+                        <div class="fw-semibold">@row.FullName</div>
+                        <div class="text-muted small text-break">@row.Email</div>
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                      Property="Roles" Title="Roles" Width="120px">
+                    <Template Context="row">
+                        <span class="badge bg-info text-dark">@row.Roles</span>
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                      Property="IsLocked" Title="Status" Width="100px">
+                    <Template Context="row">
+                        <span class="badge @(row.IsLocked ? "bg-danger" : "bg-success")">
+                            @(row.IsLocked ? "Locked" : "Active")
+                        </span>
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                      Property="AccessFailedCount" Title="Failed logins" Width="115px" />
+                <RadzenDataGridColumn TItem="Restaurant.Web.Pages.ADM.ADMUserList.UserRow"
+                                      Title="Action" Filterable="false" Sortable="false" Width="105px">
+                    <Template Context="row">
+                        <button class="btn btn-sm @(row.IsLocked ? "btn-success" : "btn-outline-danger")"
+                                disabled="@(IsBusy && BusyUserId == row.Id)"
+                                @onclick="() => ToggleLockAsync(row)">
+                            @(row.IsLocked ? "Unlock" : "Lock")
+                        </button>
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
     </div>
 </div>

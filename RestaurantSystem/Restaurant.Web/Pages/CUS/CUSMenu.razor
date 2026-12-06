@@ -184,17 +184,48 @@
             <div class="rms-combo-grid">
                 @foreach (var setMenu in SetMenus.Take(comboVisible))
                 {
+                    var contents = SetMenuContents.GetValueOrDefault(setMenu.Id);
+
                     <article class="rms-combo-card">
                         <div class="rms-combo-glow" aria-hidden="true"></div>
-                        <div class="rms-combo-badge">Chef's combo</div>
-                        <h3 class="rms-combo-name">@setMenu.Name</h3>
-                        <div class="rms-combo-meta">@setMenu.ItemCount item(s) in this set</div>
-                        <div class="rms-combo-price">@setMenu.Price.ToString("C")</div>
-                        <button type="button" class="rms-combo-btn"
-                                @onclick="@(() => AddSetMenu(setMenu))">
-                            <span>Add combo</span>
-                            <span class="rms-add-icon" aria-hidden="true">+</span>
-                        </button>
+
+                        <div class="rms-combo-media">
+                            <img src="@ComboImageFor(setMenu)"
+                                 onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80'"
+                                 alt="@setMenu.Name"
+                                 loading="lazy" />
+                            <span class="rms-combo-badge">Chef's combo</span>
+                        </div>
+
+                        <div class="rms-combo-body">
+                            <h3 class="rms-combo-name">@setMenu.Name</h3>
+
+                            @if (contents is { Count: > 0 })
+                            {
+                                <ul class="rms-combo-items">
+                                    @foreach (var item in contents)
+                                    {
+                                        <li>
+                                            <span class="rms-combo-item-name">@item.ProductName</span>
+                                            <span class="rms-combo-item-qty">×&nbsp;@item.Quantity</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <div class="rms-combo-meta">@setMenu.ItemCount item(s) in this set</div>
+                            }
+
+                            <div class="rms-combo-foot">
+                                <div class="rms-combo-price">@setMenu.Price.ToString("C")</div>
+                                <button type="button" class="rms-combo-btn"
+                                        @onclick="@(() => AddSetMenu(setMenu))">
+                                    <span>Add combo</span>
+                                    <span class="rms-add-icon" aria-hidden="true">+</span>
+                                </button>
+                            </div>
+                        </div>
                     </article>
                 }
             </div>

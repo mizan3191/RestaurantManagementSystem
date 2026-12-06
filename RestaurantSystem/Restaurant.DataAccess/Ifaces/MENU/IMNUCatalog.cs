@@ -36,6 +36,9 @@ public interface IMNUCatalog
 
     #region SetMenu
     IList<MNU_SetMenuListDTO> GetAllSetMenus();
+
+    /// <summary>Every active set-menu item across all combos, with product names resolved.</summary>
+    IList<MNU_SetMenuContentDTO> GetAllSetMenuContents();
     MNU_SetMenu? GetSetMenu(int setMenuId);
     int CreateSetMenu(MNU_SetMenu entity);
     bool UpdateSetMenu(MNU_SetMenu entity);

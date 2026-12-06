@@ -15,6 +15,8 @@ public partial class ADMUserList(
     private readonly IDbLogger m_Log = logger;
 
     public IList<UserRow> Users { get; set; } = new List<UserRow>();
+    /// <summary>Subset of <see cref="Users"/> holding the Customer role only.</summary>
+    public IList<UserRow> CustomerUsers { get; set; } = new List<UserRow>();
     public IReadOnlyList<string> AllRoles { get; private set; } = Array.Empty<string>();
 
     public string NewFullName { get; set; } = string.Empty;
@@ -62,6 +64,12 @@ public partial class ADMUserList(
                 .ToDictionary(g => g.Key,
                     g => string.Join(", ", g.Select(r => r.RoleName).Distinct()));
 
+            // Users holding the Customer role, regardless of any other roles they may have.
+            var customerIds = roleRows
+                .Where(r => string.Equals(r.RoleName, AppConstants.Customer, StringComparison.OrdinalIgnoreCase))
+                .Select(r => r.UserId)
+                .ToHashSet(StringComparer.Ordinal);
+
             var now = DateTimeOffset.UtcNow;
             var rows = new List<UserRow>();
             foreach (var u in list)
@@ -80,11 +88,13 @@ public partial class ADMUserList(
                         ? roles
                         : "No role",
                     IsLocked = locked,
+                    IsCustomer = customerIds.Contains(u.Id),
                     AccessFailedCount = u.AccessFailedCount
                 });
             }
 
             Users = rows;
+            CustomerUsers = rows.Where(r => r.IsCustomer).ToList();
         }
         catch (Exception ex)
         {
@@ -208,6 +218,7 @@ public partial class ADMUserList(
         public string Email { get; init; } = string.Empty;
         public string Roles { get; init; } = string.Empty;
         public bool IsLocked { get; init; }
+        public bool IsCustomer { get; init; }
         public int AccessFailedCount { get; init; }
     }
 }
