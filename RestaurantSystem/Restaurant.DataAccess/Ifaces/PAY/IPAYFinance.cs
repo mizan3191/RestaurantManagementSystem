@@ -1,6 +1,3 @@
-using Restaurant.Domain;
-using Restaurant.Domain.PAY;
-
 namespace Restaurant.DataAccess.Ifaces.PAY;
 
 public interface IPAYFinance

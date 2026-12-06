@@ -1,14 +1,3 @@
-using System.Data;
-using System.Diagnostics;
-using System.Globalization;
-using System.Linq.Expressions;
-using System.Reflection;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.Domain.ADM;
-
 namespace Restaurant.DataAccess.Managers.Common;
 
 public abstract class BaseDataManager

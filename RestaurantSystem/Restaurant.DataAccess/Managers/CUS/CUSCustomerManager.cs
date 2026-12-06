@@ -1,13 +1,3 @@
-using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.CUS;
-using Restaurant.DataAccess.Managers.Common;
-using Restaurant.Domain;
-using Restaurant.Domain.CUS;
-using Restaurant.Domain.DLV;
-using Restaurant.Domain.ORD;
-
 namespace Restaurant.DataAccess.Managers.CUS;
 
 public class CUSCustomerManager : BaseDataManager, ICUSCustomer
@@ -137,12 +127,12 @@ public class CUSCustomerManager : BaseDataManager, ICUSCustomer
             order.OrderStatus = OrderStatus.Cancelled;
             _dbContext.ORD_OrderStatusHistories.Add(new ORD_OrderStatusHistory
             {
-                OrderId    = orderId,
+                OrderId = orderId,
                 FromStatus = oldStatus,
-                ToStatus   = OrderStatus.Cancelled,
-                ChangedBy  = userId,
-                ChangedAt  = DateTime.Now,
-                Reason     = "Cancelled by customer",
+                ToStatus = OrderStatus.Cancelled,
+                ChangedBy = userId,
+                ChangedAt = DateTime.Now,
+                Reason = "Cancelled by customer",
                 RecordedBy = userId,
                 RecordedOn = DateTime.Now
             });

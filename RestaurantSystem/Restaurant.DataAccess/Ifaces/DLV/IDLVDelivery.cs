@@ -1,6 +1,3 @@
-using Restaurant.Domain.DLV;
-using Restaurant.Domain.ORD;
-
 namespace Restaurant.DataAccess.Ifaces.DLV;
 
 public interface IDLVDelivery

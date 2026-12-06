@@ -1,5 +1,3 @@
-using Restaurant.Domain.CHT;
-
 namespace Restaurant.DataAccess.Ifaces.CHT;
 
 public interface ICHTChat

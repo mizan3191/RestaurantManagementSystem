@@ -1,6 +1,3 @@
-using Restaurant.Domain;
-using Restaurant.Domain.ORD;
-
 namespace Restaurant.DataAccess.Ifaces.ORD;
 
 public interface IORDOrder

@@ -1,10 +1,3 @@
-using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.ADM;
-using Restaurant.DataAccess.Managers.Common;
-using Restaurant.Domain.ADM;
-
 namespace Restaurant.DataAccess.Managers.ADM;
 
 public class ADMAuditManager : BaseDataManager, IADMAudit

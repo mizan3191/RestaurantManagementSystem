@@ -1,6 +1,6 @@
 # Restaurant Management System — Complete Project Blueprint
 
-> **Stack:** ASP.NET Core 10 · Blazor Server · Entity Framework Core · SQL Server · Bootstrap · Radzen.Blazor · SignalR · Serilog · FluentValidation · AutoMapper
+> **Stack:** ASP.NET Core 10 · Blazor Server · Entity Framework Core · SQL Server · Bootstrap · Radzen.Blazor · SignalR · Serilog · FluentValidation
 
 ---
 
@@ -87,7 +87,6 @@ Restaurant.Web
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="AutoMapper" Version="16.3.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 </Project>
@@ -357,8 +356,7 @@ Restaurant.DataAccess/
 │   ├── MENU/   MNUCatalogManager.cs
 │   ├── ORD/    ORDOrderManager.cs
 │   └── PAY/    PAYFinanceManager.cs
-├── Mapping/
-│   └── MappingProfile.cs           ← AutoMapper
+├
 ├── Migrations/                     ← EF migrations
 └── Misc/
     └── StoredProcedures.sql        ← SQL Server SPs (run manually)

@@ -1,10 +1,3 @@
-using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.CHT;
-using Restaurant.DataAccess.Managers.Common;
-using Restaurant.Domain.CHT;
-
 namespace Restaurant.DataAccess.Managers.CHT;
 
 public class CHTChatManager : BaseDataManager, ICHTChat
@@ -25,12 +18,12 @@ public class CHTChatManager : BaseDataManager, ICHTChat
                 .OrderByDescending(c => c.LastMessageAt)
                 .Select(c => new CHT_ConversationListDTO
                 {
-                    Id                 = c.Id,
-                    CustomerId         = c.CustomerId,
-                    CustomerName       = c.CustomerName,
-                    UnreadByStaff      = c.UnreadByStaff,
-                    UnreadByCustomer   = c.UnreadByCustomer,
-                    LastMessageAt      = c.LastMessageAt,
+                    Id = c.Id,
+                    CustomerId = c.CustomerId,
+                    CustomerName = c.CustomerName,
+                    UnreadByStaff = c.UnreadByStaff,
+                    UnreadByCustomer = c.UnreadByCustomer,
+                    LastMessageAt = c.LastMessageAt,
                     LastMessagePreview = c.LastMessagePreview
                 }).ToList();
         }
@@ -60,13 +53,13 @@ public class CHTChatManager : BaseDataManager, ICHTChat
 
             var conv = new CHT_Conversation
             {
-                CustomerId         = customerId,
-                CustomerName       = customerName,
-                LastMessageAt      = DateTime.Now,
+                CustomerId = customerId,
+                CustomerName = customerName,
+                LastMessageAt = DateTime.Now,
                 LastMessagePreview = string.Empty,
-                IsActive           = true,
-                RecordedBy         = recordedBy,
-                RecordedOn         = DateTime.Now
+                IsActive = true,
+                RecordedBy = recordedBy,
+                RecordedOn = DateTime.Now
             };
             db.CHT_Conversations.Add(conv);
             db.SaveChanges();
@@ -90,13 +83,13 @@ public class CHTChatManager : BaseDataManager, ICHTChat
                 .OrderBy(m => m.RecordedOn)
                 .Select(m => new CHT_MessageDTO
                 {
-                    Id             = m.Id,
+                    Id = m.Id,
                     ConversationId = m.ConversationId,
-                    Sender         = m.Sender,
-                    SenderName     = m.SenderName,
-                    Body           = m.Body,
-                    Status         = m.Status,
-                    RecordedOn     = m.RecordedOn
+                    Sender = m.Sender,
+                    SenderName = m.SenderName,
+                    Body = m.Body,
+                    Status = m.Status,
+                    RecordedOn = m.RecordedOn
                 }).ToList();
         }
         catch (Exception ex) { Debug.WriteLine(ex.ToString()); throw; }
@@ -112,14 +105,14 @@ public class CHTChatManager : BaseDataManager, ICHTChat
             var msg = new CHT_Message
             {
                 ConversationId = conversationId,
-                Sender         = sender,
-                SenderUserId   = senderUserId,
-                SenderName     = senderName,
-                Body           = body,
-                Status         = MessageStatus.Sent,
-                IsActive       = true,
-                RecordedBy     = recordedBy,
-                RecordedOn     = DateTime.Now
+                Sender = sender,
+                SenderUserId = senderUserId,
+                SenderName = senderName,
+                Body = body,
+                Status = MessageStatus.Sent,
+                IsActive = true,
+                RecordedBy = recordedBy,
+                RecordedOn = DateTime.Now
             };
             db.CHT_Messages.Add(msg);
 
@@ -127,7 +120,7 @@ public class CHTChatManager : BaseDataManager, ICHTChat
             var conv = db.CHT_Conversations.Find(conversationId);
             if (conv is not null)
             {
-                conv.LastMessageAt      = msg.RecordedOn;
+                conv.LastMessageAt = msg.RecordedOn;
                 conv.LastMessagePreview = body.Length > 80 ? body[..80] + "…" : body;
 
                 if (sender == MessageSender.Customer)

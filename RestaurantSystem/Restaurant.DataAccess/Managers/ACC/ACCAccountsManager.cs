@@ -1,12 +1,3 @@
-using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.ACC;
-using Restaurant.DataAccess.Managers.Common;
-using Restaurant.Domain;
-using Restaurant.Domain.ACC;
-using Restaurant.Domain.ORD;
-
 namespace Restaurant.DataAccess.Managers.ACC;
 
 public class ACCAccountsManager : BaseDataManager, IACCAccounts

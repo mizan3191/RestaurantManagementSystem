@@ -1,26 +1,3 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.ADM;
-using Restaurant.DataAccess.Ifaces.ACC;
-using Restaurant.DataAccess.Ifaces.CHT;
-using Restaurant.DataAccess.Ifaces.CUS;
-using Restaurant.DataAccess.Ifaces.DLV;
-using Restaurant.DataAccess.Ifaces.MENU;
-using Restaurant.DataAccess.Ifaces.ORD;
-using Restaurant.DataAccess.Ifaces.PAY;
-using Restaurant.DataAccess.Managers.ADM;
-using Restaurant.DataAccess.Managers.ACC;
-using Restaurant.DataAccess.Managers.CHT;
-using Restaurant.DataAccess.Managers.CUS;
-using Restaurant.DataAccess.Managers.DLV;
-using Restaurant.DataAccess.Managers.MENU;
-using Restaurant.DataAccess.Managers.ORD;
-using Restaurant.DataAccess.Managers.PAY;
-
 namespace Restaurant.DataAccess.DependencyInjection;
 
 /// <summary>Data DI — insert-only file.</summary>

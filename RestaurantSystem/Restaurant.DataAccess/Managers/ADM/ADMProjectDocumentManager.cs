@@ -1,10 +1,3 @@
-using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.ADM;
-using Restaurant.DataAccess.Managers.Common;
-using Restaurant.Domain.ADM;
-
 namespace Restaurant.DataAccess.Managers.ADM;
 
 public class ADMProjectDocumentManager : BaseDataManager, IADMProjectDocument
@@ -25,14 +18,14 @@ public class ADMProjectDocumentManager : BaseDataManager, IADMProjectDocument
                 .ThenBy(d => d.DisplayOrder)
                 .Select(d => new ADM_ProjectDocumentListDTO
                 {
-                    Id           = d.Id,
+                    Id = d.Id,
                     DocumentType = d.DocumentType,
-                    Title        = d.Title,
-                    FileName     = d.FileName,
-                    ContentType  = d.ContentType,
+                    Title = d.Title,
+                    FileName = d.FileName,
+                    ContentType = d.ContentType,
                     DisplayOrder = d.DisplayOrder,
-                    IsActive     = d.IsActive,
-                    RecordedOn   = d.RecordedOn
+                    IsActive = d.IsActive,
+                    RecordedOn = d.RecordedOn
                 }).ToList();
         }
         catch (Exception ex)
@@ -53,14 +46,14 @@ public class ADMProjectDocumentManager : BaseDataManager, IADMProjectDocument
                 .OrderBy(d => d.DisplayOrder)
                 .Select(d => new ADM_ProjectDocumentListDTO
                 {
-                    Id           = d.Id,
+                    Id = d.Id,
                     DocumentType = d.DocumentType,
-                    Title        = d.Title,
-                    FileName     = d.FileName,
-                    ContentType  = d.ContentType,
+                    Title = d.Title,
+                    FileName = d.FileName,
+                    ContentType = d.ContentType,
                     DisplayOrder = d.DisplayOrder,
-                    IsActive     = d.IsActive,
-                    RecordedOn   = d.RecordedOn
+                    IsActive = d.IsActive,
+                    RecordedOn = d.RecordedOn
                 }).ToList();
         }
         catch (Exception ex)

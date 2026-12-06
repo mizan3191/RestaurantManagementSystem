@@ -1,14 +1,3 @@
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.Domain.ACC;
-using Restaurant.Domain.ADM;
-using Restaurant.Domain.CHT;
-using Restaurant.Domain.CUS;
-using Restaurant.Domain.DLV;
-using Restaurant.Domain.MENU;
-using Restaurant.Domain.ORD;
-using Restaurant.Domain.PAY;
-
 namespace Restaurant.DataAccess.DbModel;
 
 /// <summary>

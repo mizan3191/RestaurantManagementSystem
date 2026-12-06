@@ -1,12 +1,3 @@
-using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.Common;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.PAY;
-using Restaurant.DataAccess.Managers.Common;
-using Restaurant.Domain;
-using Restaurant.Domain.PAY;
-
 namespace Restaurant.DataAccess.Managers.PAY;
 
 public class PAYFinanceManager : BaseDataManager, IPAYFinance

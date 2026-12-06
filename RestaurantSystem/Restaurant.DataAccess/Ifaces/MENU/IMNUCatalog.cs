@@ -1,6 +1,3 @@
-using Restaurant.Domain.MENU;
-using Restaurant.Domain.ORD;
-
 namespace Restaurant.DataAccess.Ifaces.MENU;
 
 public interface IMNUCatalog

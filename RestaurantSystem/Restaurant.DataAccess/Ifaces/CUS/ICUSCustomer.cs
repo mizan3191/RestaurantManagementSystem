@@ -1,7 +1,3 @@
-using Restaurant.Domain.CUS;
-using Restaurant.Domain.DLV;
-using Restaurant.Domain.ORD;
-
 namespace Restaurant.DataAccess.Ifaces.CUS;
 
 public interface ICUSCustomer

@@ -1,12 +1,3 @@
-using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.ORD;
-using Restaurant.DataAccess.Managers.Common;
-using Restaurant.Domain;
-using Restaurant.Domain.MENU;
-using Restaurant.Domain.ORD;
-
 namespace Restaurant.DataAccess.Managers.ORD;
 
 public class ORDOrderManager : BaseDataManager, IORDOrder

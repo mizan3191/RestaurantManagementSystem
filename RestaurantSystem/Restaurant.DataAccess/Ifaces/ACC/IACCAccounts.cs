@@ -1,5 +1,3 @@
-using Restaurant.Domain.ACC;
-
 namespace Restaurant.DataAccess.Ifaces.ACC;
 
 public interface IACCAccounts

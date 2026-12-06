@@ -1,12 +1,3 @@
-using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
-using Restaurant.DataAccess.DbModel;
-using Restaurant.DataAccess.Ifaces.DLV;
-using Restaurant.DataAccess.Managers.Common;
-using Restaurant.Domain;
-using Restaurant.Domain.DLV;
-using Restaurant.Domain.ORD;
-
 namespace Restaurant.DataAccess.Managers.DLV;
 
 public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
@@ -127,15 +118,15 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
                     from u in customers.DefaultIfEmpty()
                     select new ORD_OrderListDTO
                     {
-                        Id            = o.Id,
-                        OrderNumber   = o.OrderNumber,
-                        OrderType     = o.OrderType.ToString(),
-                        OrderStatus   = o.OrderStatus.ToString(),
+                        Id = o.Id,
+                        OrderNumber = o.OrderNumber,
+                        OrderType = o.OrderType.ToString(),
+                        OrderStatus = o.OrderStatus.ToString(),
                         PaymentStatus = o.PaymentStatus.ToString(),
-                        TableNo       = t != null ? t.TableNo : null,
-                        CustomerName  = u != null ? u.UserName : null,
-                        TotalAmount   = o.TotalAmount,
-                        RecordedOn    = o.RecordedOn
+                        TableNo = t != null ? t.TableNo : null,
+                        CustomerName = u != null ? u.UserName : null,
+                        TotalAmount = o.TotalAmount,
+                        RecordedOn = o.RecordedOn
                     }).OrderByDescending(o => o.RecordedOn).ToList();
         }
         catch (Exception ex)
@@ -159,15 +150,15 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
                     from u in customers.DefaultIfEmpty()
                     select new ORD_OrderListDTO
                     {
-                        Id            = o.Id,
-                        OrderNumber   = o.OrderNumber,
-                        OrderType     = o.OrderType.ToString(),
-                        OrderStatus   = o.OrderStatus.ToString(),
+                        Id = o.Id,
+                        OrderNumber = o.OrderNumber,
+                        OrderType = o.OrderType.ToString(),
+                        OrderStatus = o.OrderStatus.ToString(),
                         PaymentStatus = o.PaymentStatus.ToString(),
-                        CustomerName  = u != null ? (u.FullName ?? u.UserName) : null,
+                        CustomerName = u != null ? (u.FullName ?? u.UserName) : null,
                         IsOnlineOrder = o.PlacedOnline,
-                        TotalAmount   = o.TotalAmount,
-                        RecordedOn    = o.RecordedOn
+                        TotalAmount = o.TotalAmount,
+                        RecordedOn = o.RecordedOn
                     }).OrderBy(o => o.RecordedOn).ToList();
         }
         catch (Exception ex)
@@ -199,18 +190,18 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
                     from u in customers.DefaultIfEmpty()
                     select new ORD_OrderListDTO
                     {
-                        Id              = o.Id,
-                        OrderNumber     = o.OrderNumber,
-                        OrderType       = o.OrderType.ToString(),
-                        OrderStatus     = o.OrderStatus.ToString(),
-                        PaymentStatus   = o.PaymentStatus.ToString(),
-                        CustomerName    = u != null ? (u.FullName ?? u.UserName) : null,
-                        IsOnlineOrder   = o.PlacedOnline,
-                        TotalAmount     = o.TotalAmount,
-                        RecordedOn      = o.RecordedOn,
-                        DeliveryManId   = o.DeliveryManId,
+                        Id = o.Id,
+                        OrderNumber = o.OrderNumber,
+                        OrderType = o.OrderType.ToString(),
+                        OrderStatus = o.OrderStatus.ToString(),
+                        PaymentStatus = o.PaymentStatus.ToString(),
+                        CustomerName = u != null ? (u.FullName ?? u.UserName) : null,
+                        IsOnlineOrder = o.PlacedOnline,
+                        TotalAmount = o.TotalAmount,
+                        RecordedOn = o.RecordedOn,
+                        DeliveryManId = o.DeliveryManId,
                         DeliveryAddress = o.DeliveryAddress,
-                        DeliveryPhone   = o.DeliveryPhone,
+                        DeliveryPhone = o.DeliveryPhone,
                         DeliveryLandmark = o.DeliveryLandmark
                     }).OrderBy(o => o.RecordedOn).ToList();
         }
@@ -247,21 +238,21 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
                     from ru in riderUsers.DefaultIfEmpty()
                     select new ORD_OrderListDTO
                     {
-                        Id              = o.Id,
-                        OrderNumber     = o.OrderNumber,
-                        OrderType       = o.OrderType.ToString(),
-                        OrderStatus     = o.OrderStatus.ToString(),
-                        PaymentStatus   = o.PaymentStatus.ToString(),
-                        CustomerName    = u != null ? (u.FullName ?? u.UserName) : null,
-                        IsOnlineOrder   = o.PlacedOnline,
-                        TotalAmount     = o.TotalAmount,
-                        RecordedOn      = o.RecordedOn,
-                        DeliveryManId   = o.DeliveryManId,
+                        Id = o.Id,
+                        OrderNumber = o.OrderNumber,
+                        OrderType = o.OrderType.ToString(),
+                        OrderStatus = o.OrderStatus.ToString(),
+                        PaymentStatus = o.PaymentStatus.ToString(),
+                        CustomerName = u != null ? (u.FullName ?? u.UserName) : null,
+                        IsOnlineOrder = o.PlacedOnline,
+                        TotalAmount = o.TotalAmount,
+                        RecordedOn = o.RecordedOn,
+                        DeliveryManId = o.DeliveryManId,
                         DeliveryManName = ru != null
                             ? (ru.FullName ?? ru.UserName)
                             : (dm != null ? dm.UserId : null),
                         DeliveryAddress = o.DeliveryAddress,
-                        DeliveryPhone   = o.DeliveryPhone,
+                        DeliveryPhone = o.DeliveryPhone,
                         DeliveryLandmark = o.DeliveryLandmark
                     })
                 .OrderBy(o => o.RecordedOn)
@@ -287,15 +278,15 @@ public class DLVDeliveryManager : BaseDataManager, IDLVDelivery
                     from au in users.DefaultIfEmpty()
                     select new DLV_DeliveryManListDTO
                     {
-                        Id           = dm.Id,
-                        UserId       = dm.UserId,
-                        DisplayName  = au != null
+                        Id = dm.Id,
+                        UserId = dm.UserId,
+                        DisplayName = au != null
                             ? (au.FullName ?? au.UserName ?? dm.UserId)
                             : dm.UserId,
-                        VehicleType  = dm.VehicleType,
-                        IsAvailable  = dm.IsAvailable,
-                        CurrentLat   = dm.CurrentLat,
-                        CurrentLng   = dm.CurrentLng,
+                        VehicleType = dm.VehicleType,
+                        IsAvailable = dm.IsAvailable,
+                        CurrentLat = dm.CurrentLat,
+                        CurrentLng = dm.CurrentLng,
                         ActiveOrderCount = _dbContext.ORD_Orders.Count(o =>
                             o.DeliveryManId == dm.Id
                             && o.IsActive

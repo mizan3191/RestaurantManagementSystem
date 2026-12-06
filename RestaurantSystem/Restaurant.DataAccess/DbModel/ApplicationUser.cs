@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Identity;
-
 namespace Restaurant.DataAccess.DbModel;
 
 /// <summary>Identity user extended with JWT refresh-token support.</summary>

@@ -1,5 +1,3 @@
-using Restaurant.Domain.ADM;
-
 namespace Restaurant.DataAccess.Ifaces.ADM;
 
 public interface IADMAudit
