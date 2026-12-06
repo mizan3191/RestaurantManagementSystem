@@ -2,54 +2,197 @@
 @attribute [Authorize]
 @inherits LivePageBase
 
-<_DataFormTitle Title="Kitchen Display (KOT)" />
+<div class="kb-page">
+    @if (!string.IsNullOrWhiteSpace(Message))
+    {
+        <div class="ord-toast @(IsError ? "ord-toast--warn" : "ord-toast--ok")">@Message</div>
+    }
 
-<div class="alert alert-info">Live kitchen tickets — refreshes every 10 seconds. New orders are also broadcast on SignalR <code>KitchenHub</code>.</div>
+    <div class="ord-hero kb-hero">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type">🔥 Live kitchen</span>
+                <h1 class="ord-hero__title">Kitchen Display</h1>
+                <p class="ord-hero__meta">
+                    <span>Active tickets only — refreshes every 10 seconds and ready orders leave the board automatically.</span>
+                    <span class="ord-hero__online">● Live</span>
+                </p>
+            </div>
 
-@if (!string.IsNullOrWhiteSpace(Message))
-{
-    <div class="alert alert-warning">@Message</div>
-}
-
-@if (Tickets.Count > 0)
-{
-    <div class="row">
-        @foreach (var ticket in Tickets)
-        {
-            <div class="col-md-4 mb-3">
-                <div class="card h-100">
-                    <div class="card-header d-flex justify-content-between">
-                        <strong>@ticket.OrderNumber</strong>
-                        <span class="badge bg-secondary">@ticket.Status</span>
-                    </div>
-                    <div class="card-body">
-                        <p class="text-muted mb-2">
-                            @ticket.RecordedOn.ToString("HH:mm") · @(ticket.TableNo ?? "Takeaway / Delivery")
-                        </p>
-                        <table class="table table-sm mb-2">
-                            <thead><tr><th>Item</th><th>Qty</th><th>Note</th></tr></thead>
-                            <tbody>
-                                @foreach (var item in ticket.Items)
-                                {
-                                    <tr>
-                                        <td>@(item.ProductId?.ToString() ?? item.SetMenuId?.ToString() ?? "-")</td>
-                                        <td>@item.Quantity</td>
-                                        <td>@item.KitchenNote</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                        @if (NextStatus(ticket.Status) is { } next)
-                        {
-                            <button class="btn btn-sm btn-blueTwo" @onclick="@(() => AdvanceAsync(ticket))">Move to @next</button>
-                        }
-                    </div>
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">In queue</span>
+                    <span class="ord-hero__total">@QueueCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Cooking</span>
+                    <span class="ord-hero__total">@CookingCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Ready</span>
+                    <span class="ord-hero__total">@ReadyCount</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Longest wait</span>
+                    <span class="ord-hero__total">@LongestWaitLabel</span>
                 </div>
             </div>
-        }
+        </div>
+
+        <div class="ord-hero__actions">
+            <a class="ord-btn ord-btn--primary" href="@Navigator.OrderList">Online orders →</a>
+            <a class="ord-btn ord-btn--ghost" href="@Navigator.CounterOrders">Counter / POS orders</a>
+            <a class="ord-btn ord-btn--ghost" href="@Navigator.OrderNew">New Order (POS)</a>
+            <button class="ord-btn ord-btn--ghost" type="button" @onclick="ReloadAsync" disabled="@IsLoading">
+                @(IsLoading ? "Refreshing…" : "↻ Refresh")
+            </button>
+        </div>
     </div>
-}
-else
-{
-    <div><_EmptyGrid /></div>
-}
+
+    <div class="ob-toolbar kb-toolbar">
+        <div class="ob-chips">
+            <button type="button" class="ob-chip @(StatusFilter == "all" ? "is-active" : "")" @onclick="ShowAll">
+                All <span>@Tickets.Count</span>
+            </button>
+            <button type="button" class="ob-chip @(StatusFilter == "new" ? "is-active" : "")" @onclick="ShowNew">
+                New <span>@QueueCount</span>
+            </button>
+            <button type="button" class="ob-chip @(StatusFilter == "cooking" ? "is-active" : "")" @onclick="ShowCooking">
+                Cooking <span>@CookingCount</span>
+            </button>
+            <button type="button" class="ob-chip @(StatusFilter == "ready" ? "is-active" : "")" @onclick="ShowReady">
+                Ready <span>@ReadyCount</span>
+            </button>
+        </div>
+
+        <div class="kb-toolbar__right">
+            <label class="ob-search">
+                <span>⌕</span>
+                <input type="search" placeholder="Search ticket, table, customer or item…"
+                       @bind="SearchText" @bind:event="oninput" />
+            </label>
+            <span class="kb-live"><span class="kb-live__dot"></span> Live · 10s</span>
+        </div>
+    </div>
+
+    @if (FilteredTickets.Count == 0)
+    {
+        <div class="ord-card ob-card">
+            <div class="ob-empty">
+                <span>👨‍🍳</span>
+                <strong>@(Tickets.Count == 0 ? "Kitchen queue is clear" : "No tickets match this filter")</strong>
+                <p>
+                    @(Tickets.Count == 0
+                        ? "New orders appear here the moment they are placed. This board refreshes on its own every 10 seconds."
+                        : "Try another status filter or clear the search box.")
+                </p>
+                <button class="ord-btn ord-btn--teal" type="button" @onclick="ReloadAsync" disabled="@IsLoading">
+                    ↻ Refresh now
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="kb-grid">
+            @foreach (var ticket in FilteredTickets)
+            {
+                <article class="kb-ticket kb-ticket--@StatusSlug(ticket.Status)">
+                    <header class="kb-ticket__head">
+                        <div class="kb-ticket__id">
+                            <a class="kb-ticket__no" href="@($"{Navigator.OrderDetail}?id={ticket.OrderId}")">@ticket.OrderNumber</a>
+                            <span class="kb-type kb-type--@TypeSlug(ticket.OrderType)">
+                                @TypeIcon(ticket.OrderType) @TypeLabel(ticket.OrderType)
+                            </span>
+                        </div>
+                        <span class="kb-timer @TimerClass(ticket.WaitMinutes)">⏱ @ElapsedLabel(ticket.WaitMinutes)</span>
+                    </header>
+
+                    <div class="kb-ticket__meta">
+                        <span class="ord-status ord-status--@StatusSlug(ticket.Status)">@StatusLabel(ticket.Status)</span>
+                        @if (!string.IsNullOrWhiteSpace(ticket.TableNo))
+                        {
+                            <span class="kb-meta">🪑 @ticket.TableNo</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(ticket.CustomerName))
+                        {
+                            <span class="kb-meta">👤 @ticket.CustomerName</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(ticket.Phone))
+                        {
+                            <span class="kb-meta">📞 @ticket.Phone</span>
+                        }
+                        @if (ticket.PickupTime.HasValue)
+                        {
+                            <span class="kb-meta kb-meta--pickup">🕐 Pickup @ticket.PickupTime.Value.ToString("h:mm tt")</span>
+                        }
+                        else if (ticket.OrderType == OrderType.Parcel)
+                        {
+                            <span class="kb-meta kb-meta--pickup">🛍️ Counter pickup</span>
+                        }
+                        else if (ticket.OrderType == OrderType.Delivery && !string.IsNullOrWhiteSpace(ticket.Address))
+                        {
+                            <span class="kb-meta kb-meta--delivery">🛵 @ticket.Address</span>
+                        }
+                    </div>
+
+                    <div class="kb-items">
+                        @foreach (var item in ticket.Items)
+                        {
+                            <div class="kb-item">
+                                <span class="kb-item__qty">@(item.Quantity)×</span>
+                                <div class="kb-item__body">
+                                    <span class="kb-item__name">@item.ItemName</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.SizeName))
+                                    {
+                                        <span class="kb-item__tag">Size: @item.SizeName</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.AddonNames))
+                                    {
+                                        <span class="kb-item__tag">+ @item.AddonNames</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.KitchenNote))
+                                    {
+                                        <span class="kb-item__note">📝 @item.KitchenNote</span>
+                                    }
+                                </div>
+                                <span class="kb-item__price">@item.LineTotal.ToString("C")</span>
+                            </div>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(ticket.Notes))
+                    {
+                        <div class="kb-ticket__note">
+                            <span>💬</span>
+                            <p>@ticket.Notes</p>
+                        </div>
+                    }
+
+                    <footer class="kb-ticket__foot">
+                        <div class="kb-ticket__sum">
+                            <span>@ticket.ItemCount @(ticket.ItemCount == 1 ? "item" : "items")</span>
+                            <strong>@ticket.TotalAmount.ToString("C")</strong>
+                        </div>
+                        <div class="kb-ticket__actions">
+                            <a class="ob-btn ob-btn--ghost" href="@($"{Navigator.OrderDetail}?id={ticket.OrderId}")">Open</a>
+                            @if (NextStatusFor(ticket.Status) is { } next)
+                            {
+                                <button class="kb-btn kb-btn--@StatusSlug(next.ToString())" type="button"
+                                        @onclick="() => AdvanceAsync(ticket)"
+                                        disabled="@(BusyOrderId == ticket.OrderId)">
+                                    @(BusyOrderId == ticket.OrderId ? "Updating…" : ActionLabel(ticket.Status))
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="kb-wait">🔔 Awaiting handover</span>
+                            }
+                        </div>
+                    </footer>
+                </article>
+            }
+        </div>
+    }
+</div>
