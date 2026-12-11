@@ -277,3 +277,9 @@ window.rmsDispatchOverflow = {
         }
     }
 };
+
+// AI analysis chat: keep the newest answer visible after each reply.
+window.rmsAiScroll = function (id) {
+    var el = document.getElementById(id);
+    if (el) el.scrollTop = el.scrollHeight;
+};

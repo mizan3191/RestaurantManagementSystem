@@ -10,6 +10,7 @@ public static class Navigator
     public const string AccessDenied = "/Security/AccessDenied";
     public const string Register = "/Security/Register";
     public const string UserMenuAccess = "/ADM/UserMenuAccess";
+    public const string AiAnalysis = "/ADM/AiAnalysis";
 
     #region MENU
     public const string CategoryList = "/MENU/CategoryList";

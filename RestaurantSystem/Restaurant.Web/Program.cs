@@ -38,6 +38,11 @@ builder.Services.AddScoped<IDbLogger, WebDbLogger>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<CustomerCart>();
 builder.Services.AddScoped<IMenuAccessService, MenuAccessService>();
+builder.Services.Configure<AiSettings>(builder.Configuration.GetSection("AI"));
+builder.Services.AddHttpClient("ai", client =>
+    client.Timeout = TimeSpan.FromSeconds(
+        builder.Configuration.GetValue<int?>("AI:TimeoutSeconds") ?? 30));
+builder.Services.AddScoped<IAiAnalyticsService, AiAnalyticsService>();
 builder.Services.AddScoped<IValidator<Restaurant.Domain.MENU.MNU_Product>, ProductEditValidator>();
 builder.Services.AddScoped<IValidator<Restaurant.Domain.ORD.ORD_Order>, OrderNewValidator>();
 builder.Services.AddScoped<Radzen.DialogService>();

@@ -142,7 +142,8 @@ public partial class ACCFinance(IACCAccounts accounts, IDbLogger logger) : Secur
         Navigation.NavigateTo($"{Navigator.ExpenseEdit}?kind={kind}");
     }
 
-    private static string Money(decimal value) => value.ToString("N2");
+    /// <summary>Currency display for this screen. The symbol lives here, not in the markup.</summary>
+    private static string Money(decimal value) => Restaurant.Common.Money.Format(value);
 
     private static string KindBadge(ExpenseKind kind) => kind switch
     {

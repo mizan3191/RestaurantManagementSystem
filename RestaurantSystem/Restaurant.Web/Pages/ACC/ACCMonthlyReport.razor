@@ -44,19 +44,19 @@
             <div class="acc-report__kpis">
                 <div class="acc-report__kpi">
                     <span>Sales</span>
-                    <strong>$@Money(Summary.Sales)</strong>
+                    <strong>@Money(Summary.Sales)</strong>
                 </div>
                 <div class="acc-report__kpi acc-report__kpi--rose">
                     <span>Total expense</span>
-                    <strong>$@Money(Summary.Expenses)</strong>
+                    <strong>@Money(Summary.Expenses)</strong>
                 </div>
                 <div class="acc-report__kpi @ProfitClass">
                     <span>Net profit</span>
-                    <strong>$@Money(Summary.Profit)</strong>
+                    <strong>@Money(Summary.Profit)</strong>
                 </div>
                 <div class="acc-report__kpi acc-report__kpi--teal">
                     <span>Cash in hand</span>
-                    <strong>$@Money(Summary.CashInHand)</strong>
+                    <strong>@Money(Summary.CashInHand)</strong>
                 </div>
             </div>
 
@@ -64,13 +64,13 @@
                 <h2>Profit &amp; loss</h2>
                 <table class="acc-report-table">
                     <tbody>
-                        <tr><td>Sales</td><td class="acc-table__num">$@Money(Summary.Sales)</td></tr>
-                        <tr><td>Purchases (stock)</td><td class="acc-table__num">−$@Money(Purchases)</td></tr>
-                        <tr><td>Daily expenses</td><td class="acc-table__num">−$@Money(Daily)</td></tr>
-                        <tr><td>Monthly bills</td><td class="acc-table__num">−$@Money(Monthly)</td></tr>
+                        <tr><td>Sales</td><td class="acc-table__num">@Money(Summary.Sales)</td></tr>
+                        <tr><td>Purchases (stock)</td><td class="acc-table__num">−@Money(Purchases)</td></tr>
+                        <tr><td>Daily expenses</td><td class="acc-table__num">−@Money(Daily)</td></tr>
+                        <tr><td>Monthly bills</td><td class="acc-table__num">−@Money(Monthly)</td></tr>
                         <tr class="is-total">
                             <td>Net profit</td>
-                            <td class="acc-table__num @ProfitClass">$@Money(Summary.Profit)</td>
+                            <td class="acc-table__num @ProfitClass">@Money(Summary.Profit)</td>
                         </tr>
                         <tr>
                             <td>Profit margin</td>
@@ -91,7 +91,7 @@
                             {
                                 <tr>
                                     <td>@category.Category</td>
-                                    <td class="acc-table__num">$@Money(category.Amount)</td>
+                                    <td class="acc-table__num">@Money(category.Amount)</td>
                                     <td class="acc-table__num">@category.Share.ToString("0.#")%</td>
                                 </tr>
                             }
@@ -109,7 +109,7 @@
                 @if (Rows.Any(r => r.Kind == ExpenseKind.Purchase))
                 {
                     <div class="acc-report__section">
-                        <h2>🛒 Purchases <span class="acc-report__sum">$@Money(Purchases)</span></h2>
+                        <h2>🛒 Purchases <span class="acc-report__sum">@Money(Purchases)</span></h2>
                         <table class="acc-report-table acc-report-table--bordered">
                             <thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Qty</th><th class="acc-table__num">Amount</th></tr></thead>
                             <tbody>
@@ -120,7 +120,7 @@
                                         <td>@row.ItemName <span class="acc-report__vendor">@row.Vendor</span></td>
                                         <td>@row.Category</td>
                                         <td>@row.QuantityLabel</td>
-                                        <td class="acc-table__num">$@Money(row.Amount)</td>
+                                        <td class="acc-table__num">@Money(row.Amount)</td>
                                     </tr>
                                 }
                             </tbody>
@@ -131,7 +131,7 @@
                 @if (Rows.Any(r => r.Kind == ExpenseKind.Daily))
                 {
                     <div class="acc-report__section">
-                        <h2>☕ Daily expenses <span class="acc-report__sum">$@Money(Daily)</span></h2>
+                        <h2>☕ Daily expenses <span class="acc-report__sum">@Money(Daily)</span></h2>
                         <table class="acc-report-table acc-report-table--bordered">
                             <thead><tr><th>Date</th><th>Item</th><th>Category</th><th class="acc-table__num">Amount</th></tr></thead>
                             <tbody>
@@ -141,7 +141,7 @@
                                         <td>@row.ExpenseDate.ToString("dd MMM")</td>
                                         <td>@row.ItemName <span class="acc-report__vendor">@row.Vendor</span></td>
                                         <td>@row.Category</td>
-                                        <td class="acc-table__num">$@Money(row.Amount)</td>
+                                        <td class="acc-table__num">@Money(row.Amount)</td>
                                     </tr>
                                 }
                             </tbody>
@@ -152,7 +152,7 @@
                 @if (Rows.Any(r => r.Kind == ExpenseKind.Monthly))
                 {
                     <div class="acc-report__section">
-                        <h2>🧾 Monthly bills <span class="acc-report__sum">$@Money(Monthly)</span></h2>
+                        <h2>🧾 Monthly bills <span class="acc-report__sum">@Money(Monthly)</span></h2>
                         <table class="acc-report-table acc-report-table--bordered">
                             <thead><tr><th>Date</th><th>Bill</th><th>Category</th><th>Paid to</th><th class="acc-table__num">Amount</th></tr></thead>
                             <tbody>
@@ -163,7 +163,7 @@
                                         <td>@row.ItemName</td>
                                         <td>@row.Category</td>
                                         <td>@(string.IsNullOrWhiteSpace(row.Vendor) ? "—" : row.Vendor)</td>
-                                        <td class="acc-table__num">$@Money(row.Amount)</td>
+                                        <td class="acc-table__num">@Money(row.Amount)</td>
                                     </tr>
                                 }
                             </tbody>

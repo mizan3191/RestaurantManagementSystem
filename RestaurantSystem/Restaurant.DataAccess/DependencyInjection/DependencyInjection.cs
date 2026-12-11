@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<IADMUserMenu, ADMUserMenuManager>();
         services.AddScoped<ICUSCustomer, CUSCustomerManager>();
         services.AddScoped<IADMProjectDocument, ADMProjectDocumentManager>();
+        services.AddScoped<IADMAiAnalytics, ADMAiAnalyticsManager>();
         services.AddScoped<ICHTChat, CHTChatManager>();
         services.AddScoped<IACCAccounts, ACCAccountsManager>();
 

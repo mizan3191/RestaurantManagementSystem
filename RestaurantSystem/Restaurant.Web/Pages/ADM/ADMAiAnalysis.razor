@@ -1,0 +1,172 @@
+@page "/ADM/AiAnalysis"
+@attribute [Authorize]
+@inherits SecurityPage
+
+<div class="aic-page">
+    <section class="ord-hero aic-hero">
+        <div class="ord-hero__glow"></div>
+        <div class="ord-hero__main">
+            <div class="ord-hero__id">
+                <span class="ord-hero__type ord-hero__type--parcel">🤖 Admin · AI Analysis</span>
+                <h1 class="ord-hero__title">Ask your restaurant anything</h1>
+                <p class="ord-hero__meta">
+                    <span>বাংলা, English বা Banglish-এ প্রশ্ন লিখুন। উত্তর আসে সরাসরি ডেটাবেসের আসল হিসাব থেকে।</span>
+                </p>
+            </div>
+            <div class="ord-hero__badges">
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Access</span>
+                    <span class="ord-hero__total">Read-only</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Language</span>
+                    <span class="ord-hero__total">বাংলা · English · Banglish</span>
+                </div>
+                <div class="ord-hero__badge">
+                    <span class="ord-hero__badge-label">Audience</span>
+                    <span class="ord-hero__total">Admin / Manager</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="aic-layout">
+        <section class="ord-card aic-chat-card">
+            <div class="ord-card__head">
+                <span class="ord-card__icon ord-card__icon--blue">💬</span>
+                <h2 class="ord-card__title">Conversation</h2>
+                <span class="aic-live"><span class="aic-live__dot"></span>live database</span>
+                <button type="button" class="ord-btn ord-btn--ghost aic-clear" @onclick="ClearAsync" disabled="@IsBusy">
+                    Clear
+                </button>
+            </div>
+
+            <div class="aic-chat" id="ai-chat-scroll">
+                @foreach (var message in Messages)
+                {
+                    <div class="aic-msg @(message.IsUser ? "aic-msg--user" : "aic-msg--bot")">
+                        <div class="aic-msg__avatar">@(message.IsUser ? "🙋" : "🤖")</div>
+                        <div class="aic-msg__body">
+                            <div class="aic-bubble @(message.IsRefused ? "aic-bubble--refused" : "")">
+                                @foreach (var line in Lines(message.Text))
+                                {
+                                    <p>@line</p>
+                                }
+                            </div>
+
+                            @if (message.Tables.Count > 0)
+                            {
+                                <div class="aic-tables">
+                                    @foreach (var table in message.Tables)
+                                    {
+                                        <div class="aic-table">
+                                            <div class="aic-table__title">@table.Title</div>
+                                            <div class="aic-table__wrap">
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            @foreach (var column in table.Columns)
+                                                            {
+                                                                <th>@column</th>
+                                                            }
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var row in table.Rows)
+                                                        {
+                                                            <tr>
+                                                                @foreach (var cell in row)
+                                                                {
+                                                                    <td>@cell</td>
+                                                                }
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(table.Footer))
+                                            {
+                                                <div class="aic-table__footer">@table.Footer</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(message.Note))
+                            {
+                                <div class="aic-note">ℹ️ @message.Note</div>
+                            }
+
+                            @if (!message.IsUser && message.Tool is not "Welcome")
+                            {
+                                <div class="aic-meta">
+                                    <span>@message.Tool</span>
+                                    <span>@(message.UsedProvider ? "AI summary" : "DB answer")</span>
+                                    <span>@message.ElapsedMs ms</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (IsBusy)
+                {
+                    <div class="aic-msg aic-msg--bot">
+                        <div class="aic-msg__avatar">🤖</div>
+                        <div class="aic-msg__body">
+                            <div class="aic-bubble aic-bubble--typing">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="aic-composer">
+                <input class="aic-input"
+                       @bind="Question"
+                       @bind:event="oninput"
+                       @onkeydown="OnKeyDownAsync"
+                       placeholder="যেমন: আজ কত টাকা বিক্রি হলো? / last 7 days purchase?"
+                       maxlength="500"
+                       disabled="@IsBusy" />
+                <button type="button" class="ord-btn ord-btn--primary aic-send"
+                        @onclick="AskAsync" disabled="@IsBusy">
+                    @(IsBusy ? "ভাবছি…" : "পাঠান ➤")
+                </button>
+            </div>
+            <div class="aic-hint">Enter = পাঠান · প্রশ্ন সর্বোচ্চ ৫০০ অক্ষর · উত্তর সবসময় ডেটাবেস থেকে যাচাই করা</div>
+        </section>
+
+        <aside class="aic-side">
+            <section class="ord-card">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--teal">⚡</span>
+                    <h2 class="ord-card__title">জিজ্ঞেস করুন</h2>
+                </div>
+                <div class="aic-suggestions">
+                    @foreach (var suggestion in Suggestions)
+                    {
+                        <button type="button" class="aic-chip" @onclick="() => AskSuggestionAsync(suggestion)" disabled="@IsBusy">
+                            @suggestion
+                        </button>
+                    }
+                </div>
+            </section>
+
+            <section class="ord-card aic-policy">
+                <div class="ord-card__head">
+                    <span class="ord-card__icon ord-card__icon--amber">🛡️</span>
+                    <h2 class="ord-card__title">নিরাপত্তা নিয়ম</h2>
+                </div>
+                <ul>
+                    <li>শুধু পড়া যায় — কোনো অর্ডার, পেমেন্ট বা মেনু বদলানো যায় না।</li>
+                    <li>কাস্টমারের ফোন, ঠিকানা, ইমেইল ও ট্রানজেকশন আইডি কখনো দেখানো হয় না।</li>
+                    <li>প্রতিটি প্রশ্ন Audit Log-এ লেখা থাকে (READ / DENIED)।</li>
+                    <li>স্টক লেজার না থাকায় “কত কেজি মুরগি বাকি” ধরনের প্রশ্নের উত্তর নেই।</li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</div>

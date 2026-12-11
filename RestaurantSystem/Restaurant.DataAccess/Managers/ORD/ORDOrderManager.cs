@@ -2,7 +2,8 @@ namespace Restaurant.DataAccess.Managers.ORD;
 
 public class ORDOrderManager : BaseDataManager, IORDOrder
 {
-    private const decimal TaxRate = 0.05m;
+    // Single source of truth for the default rate lives in ORD_Pricing.
+    private const decimal TaxRate = ORD_Pricing.DefaultTaxRate;
 
     public ORDOrderManager(IDbContextFactory<RestaurantDbConModel> contextFactory) : base(contextFactory)
     {
@@ -294,27 +295,22 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
 
             order.SubTotal = items.Sum(i => i.UnitPrice * i.Quantity);
 
-            var effectiveTaxRate = taxRate ?? TaxRate;
-            if (effectiveTaxRate < 0m || effectiveTaxRate > 1m)
-                throw new InvalidOperationException("Tax rate must be between 0% and 100%.");
+            var effectiveTaxRate = ORD_Pricing.ValidateTaxRate(taxRate ?? TaxRate);
 
             decimal effectiveDiscount;
             if (discountAmount.HasValue)
             {
-                if (discountAmount.Value < 0m)
-                    throw new InvalidOperationException("Discount cannot be negative.");
-                if (discountAmount.Value > order.SubTotal)
-                    throw new InvalidOperationException("Discount cannot exceed the subtotal.");
-                effectiveDiscount = discountAmount.Value;
+                effectiveDiscount = ORD_Pricing.ValidateDiscount(discountAmount.Value, order.SubTotal);
 
-                var remaining = effectiveDiscount;
-                foreach (var item in items)
+                // Spread the order-level discount across the lines so a receipt can print a
+                // per-line discount. Every line — including the last — is clamped to its own
+                // gross, so a line can never end up with a negative LineTotal.
+                var grosses = items.Select(i => ORD_Pricing.LineGross(i.UnitPrice, i.Quantity)).ToList();
+                var shares = ORD_Pricing.AllocateDiscount(grosses, effectiveDiscount);
+                for (var i = 0; i < items.Count; i++)
                 {
-                    var lineGross = item.UnitPrice * item.Quantity;
-                    var share = ReferenceEquals(item, items.Last()) ? remaining : Math.Min(remaining, lineGross);
-                    item.ItemDiscountAmount = share;
-                    item.LineTotal = lineGross - share;
-                    remaining -= share;
+                    items[i].ItemDiscountAmount = shares[i];
+                    items[i].LineTotal = grosses[i] - shares[i];
                 }
             }
             else
@@ -323,8 +319,8 @@ public class ORDOrderManager : BaseDataManager, IORDOrder
             }
 
             order.DiscountAmount = effectiveDiscount;
-            order.TaxAmount = (order.SubTotal - order.DiscountAmount) * effectiveTaxRate;
-            order.TotalAmount = order.SubTotal - order.DiscountAmount + order.TaxAmount;
+            order.TaxAmount = ORD_Pricing.Tax(order.SubTotal, order.DiscountAmount, effectiveTaxRate);
+            order.TotalAmount = ORD_Pricing.Total(order.SubTotal, order.DiscountAmount, effectiveTaxRate);
             order.Items = items;
 
             order.StatusHistories.Add(new ORD_OrderStatusHistory

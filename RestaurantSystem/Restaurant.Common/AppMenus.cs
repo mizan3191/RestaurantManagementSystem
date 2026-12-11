@@ -44,6 +44,7 @@ public static class AppMenus
     public const string Register = "SECURITY.Register";
     public const string UserMenuAccess = "ADM.UserMenuAccess";
     public const string UserList = "ADM.UserList";
+    public const string AiAnalysis = "ADM.AiAnalysis";
     public const string PaymentList = "PAY.PaymentList";
     public const string DiscountList = "PAY.DiscountList";
     public const string Accounts = "ACC.Accounts";
@@ -99,6 +100,7 @@ public static class AppMenus
 
         new MenuDefinition(UserMenuAccess, "ADMIN", "User Menu Access", "/ADM/UserMenuAccess", s_Manager),
         new MenuDefinition(UserList, "ADMIN", "User Management", "/ADM/UserList", s_Manager),
+        new MenuDefinition(AiAnalysis, "ADMIN", "AI Analysis", "/ADM/AiAnalysis", s_Manager),
 
         new MenuDefinition(PaymentList, "FINANCE", "Payments", "/PAY/PaymentList", s_Counter),
         new MenuDefinition(DiscountList, "FINANCE", "Discounts", "/PAY/DiscountList", s_Manager,
